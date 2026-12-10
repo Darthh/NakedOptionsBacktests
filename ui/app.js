@@ -448,23 +448,6 @@ function renderTrades() {
   $('#pg-next').disabled = tradePage >= pages - 1;
 }
 const slotOf = hhmm => { const [h, m] = hhmm.split(':').map(Number); return Math.floor((h * 60 + m - 575) / 5); };
-// A static copy (export_site.py, data-static="1" on <html>) has no Python server: the session candles come from
-// monthly files beside dashboard.json, and the day's options from the strategy's own trade list.
-const STATIC = document.documentElement.dataset.static === '1';
-const monthFiles = {};
-async function staticDay(day) {
-  const month = day.slice(0, 7);
-  monthFiles[month] ||= fetch(`days/${month}.json`).then(r => { if (!r.ok) throw new Error('no candles for this month'); return r.json(); });
-  const s = (await monthFiles[month])[day];
-  if (!s) throw new Error(`${niceDate(day)} is not in the data`);
-  const labels = s.c.map((_, k) => { const t = 575 + 5 * k; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; });
-  const trades = S.trades.filter(t => t.entry.startsWith(day)).map(t => ({
-    side: t.side === 1 ? 'Long' : 'Short', entry_t: t.entry.slice(11), exit_t: t.exit.slice(11), spot: t.spot,
-    spot_exit: t.spot_exit, option: t.option, strikes: (t.option.match(/\d+(?:\.\d+)?(?=[CP])/g) || []).map(Number),
-    value: t.value, exit_value: t.exit_value, r: t.r, reason: t.reason, book: t.book }));
-  return { labels, open: s.o, high: s.h, low: s.l, close: s.c, ema: s.e, upper: s.u, lower: s.d, vxn: s.v, trades };
-}
-
 async function loadDay(day) {
   selectedDay = day;
   renderTrades();
@@ -472,12 +455,9 @@ async function loadDay(day) {
   $('#day-sub').textContent = 'loading…';
   let d;
   try {
-    if (STATIC) d = await staticDay(day);
-    else {
-      const res = await fetch(`/api/day?key=${encodeURIComponent(S.key)}&date=${encodeURIComponent(day)}`);
-      d = await res.json();
-      if (!res.ok) throw new Error(d.error || res.statusText);
-    }
+    const res = await fetch(`/api/day?key=${encodeURIComponent(S.key)}&date=${encodeURIComponent(day)}`);
+    d = await res.json();
+    if (!res.ok) throw new Error(d.error || res.statusText);
   } catch (err) {
     $('#day-sub').textContent = err.message.includes('fetch') ? 'session charts need the Python app (python app.py)' : err.message;
     return;
@@ -584,7 +564,7 @@ function initTabs() {
 
 (async function init() {
   try {
-    D = await fetch(STATIC ? 'dashboard.json' : '/dashboard.json').then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); });
+    D = await fetch('/dashboard.json').then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); });
   } catch (err) {
     $('#verdict-pill').textContent = 'No results';
     $('#notice').innerHTML = '<strong>Could not load dashboard.json.</strong> Start the dashboard with <code>python app.py</code> in the NakedOptionsBacktests folder.';

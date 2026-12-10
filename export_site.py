@@ -1,7 +1,6 @@
-"""Export the backtest for a website: the static dashboard, its session candles, and eight signals' results.
+"""Export eight signals' rules and backtest results for a website (feargreedflow.com's Signal lab and GEX 1m chart).
 
 python export_site.py --site <web root>     writes, under that folder:
-  public/backtesting/app/     the dashboard (ui/), dashboard.json and days/YYYY-MM.json, static (data-static="1")
   lib/nakedSignals.json       the eight signals shown live on the site: rules, parameters and their backtest
   scripts/fixtures/naked-signals-fixture.json
                               QQQ 5-minute candles for late 2026 with the engine's own entries, so a port of the
@@ -14,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 import numpy as np
@@ -34,31 +32,6 @@ FIXTURE_TESTED = 10                                     # the last sessions whos
 
 def _r(x, n=2):
     return None if x is None or not np.isfinite(x) else round(float(x), n)
-
-
-def session_days(out: Path) -> int:
-    """days/YYYY-MM.json: per session, QQQ M5 open/high/low/close, EMA16, the noise band and the prior VXN close."""
-    d = E.load()
-    m = E.noise_m(d, 14)
-    ema = pd.Series(d["c5"]).ewm(span=16, adjust=False).mean().values
-    months: dict[str, dict] = {}
-    lo, hi = np.searchsorted(d["days"], pd.Timestamp(FULL[0])), np.searchsorted(d["days"], pd.Timestamp(FULL[1]), "right")
-    for i in range(lo, hi):
-        if not d["tradable"][i]:
-            continue
-        J = d["J"][i]
-        ok, jj = J >= 0, J.clip(min=0)
-        pick = lambda a: [_r(x) if k else None for x, k in zip(a[jj], ok)]
-        O, P = d["O"][i], d["P"][i]
-        up, dn = np.fmax(O, P) * (1 + m[i]), np.fmin(O, P) * (1 - m[i])
-        day = str(d["days"][i].date())
-        months.setdefault(day[:7], {})[day] = dict(o=pick(d["o5"]), h=pick(d["h5"]), l=pick(d["l5"]), c=pick(d["c5"]),
-                                                   e=pick(ema), u=[_r(x) for x in up], d=[_r(x) for x in dn],
-                                                   v=_r(d["vol"][i] * 100))
-    (out / "days").mkdir(parents=True, exist_ok=True)
-    for month, days in months.items():
-        (out / "days" / f"{month}.json").write_text(json.dumps(days, separators=(",", ":")))
-    return sum(len(v) for v in months.values())
 
 
 def signal_results() -> list[dict]:
@@ -112,19 +85,6 @@ def fixture() -> dict:
 
 
 def main(site: Path) -> None:
-    app = site / "public" / "backtesting" / "app"
-    if app.exists():
-        shutil.rmtree(app)
-    app.mkdir(parents=True)
-    for f in (ROOT / "ui").iterdir():
-        if f.is_file():
-            shutil.copy2(f, app / f.name)
-    html = (app / "index.html").read_text(encoding="utf-8")
-    html = html.replace('<html lang="en" data-theme="dark">', '<html lang="en" data-theme="dark" data-static="1">', 1)
-    assert 'data-static="1"' in html, "index.html's <html> tag changed: update export_site.py"
-    (app / "index.html").write_text(html, encoding="utf-8")
-    shutil.copy2(ROOT / "results" / "dashboard.json", app / "dashboard.json")
-    n = session_days(app)
     (site / "lib").mkdir(exist_ok=True)
     rows = signal_results()
     (site / "lib" / "nakedSignals.json").write_text(json.dumps(dict(
@@ -133,7 +93,7 @@ def main(site: Path) -> None:
     fx = site / "scripts" / "fixtures"
     fx.mkdir(parents=True, exist_ok=True)
     (fx / "naked-signals-fixture.json").write_text(json.dumps(fixture(), separators=(",", ":")))
-    print(f"app: {n} sessions; signals: " + ", ".join(f"{r['key']} {r['net_r']:+.1f}R" for r in rows))
+    print("signals: " + ", ".join(f"{r['key']} {r['net_r']:+.1f}R" for r in rows))
 
 
 def fixture_profile() -> dict:
