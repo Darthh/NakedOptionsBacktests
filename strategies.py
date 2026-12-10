@@ -421,6 +421,16 @@ def ema_cross(d, spec, fast=9, slow=21, every=5):
                 atr=E.on_grid(d, d["atr5"]), exit_long=mk & (side < 0), exit_short=mk & (side > 0))
 
 
+def with_day(d, spec, base, z_min=0.0, **kw):
+    """Another family's signals taken only in the direction of the day so far: longs only while the standardised move
+    since the open (z_move) is above z_min, shorts only while it is below -z_min."""
+    s = dict(base(d, spec, **kw))
+    z = z_move(d)
+    with np.errstate(invalid="ignore"):
+        s["long"], s["short"] = s["long"] & (z > z_min), s["short"] & (z < -z_min)
+    return s
+
+
 def filtered(d, spec, base, trend_sma=0, vxn_days=0, vxn_high=True, er_min=0.0, nr=0, chop_max=0.0, **kw):
     """Another family's signals with session filters: longs only above the `trend_sma`-session mean and shorts
     only below it; only sessions whose prior VXN close is at or above (vxn_high) or below its median of the
@@ -1355,4 +1365,111 @@ STRATEGIES += [
            K("N74a"), K("N74b", 3.0), K("N74c", 4.0), Z("N74d"), NB("N74e")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 74
+# ---- round 5: written as one batch before any of them ran (kill line +260R in 2024, goal +560R in total).
+# Round 4 found that totals rise with the options held and that cheaper adds (N64) paid more than N54's. Round 5
+# stacks the playbooks that earned the most per option on their own (Keltner 2 ATR, a slow EMA40 Keltner, z-score,
+# Bollinger, noise area), gives N74 and N55 cheaper adds, and tests one way to raise R per option rather than the
+# number of options: breakouts taken only in the direction of the day so far.
+BB = lambda key, k=2.0: _m(key, f"Bollinger {k:g}", bollinger, dict(k=k))
+CAM = lambda key: _m(key, "Camarilla H4 / L4", pivots, dict(kind="camarilla"))
+WIL = lambda key: _m(key, "Williams breakout", vol_breakout, rearm="once")
+KS = lambda key, mult=2.0, **kw: K(key, mult, f"slow Keltner {mult:g} ATR (EMA40)", ema=40, **kw)
+KF = lambda key, mult=2.0: K(key, mult, f"fast Keltner {mult:g} ATR (EMA10)", ema=10)
+KD = lambda key, mult=2.0: _m(key, f"Keltner {mult:g} ATR with the day", with_day, dict(base=keltner, mult=mult))
+NBD = lambda key: _m(key, "noise-area breakouts with the day", with_day, dict(base=half_hour_noise))
+
+STRATEGIES += [
+    _multi("N75", "N74 plus Bollinger breakouts (up to six open)", "N74 plus N29",
+           "Bollinger's 2-sigma break earned the most per option of the popular rules; add it to the best stack.",
+           "N74's five playbooks (Keltner at 2, 3 and 4 ATR, z-score 0.65, noise-area breakouts) and Bollinger 2 "
+           "standard deviations. Up to six open.", K("N75a"), K("N75b", 3.0), K("N75c", 4.0), Z("N75d"), NB("N75e"),
+           BB("N75f")),
+    _multi("N76", "N74 plus a slow Keltner channel on EMA40 (up to six open)", "N74 plus N63's slow channel",
+           "The EMA40 channel was the strongest single playbook in N63; it waits for broader moves than EMA20.",
+           "N74's five playbooks and Keltner on EMA40 at 2 ATR. Up to six open.", K("N76a"), K("N76b", 3.0),
+           K("N76c", 4.0), Z("N76d"), NB("N76e"), KS("N76f")),
+    _multi("N77", "Turtle Keltner pyramid plus the z-score pyramid (up to six open)", "N55 plus N51",
+           "The Turtles' four Keltner units with the z-score and its add.",
+           "Keltner at 2, 2.5, 3 and 3.5 ATR, and z-score at 0.65 and 1.3. Up to six open.",
+           K("N77a"), K("N77b", 2.5), K("N77c", 3.0), K("N77d", 3.5), Z("N77e"), Z("N77f", 1.3)),
+    _multi("N78", "Turtle Keltner pyramid plus z-score and noise-area breakouts (up to six open)", "N55 plus N56's signals",
+           "N74's recipe on the Turtle pyramid instead of N54's.",
+           "Keltner at 2, 2.5, 3 and 3.5 ATR, z-score 0.65 and noise-area breakouts. Up to six open.",
+           K("N78a"), K("N78b", 2.5), K("N78c", 3.0), K("N78d", 3.5), Z("N78e"), NB("N78f")),
+    _multi("N79", "N73 plus noise-area breakouts (up to six open)", "N73 plus N53's noise playbook",
+           "N73 and N74 differ by one playbook each; run both.",
+           "Keltner at 2, 3 and 4 ATR, z-score at 0.65 and 1.3, and noise-area breakouts. Up to six open.",
+           K("N79a"), K("N79b", 3.0), K("N79c", 4.0), Z("N79d"), Z("N79e", 1.3), NB("N79f")),
+    _multi("N80", "N68 plus the z-score add (up to five open)", "N68 plus N51's add",
+           "N68's four different signals, with the one add that paid on the z-score.",
+           "Keltner 2 ATR, z-score at 0.65 and 1.3, noise-area breakouts, Bollinger 2. Up to five open.",
+           K("N80a"), Z("N80b"), Z("N80c", 1.3), NB("N80d"), BB("N80e")),
+    _multi("N81", "Fast, standard and slow Keltner, each with a 3-ATR add (up to six open)",
+           "N63 extended: three channel speeds, each pyramided",
+           "Three time scales of the same breakout, each sized up when its move stretches.",
+           "Keltner on EMA10, EMA20 and EMA40, each at 2 and 3 ATR. Up to six open.",
+           KF("N81a"), KF("N81b", 3.0), K("N81c"), K("N81d", 3.0), KS("N81e"), KS("N81f", 3.0)),
+    _multi("N82", "All-stars: the seven playbooks with the most R per option (up to seven open)",
+           "Every playbook's standalone result in rounds 2-4",
+           "Stack only the playbooks that earned the most on their own, one of each.",
+           "Keltner 2 ATR (EMA20), Keltner 2 ATR on EMA40, z-score 0.65, Bollinger 2, Keltner 3 ATR, noise-area "
+           "breakouts, and Larry Williams' breakout. Up to seven open.",
+           K("N82a"), KS("N82b"), Z("N82c"), BB("N82d"), K("N82e", 3.0), NB("N82f"), WIL("N82g")),
+    _multi("N83", "Keltner pyramid plus Bollinger pyramid (up to four open)", "N48 plus N52",
+           "Two channel definitions (ATR and standard deviation), each with its add.",
+           "Keltner at 2 and 3 ATR, Bollinger at 2 and 3 standard deviations. Up to four open.",
+           K("N83a"), K("N83b", 3.0), BB("N83c"), BB("N83d", 3.0)),
+    _multi("N84", "Keltner and Bollinger Turtle pyramids (up to eight open)", "N55 plus N59",
+           "Both four-unit pyramids together.",
+           "Keltner at 2, 2.5, 3 and 3.5 ATR, Bollinger at 2, 2.5, 3 and 3.5 standard deviations. Up to eight open.",
+           K("N84a"), K("N84b", 2.5), K("N84c", 3.0), K("N84d", 3.5),
+           BB("N84e"), BB("N84f", 2.5), BB("N84g", 3.0), BB("N84h", 3.5)),
+    _multi("N85", "Keltner and z-score Turtle pyramids (up to eight open)", "N55 plus N58",
+           "The two four-unit pyramids on the two strongest signals.",
+           "Keltner at 2, 2.5, 3 and 3.5 ATR, z-score at 0.65, 1.0, 1.3 and 1.6. Up to eight open.",
+           K("N85a"), K("N85b", 2.5), K("N85c", 3.0), K("N85d", 3.5),
+           Z("N85e"), Z("N85f", 1.0), Z("N85g", 1.3), Z("N85h", 1.6)),
+    _s("N86", "Keltner breakouts with the day's direction", "N21 filtered by N26's z-score sign",
+       "A channel break against the day's move is often a pullback inside the trend; take only breaks that agree with "
+       "where the day is going. Raises R per option, if it works, rather than the options held.",
+       "N21's rules, taking a long only while the move since the open is up (z above 0) and a short only while it is "
+       "down.", with_day, dict(base=keltner)),
+    _multi("N87", "N74 with every breakout taken in the day's direction (up to five open)", "N74 plus N86's filter",
+           "If the direction filter lifts R per option, it should lift the whole stack.",
+           "N74's playbooks, the Keltner and noise-area ones taken only in the direction of the move since the open "
+           "(the z-score playbook already is). Up to five open.",
+           KD("N87a"), KD("N87b", 3.0), KD("N87c", 4.0), Z("N87d"), NBD("N87e")),
+    _multi("N88", "Keltner pyramid plus Camarilla and Williams breakouts (up to four open)", "N48 plus N38 and N36",
+           "The two breakouts that use yesterday's range, beside the channel and its add.",
+           "Keltner at 2 and 3 ATR, Camarilla H4 / L4, Williams' breakout. Up to four open.",
+           K("N88a"), K("N88b", 3.0), CAM("N88c"), WIL("N88d")),
+    _multi("N89", "N62 plus noise-area and Bollinger breakouts (up to six open)", "N62 plus N68's other two signals",
+           "N62's two pyramids with N68's other signals.",
+           "Keltner at 2 and 3 ATR, z-score at 0.65 and 1.3, noise-area breakouts, Bollinger 2. Up to six open.",
+           K("N89a"), K("N89b", 3.0), Z("N89c"), Z("N89d", 1.3), NB("N89e"), BB("N89f")),
+    _multi("N90", "Slow Keltner pyramid (EMA40) plus z-score (up to four open)", "N54's pyramid on N63's slow channel",
+           "The EMA40 channel earned the most per option of the Keltner speeds; pyramid it.",
+           "Keltner on EMA40 at 2, 3 and 4 ATR, and z-score 0.65. Up to four open.",
+           KS("N90a"), KS("N90b", 3.0), KS("N90c", 4.0), Z("N90d")),
+    _multi("N91", "N74 with its adds half a move out of the money (up to five open)", "N74 with N64's cheaper adds",
+           "N64's cheaper adds earned about 60R more than N54's; give N74 the same.",
+           "N74's playbooks; the 3- and 4-ATR Keltner adds buy 0.5 expected moves out of the money. Up to five open.",
+           K("N91a"), K("N91b", 3.0, offset=0.5), K("N91c", 4.0, offset=0.5), Z("N91d"), NB("N91e")),
+    _multi("N92", "N91 plus Bollinger breakouts (up to six open)", "N91 plus N75's Bollinger playbook",
+           "The cheaper adds and the sixth playbook together.",
+           "N91's five playbooks and Bollinger 2 standard deviations. Up to six open.",
+           K("N92a"), K("N92b", 3.0, offset=0.5), K("N92c", 4.0, offset=0.5), Z("N92d"), NB("N92e"), BB("N92f")),
+    _multi("N93", "N74 with every option half a move out of the money (up to five open)",
+           "N74's stress test of a further strike, as a strategy",
+           "Further strikes raised every total in round 4's stress tests; test it as the rule, not the stress.",
+           "N74's five playbooks, every option bought 0.5 expected moves out of the money. Up to five open.",
+           K("N93a", offset=0.5), K("N93b", 3.0, offset=0.5), K("N93c", 4.0, offset=0.5),
+           _m("N93d", "z-score 0.65", zscore_momentum, dict(every=15, z_in=0.65), rearm="always", offset=0.5),
+           _m("N93e", "noise-area breakouts", half_hour_noise, offset=0.5)),
+    _multi("N94", "Turtle Keltner pyramid with its adds half a move out (up to four open)", "N55 with N64's cheaper adds",
+           "The Turtle units after the first are bets on a proven move; buy them cheaper.",
+           "Keltner at 2 ATR (0.25 out) and adds at 2.5, 3 and 3.5 ATR bought 0.5 expected moves out. Up to four open.",
+           K("N94a"), K("N94b", 2.5, offset=0.5), K("N94c", 3.0, offset=0.5), K("N94d", 3.5, offset=0.5)),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 94

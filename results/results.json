@@ -1,8 +1,8 @@
 {
  "meta": {
-  "kill_r": 115.0,
+  "kill_r": 260.0,
   "goal_r": 160.0,
-  "target_r": 320.0,
+  "target_r": 560.0,
   "goal_years": [
    2024,
    2025,
@@ -16,24 +16,26 @@
    "2024-01-01",
    "2026-11-30"
   ],
-  "tried": 74,
+  "tried": 94,
   "searched": 77,
   "round1": 20,
   "round2": 27,
   "round3": 27,
   "round4": 20,
+  "round5": 20,
   "rounds": [
    20,
    27,
-   54
+   54,
+   74
   ],
-  "trials": 144,
+  "trials": 164,
   "top": [
-   "N74",
-   "N73",
-   "N68",
-   "N62",
-   "N55"
+   "N82",
+   "N84",
+   "N85",
+   "N81",
+   "N76"
   ],
   "data_from": "2024-01-01",
   "data_to": "2026-11-30",
@@ -180,27 +182,7 @@
     "max_dd": 18.989725555140893,
     "max_open": 2
    },
-   "full": {
-    "trades": 1152,
-    "net_r": 200.44834985833853,
-    "pf": 1.3195992551617808,
-    "win_rate": 0.3368055555555556,
-    "avg_win": 2.133079603576364,
-    "avg_loss": 0.8209247857713229,
-    "expectancy": 0.17400030369647443,
-    "avg_value": 1.1638827015072666,
-    "worst": -1.0,
-    "best": 16.288621806709106,
-    "max_dd": 58.12929012871962,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 168.87308694868364,
-    "2025": 57.00936928449119,
-    "2026": -25.434106374836304
-   },
-   "status": "survived, short of goal",
-   "round": 1
+   "status": "killed"
   },
   {
    "key": "N05",
@@ -741,27 +723,7 @@
     "max_dd": 17.9528272171641,
     "max_open": 1
    },
-   "full": {
-    "trades": 1045,
-    "net_r": 186.5909479364496,
-    "pf": 1.4662805090627173,
-    "win_rate": 0.2727272727272727,
-    "avg_win": 2.0588064052259933,
-    "avg_loss": 0.5265379967802084,
-    "expectancy": 0.1785559310396647,
-    "avg_value": 0.9143382582692327,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 31.361706743124955,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 125.62427514509547,
-    "2025": 60.44178901061074,
-    "2026": 0.5248837807433746
-   },
-   "status": "survived, short of goal",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N22",
@@ -854,27 +816,7 @@
     "max_dd": 23.519948968960627,
     "max_open": 2
    },
-   "full": {
-    "trades": 1831,
-    "net_r": 199.14954390103102,
-    "pf": 1.2824803550579413,
-    "win_rate": 0.2430365920262152,
-    "avg_win": 2.031803836526738,
-    "avg_loss": 0.5086602910197456,
-    "expectancy": 0.10876545270400384,
-    "avg_value": 1.0067877704265284,
-    "worst": -1.0,
-    "best": 26.095145690909533,
-    "max_dd": 44.53382086945581,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 142.728292242415,
-    "2025": 65.02055786022031,
-    "2026": -8.599306201604248
-   },
-   "status": "survived, short of goal",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N25",
@@ -902,27 +844,7 @@
     "max_dd": 15.42688813705373,
     "max_open": 2
    },
-   "full": {
-    "trades": 971,
-    "net_r": 195.46804107566743,
-    "pf": 1.5496626062765986,
-    "win_rate": 0.2760041194644696,
-    "avg_win": 2.05627846538064,
-    "avg_loss": 0.5058528985012007,
-    "expectancy": 0.20130591253930735,
-    "avg_value": 1.0635697129434047,
-    "worst": -1.0,
-    "best": 25.92574382771471,
-    "max_dd": 42.75366537381768,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 120.57052764213518,
-    "2025": 46.15386026069591,
-    "2026": 28.743653172836325
-   },
-   "status": "survived, short of goal",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N26",
@@ -983,27 +905,7 @@
     "max_dd": 32.962100890518045,
     "max_open": 2
    },
-   "full": {
-    "trades": 1302,
-    "net_r": 219.5735737223431,
-    "pf": 1.3375699505294174,
-    "win_rate": 0.2849462365591398,
-    "avg_win": 2.3450865950543043,
-    "avg_loss": 0.6986611740524209,
-    "expectancy": 0.16864329778981804,
-    "avg_value": 1.0698934031527183,
-    "worst": -1.0,
-    "best": 20.397969946059344,
-    "max_dd": 52.15674245358488,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 119.23820016719944,
-    "2025": 63.815319985295915,
-    "2026": 36.52005356984775
-   },
-   "status": "survived, short of goal",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N28",
@@ -1608,27 +1510,7 @@
     "max_dd": 18.051564699063434,
     "max_open": 1
    },
-   "full": {
-    "trades": 1011,
-    "net_r": 184.83708557500276,
-    "pf": 1.4782150739829056,
-    "win_rate": 0.27398615232443124,
-    "avg_win": 2.0626412946201977,
-    "avg_loss": 0.5265865845160654,
-    "expectancy": 0.18282599957962686,
-    "avg_value": 0.9114306804587051,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 29.327310126189417,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 120.8331548983469,
-    "2025": 65.25433872234045,
-    "2026": -1.2504080456845854
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N48",
@@ -1656,27 +1538,7 @@
     "max_dd": 30.58991307794119,
     "max_open": 2
    },
-   "full": {
-    "trades": 1416,
-    "net_r": 304.755006713093,
-    "pf": 1.560861699577331,
-    "win_rate": 0.2831920903954802,
-    "avg_win": 2.11502310923882,
-    "avg_loss": 0.5353391725041121,
-    "expectancy": 0.21522246236800352,
-    "avg_value": 0.9172856183973787,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 44.1098332073492,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 179.08724775703087,
-    "2025": 110.62708444872644,
-    "2026": 15.040674507335687
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N49",
@@ -1738,27 +1600,7 @@
     "max_dd": 20.06248164032951,
     "max_open": 2
    },
-   "full": {
-    "trades": 1752,
-    "net_r": 328.7949321782539,
-    "pf": 1.427060679155872,
-    "win_rate": 0.2910958904109589,
-    "avg_win": 2.1543079910282046,
-    "avg_loss": 0.6198890042239376,
-    "expectancy": 0.18766834028439147,
-    "avg_value": 1.006366258685858,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 50.18646219327519,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 220.11213135490806,
-    "2025": 106.65129092308493,
-    "2026": 2.031509900260877
-   },
-   "status": "over +320R, every year positive",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N51",
@@ -1786,27 +1628,7 @@
     "max_dd": 17.513047009936017,
     "max_open": 2
    },
-   "full": {
-    "trades": 1018,
-    "net_r": 225.0221196467976,
-    "pf": 1.4181868577927719,
-    "win_rate": 0.3163064833005894,
-    "avg_win": 2.3699130685183563,
-    "avg_loss": 0.7731176557702775,
-    "expectancy": 0.22104333953516464,
-    "avg_value": 1.1618293086523326,
-    "worst": -1.0,
-    "best": 20.397969946059344,
-    "max_dd": 48.3509484450195,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 149.47314184470184,
-    "2025": 71.65600947494117,
-    "2026": 3.892968327154577
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N52",
@@ -1834,27 +1656,7 @@
     "max_dd": 37.13709311215793,
     "max_open": 2
    },
-   "full": {
-    "trades": 1585,
-    "net_r": 217.9938227988492,
-    "pf": 1.3624790331223622,
-    "win_rate": 0.2605678233438486,
-    "avg_win": 1.9839972813351154,
-    "avg_loss": 0.5131374184236803,
-    "expectancy": 0.13753553488886386,
-    "avg_value": 0.88277439755739,
-    "worst": -1.0,
-    "best": 25.036248681143526,
-    "max_dd": 50.6298635971406,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 129.31263838745122,
-    "2025": 80.27008382056565,
-    "2026": 8.411100590832335
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N53",
@@ -1882,27 +1684,7 @@
     "max_dd": 17.53057661708101,
     "max_open": 2
    },
-   "full": {
-    "trades": 1542,
-    "net_r": 296.91358650819694,
-    "pf": 1.4977181435793496,
-    "win_rate": 0.2704280155642023,
-    "avg_win": 2.1425976998622307,
-    "avg_loss": 0.5302663594083139,
-    "expectancy": 0.19255096401309788,
-    "avg_value": 0.9632985373192989,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 47.86291099603517,
-    "max_open": 2
-   },
-   "yearly": {
-    "2024": 194.26495481172722,
-    "2025": 90.10331209669775,
-    "2026": 12.545319599772004
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N54",
@@ -1930,27 +1712,7 @@
     "max_dd": 34.39124430853991,
     "max_open": 3
    },
-   "full": {
-    "trades": 1495,
-    "net_r": 376.620234102059,
-    "pf": 1.6551845290136822,
-    "win_rate": 0.28561872909699,
-    "avg_win": 2.2282225163379197,
-    "avg_loss": 0.5382310677661355,
-    "expectancy": 0.2519198890314776,
-    "avg_value": 0.9250561996058437,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 48.301244424734875,
-    "max_open": 3
-   },
-   "yearly": {
-    "2024": 223.8173153293275,
-    "2025": 137.0791527922143,
-    "2026": 15.723765980517229
-   },
-   "status": "over +320R, every year positive",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N55",
@@ -1997,7 +1759,7 @@
     "2025": 198.5559303288831,
     "2026": 18.133206707809226
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2045,7 +1807,7 @@
     "2025": 136.31281400917194,
     "2026": 14.051945719289504
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2093,7 +1855,7 @@
     "2025": 183.28865470468847,
     "2026": 17.23039210003473
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2122,27 +1884,7 @@
     "max_dd": 40.77733014828789,
     "max_open": 4
    },
-   "full": {
-    "trades": 1681,
-    "net_r": 382.1015607149542,
-    "pf": 1.4271696094930473,
-    "win_rate": 0.3123140987507436,
-    "avg_win": 2.4316146408200043,
-    "avg_loss": 0.7737855758785017,
-    "expectancy": 0.2273061039351304,
-    "avg_value": 1.1716455749678583,
-    "worst": -1.0,
-    "best": 20.397969946059344,
-    "max_dd": 83.70860109801276,
-    "max_open": 4
-   },
-   "yearly": {
-    "2024": 239.90764615000538,
-    "2025": 133.52181340019564,
-    "2026": 8.672101164753144
-   },
-   "status": "over +320R, every year positive",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N59",
@@ -2170,27 +1912,7 @@
     "max_dd": 55.034439648866396,
     "max_open": 4
    },
-   "full": {
-    "trades": 2167,
-    "net_r": 405.2575978175821,
-    "pf": 1.4926914551063992,
-    "win_rate": 0.2681125980618366,
-    "avg_win": 2.11324597213871,
-    "avg_loss": 0.5186244085718842,
-    "expectancy": 0.1870131969624283,
-    "avg_value": 0.8886327108982712,
-    "worst": -1.0,
-    "best": 25.036248681143526,
-    "max_dd": 69.00530698389815,
-    "max_open": 4
-   },
-   "yearly": {
-    "2024": 234.35160075925805,
-    "2025": 133.42055725924763,
-    "2026": 37.48543979907645
-   },
-   "status": "over +320R, every year positive",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N60",
@@ -2218,27 +1940,7 @@
     "max_dd": 26.850666522806222,
     "max_open": 3
    },
-   "full": {
-    "trades": 1913,
-    "net_r": 415.07764528484034,
-    "pf": 1.561105271504112,
-    "win_rate": 0.2786199686356508,
-    "avg_win": 2.166656064086133,
-    "avg_loss": 0.5360507513572962,
-    "expectancy": 0.21697733679291184,
-    "avg_value": 0.9559849975461051,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 60.58299053918154,
-    "max_open": 3
-   },
-   "yearly": {
-    "2024": 247.7279274236626,
-    "2025": 140.28860753481342,
-    "2026": 27.061110326364314
-   },
-   "status": "over +320R, every year positive",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N61",
@@ -2285,7 +1987,7 @@
     "2025": 131.42775076563512,
     "2026": 10.57868345222656
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2333,7 +2035,7 @@
     "2025": 182.2830939236676,
     "2026": 18.933642834490264
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2381,7 +2083,7 @@
     "2025": 171.59538487511503,
     "2026": 26.282170361385315
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2429,7 +2131,7 @@
     "2025": 151.67851063309058,
     "2026": 15.219535089537557
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2477,7 +2179,7 @@
     "2025": 141.62576337655787,
     "2026": -22.552005739753973
    },
-   "status": "over +320R",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2573,7 +2275,7 @@
     "2025": 138.58586462112123,
     "2026": 8.473043010195862
    },
-   "status": "over +320R, every year positive",
+   "status": "survived, short of goal",
    "round": 4
   },
   {
@@ -2621,7 +2323,7 @@
     "2025": 183.17668769202007,
     "2026": 4.656928826794802
    },
-   "status": "over +320R, every year positive",
+   "status": "over +560R, every year positive",
    "round": 4
   },
   {
@@ -2650,27 +2352,7 @@
     "max_dd": 41.33493306080814,
     "max_open": 3
    },
-   "full": {
-    "trades": 2045,
-    "net_r": 388.1183340650811,
-    "pf": 1.4637116576455724,
-    "win_rate": 0.2757946210268949,
-    "avg_win": 2.1721638024514642,
-    "avg_loss": 0.5651465567302801,
-    "expectancy": 0.1897889164132426,
-    "avg_value": 0.9404673241003826,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 59.222895307639135,
-    "max_open": 3
-   },
-   "yearly": {
-    "2024": 208.15740522139555,
-    "2025": 129.66036183548115,
-    "2026": 50.30056700820442
-   },
-   "status": "over +320R, every year positive",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N70",
@@ -2729,27 +2411,7 @@
     "max_dd": 23.055264578119406,
     "max_open": 3
    },
-   "full": {
-    "trades": 463,
-    "net_r": 241.3392457712083,
-    "pf": 2.3609653041371663,
-    "win_rate": 0.32397408207343414,
-    "avg_win": 2.7911247213545325,
-    "avg_loss": 0.5665478032970337,
-    "expectancy": 0.5212510707801475,
-    "avg_value": 0.9590496299437272,
-    "worst": -1.0,
-    "best": 25.05583030863547,
-    "max_dd": 23.055264578119406,
-    "max_open": 3
-   },
-   "yearly": {
-    "2024": 134.67792329667338,
-    "2025": 91.56908098605794,
-    "2026": 15.09224148847697
-   },
-   "status": "survived, short of goal",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N72",
@@ -2777,27 +2439,7 @@
     "max_dd": 22.46171334817683,
     "max_open": 3
    },
-   "full": {
-    "trades": 1515,
-    "net_r": 335.34475821854494,
-    "pf": 1.456580193203995,
-    "win_rate": 0.2996699669966997,
-    "avg_win": 2.3564216374802927,
-    "avg_loss": 0.6922437937771045,
-    "expectancy": 0.22134967539177883,
-    "avg_value": 1.1304720137710134,
-    "worst": -1.0,
-    "best": 24.91958293833803,
-    "max_dd": 62.94247919759448,
-    "max_open": 3
-   },
-   "yearly": {
-    "2024": 218.11382151133358,
-    "2025": 101.31753256102817,
-    "2026": 15.913404146183204
-   },
-   "status": "over +320R, every year positive",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N73",
@@ -2844,7 +2486,7 @@
     "2025": 208.73516226715546,
     "2026": 19.61673430767181
    },
-   "status": "over +320R, every year positive",
+   "status": "over +560R, every year positive",
    "round": 4
   },
   {
@@ -2892,8 +2534,951 @@
     "2025": 212.95017779077548,
     "2026": 29.250827919063358
    },
-   "status": "over +320R, every year positive",
+   "status": "over +560R, every year positive",
    "round": 4
+  },
+  {
+   "key": "N75",
+   "name": "N74 plus Bollinger breakouts (up to six open)",
+   "source": "N74 plus N29",
+   "idea": "Bollinger's 2-sigma break earned the most per option of the popular rules; add it to the best stack.",
+   "rules": "N74's five playbooks (Keltner at 2, 3 and 4 ATR, z-score 0.65, noise-area breakouts) and Bollinger 2 standard deviations. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1463,
+    "net_r": 477.45721480646216,
+    "pf": 1.7912425876160767,
+    "win_rate": 0.2857142857142857,
+    "avg_win": 2.5858476272488757,
+    "avg_loss": 0.5774421946254238,
+    "expectancy": 0.32635489733866174,
+    "avg_value": 0.6933128831982949,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 62.902815830435145,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 4141,
+    "net_r": 757.1270773066543,
+    "pf": 1.448575099991146,
+    "win_rate": 0.27746921033566774,
+    "avg_win": 2.127916600497885,
+    "avg_loss": 0.5641206873881738,
+    "expectancy": 0.1828367730757436,
+    "avg_value": 0.9643313635971257,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 121.31821773687545,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 477.4572148064621,
+    "2025": 259.8140514736236,
+    "2026": 19.855811026568656
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N76",
+   "name": "N74 plus a slow Keltner channel on EMA40 (up to six open)",
+   "source": "N74 plus N63's slow channel",
+   "idea": "The EMA40 channel was the strongest single playbook in N63; it waits for broader moves than EMA20.",
+   "rules": "N74's five playbooks and Keltner on EMA40 at 2 ATR. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1350,
+    "net_r": 513.4177490187753,
+    "pf": 1.8848910977076097,
+    "win_rate": 0.29703703703703704,
+    "avg_win": 2.7272373937884224,
+    "avg_loss": 0.611385085237494,
+    "expectancy": 0.3803094437176114,
+    "avg_value": 0.7045050684930061,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 50.81550244775468,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 3814,
+    "net_r": 836.6246189972471,
+    "pf": 1.508953753198077,
+    "win_rate": 0.28264289459884634,
+    "avg_win": 2.3009622183716845,
+    "avg_loss": 0.6008087179851714,
+    "expectancy": 0.21935621892953516,
+    "avg_value": 0.9898953051312722,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 112.59683562168539,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 513.4177490187753,
+    "2025": 289.9227860546907,
+    "2026": 33.28408392378111
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N77",
+   "name": "Turtle Keltner pyramid plus the z-score pyramid (up to six open)",
+   "source": "N55 plus N51",
+   "idea": "The Turtles' four Keltner units with the z-score and its add.",
+   "rules": "Keltner at 2, 2.5, 3 and 3.5 ATR, and z-score at 0.65 and 1.3. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1176,
+    "net_r": 461.3502734785766,
+    "pf": 1.918933801826214,
+    "win_rate": 0.30952380952380953,
+    "avg_win": 2.6467027274232517,
+    "avg_loss": 0.618287585349122,
+    "expectancy": 0.3923046543185175,
+    "avg_value": 0.7078178693044266,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 65.40394885933432,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 3266,
+    "net_r": 753.5883883173647,
+    "pf": 1.536030148636329,
+    "win_rate": 0.29577464788732394,
+    "avg_win": 2.2354635583919134,
+    "avg_loss": 0.6112475691692276,
+    "expectancy": 0.23073741222209573,
+    "avg_value": 0.9949007893826768,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 95.13812241010498,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 461.3502734785766,
+    "2025": 270.21193980382424,
+    "2026": 22.026175034963803
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N78",
+   "name": "Turtle Keltner pyramid plus z-score and noise-area breakouts (up to six open)",
+   "source": "N55 plus N56's signals",
+   "idea": "N74's recipe on the Turtle pyramid instead of N54's.",
+   "rules": "Keltner at 2, 2.5, 3 and 3.5 ATR, z-score 0.65 and noise-area breakouts. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1233,
+    "net_r": 475.0056675103191,
+    "pf": 1.9317840497502914,
+    "win_rate": 0.3057583130575831,
+    "avg_win": 2.6121658363759406,
+    "avg_loss": 0.5955383794432366,
+    "expectancy": 0.3852438503733326,
+    "avg_value": 0.7038624201403209,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 52.31095413761369,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 3452,
+    "net_r": 781.0928914841188,
+    "pf": 1.5447356146640807,
+    "win_rate": 0.2899768250289687,
+    "avg_win": 2.212773680950845,
+    "avg_loss": 0.5850238935731036,
+    "expectancy": 0.22627256416110048,
+    "avg_value": 0.9861520312563828,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 104.90886141887734,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 475.0056675103191,
+    "2025": 274.42695532744426,
+    "2026": 31.660268646355355
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N79",
+   "name": "N73 plus noise-area breakouts (up to six open)",
+   "source": "N73 plus N53's noise playbook",
+   "idea": "N73 and N74 differ by one playbook each; run both.",
+   "rules": "Keltner at 2, 3 and 4 ATR, z-score at 0.65 and 1.3, and noise-area breakouts. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1070,
+    "net_r": 441.93113684066105,
+    "pf": 1.9584879574044969,
+    "win_rate": 0.31121495327102805,
+    "avg_win": 2.7117185542214908,
+    "avg_loss": 0.625605348324417,
+    "expectancy": 0.41301975405669256,
+    "avg_value": 0.7294676196143351,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 43.08418607663208,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 3010,
+    "net_r": 711.9649923206039,
+    "pf": 1.5437746935425598,
+    "win_rate": 0.29269102990033224,
+    "avg_win": 2.294286535632627,
+    "avg_loss": 0.6149842393479289,
+    "expectancy": 0.23653322004006774,
+    "avg_value": 1.0284465512537613,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 88.12882366862357,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 441.93113684066105,
+    "2025": 238.39668535324248,
+    "2026": 31.637170126700436
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N80",
+   "name": "N68 plus the z-score add (up to five open)",
+   "source": "N68 plus N51's add",
+   "idea": "N68's four different signals, with the one add that paid on the z-score.",
+   "rules": "Keltner 2 ATR, z-score at 0.65 and 1.3, noise-area breakouts, Bollinger 2. Up to five open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1405,
+    "net_r": 434.24946025711927,
+    "pf": 1.728859443406685,
+    "win_rate": 0.28540925266903916,
+    "avg_win": 2.5686848018478528,
+    "avg_loss": 0.5934194674142127,
+    "expectancy": 0.30907434893745145,
+    "avg_value": 0.707488866247762,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 55.42497120075558,
+    "max_open": 5
+   },
+   "full": {
+    "trades": 4002,
+    "net_r": 649.9159265460382,
+    "pf": 1.3864995488924334,
+    "win_rate": 0.27586206896551724,
+    "avg_win": 2.111829477457537,
+    "avg_loss": 0.5802428628595867,
+    "expectancy": 0.162397782745137,
+    "avg_value": 0.9847308018536004,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 120.85645041193436,
+    "max_open": 5
+   },
+   "yearly": {
+    "2024": 434.24946025711927,
+    "2025": 208.62319525448703,
+    "2026": 7.043271034431877
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N81",
+   "name": "Fast, standard and slow Keltner, each with a 3-ATR add (up to six open)",
+   "source": "N63 extended: three channel speeds, each pyramided",
+   "idea": "Three time scales of the same breakout, each sized up when its move stretches.",
+   "rules": "Keltner on EMA10, EMA20 and EMA40, each at 2 and 3 ATR. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1369,
+    "net_r": 533.4817702636199,
+    "pf": 1.9640781329164265,
+    "win_rate": 0.2914536157779401,
+    "avg_win": 2.7239128974096865,
+    "avg_loss": 0.5704736863946859,
+    "expectancy": 0.38968719522543455,
+    "avg_value": 0.6714892464123766,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 73.87061144505378,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 3818,
+    "net_r": 872.6777383893707,
+    "pf": 1.5605632330294499,
+    "win_rate": 0.28129910948140385,
+    "avg_win": 2.2620717575215976,
+    "avg_loss": 0.5673423211329539,
+    "expectancy": 0.22856933954671835,
+    "avg_value": 0.9294089941130306,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 108.14641691460895,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 533.4817702636199,
+    "2025": 315.1406067417316,
+    "2026": 24.05536138401925
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N82",
+   "name": "All-stars: the seven playbooks with the most R per option (up to seven open)",
+   "source": "Every playbook's standalone result in rounds 2-4",
+   "idea": "Stack only the playbooks that earned the most on their own, one of each.",
+   "rules": "Keltner 2 ATR (EMA20), Keltner 2 ATR on EMA40, z-score 0.65, Bollinger 2, Keltner 3 ATR, noise-area breakouts, and Larry Williams' breakout. Up to seven open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1994,
+    "net_r": 643.8676462984415,
+    "pf": 1.7547373605104053,
+    "win_rate": 0.28635907723169507,
+    "avg_win": 2.6216624196456366,
+    "avg_loss": 0.599509202613645,
+    "expectancy": 0.3229025307414451,
+    "avg_value": 0.6948660997750209,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 78.88457381022033,
+    "max_open": 7
+   },
+   "full": {
+    "trades": 5665,
+    "net_r": 998.7993619258523,
+    "pf": 1.4130014911762945,
+    "win_rate": 0.2766107678729038,
+    "avg_win": 2.180721775470339,
+    "avg_loss": 0.5901394973733941,
+    "expectancy": 0.17631056697720252,
+    "avg_value": 0.9657581139516794,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 164.5712612851928,
+    "max_open": 7
+   },
+   "yearly": {
+    "2024": 643.8676462984415,
+    "2025": 338.29337156644567,
+    "2026": 16.63834406096505
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N83",
+   "name": "Keltner pyramid plus Bollinger pyramid (up to four open)",
+   "source": "N48 plus N52",
+   "idea": "Two channel definitions (ATR and standard deviation), each with its add.",
+   "rules": "Keltner at 2 and 3 ATR, Bollinger at 2 and 3 standard deviations. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1069,
+    "net_r": 308.3998861444821,
+    "pf": 1.7427918859098819,
+    "win_rate": 0.27502338634237605,
+    "avg_win": 2.461190652316769,
+    "avg_loss": 0.5357292459827716,
+    "expectancy": 0.2884938130444173,
+    "avg_value": 0.6569580639670858,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 64.64455627517466,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 3001,
+    "net_r": 522.7488295119422,
+    "pf": 1.4566423932097146,
+    "win_rate": 0.271242919026991,
+    "avg_win": 2.048544402943697,
+    "avg_loss": 0.5234413875099347,
+    "expectancy": 0.17419154598865116,
+    "avg_value": 0.8990582658377713,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 88.45172725977699,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 308.3998861444821,
+    "2025": 190.89716826929208,
+    "2026": 23.45177509816802
+   },
+   "status": "survived, short of goal",
+   "round": 5
+  },
+  {
+   "key": "N84",
+   "name": "Keltner and Bollinger Turtle pyramids (up to eight open)",
+   "source": "N55 plus N59",
+   "idea": "Both four-unit pyramids together.",
+   "rules": "Keltner at 2, 2.5, 3 and 3.5 ATR, Bollinger at 2, 2.5, 3 and 3.5 standard deviations. Up to eight open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1584,
+    "net_r": 546.2287323931328,
+    "pf": 1.8840906704214224,
+    "win_rate": 0.2815656565656566,
+    "avg_win": 2.6100250385394737,
+    "avg_loss": 0.5429195384845977,
+    "expectancy": 0.3448413714603111,
+    "avg_value": 0.6573307972526305,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 104.80607204929339,
+    "max_open": 8
+   },
+   "full": {
+    "trades": 4415,
+    "net_r": 933.8238664881492,
+    "pf": 1.5524546025844943,
+    "win_rate": 0.27746319365798416,
+    "avg_win": 2.1421564891071574,
+    "avg_loss": 0.5298801983285638,
+    "expectancy": 0.21151163453865213,
+    "avg_value": 0.9042516028159233,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 134.5847379614712,
+    "max_open": 8
+   },
+   "yearly": {
+    "2024": 546.2287323931328,
+    "2025": 331.97648758813074,
+    "2026": 55.618646506885675
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N85",
+   "name": "Keltner and z-score Turtle pyramids (up to eight open)",
+   "source": "N55 plus N58",
+   "idea": "The two four-unit pyramids on the two strongest signals.",
+   "rules": "Keltner at 2, 2.5, 3 and 3.5 ATR, z-score at 0.65, 1.0, 1.3 and 1.6. Up to eight open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1415,
+    "net_r": 551.7847777838801,
+    "pf": 1.878913814020906,
+    "win_rate": 0.3102473498233215,
+    "avg_win": 2.686988230249506,
+    "avg_loss": 0.6432408353439067,
+    "expectancy": 0.38995390656104606,
+    "avg_value": 0.7292932403732022,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 85.89376236714367,
+    "max_open": 8
+   },
+   "full": {
+    "trades": 3929,
+    "net_r": 910.6678293855213,
+    "pf": 1.5167567464554743,
+    "win_rate": 0.29753117841689997,
+    "avg_win": 2.286521365076287,
+    "avg_loss": 0.638505668981398,
+    "expectancy": 0.23178107136307488,
+    "avg_value": 1.0272690133460722,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 127.87874897268682,
+    "max_open": 8
+   },
+   "yearly": {
+    "2024": 551.7847777838801,
+    "2025": 332.07774372907875,
+    "2026": 26.80530787256237
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N86",
+   "name": "Keltner breakouts with the day's direction",
+   "source": "N21 filtered by N26's z-score sign",
+   "idea": "A channel break against the day's move is often a pullback inside the trend; take only breaks that agree with where the day is going. Raises R per option, if it works, rather than the options held.",
+   "rules": "N21's rules, taking a long only while the move since the open is up (z above 0) and a short only while it is down.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner"
+   },
+   "year1": {
+    "trades": 338,
+    "net_r": 121.29277359302634,
+    "pf": 1.9658316576999446,
+    "win_rate": 0.30177514792899407,
+    "avg_win": 2.4203581977766837,
+    "avg_loss": 0.5321345872042177,
+    "expectancy": 0.3588543597426815,
+    "avg_value": 0.6727656294951364,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 16.821240896969794,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N87",
+   "name": "N74 with every breakout taken in the day's direction (up to five open)",
+   "source": "N74 plus N86's filter",
+   "idea": "If the direction filter lifts R per option, it should lift the whole stack.",
+   "rules": "N74's playbooks, the Keltner and noise-area ones taken only in the direction of the move since the open (the z-score playbook already is). Up to five open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 925,
+    "net_r": 379.7087315778723,
+    "pf": 1.9799368300723867,
+    "win_rate": 0.3124324324324324,
+    "avg_win": 2.6546422067254927,
+    "avg_loss": 0.6092497895688603,
+    "expectancy": 0.41049592603013224,
+    "avg_value": 0.7230565494783561,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 33.10045125826076,
+    "max_open": 5
+   },
+   "full": {
+    "trades": 2585,
+    "net_r": 609.2351381709254,
+    "pf": 1.560815568576618,
+    "win_rate": 0.29477756286266926,
+    "avg_win": 2.2251613062241966,
+    "avg_loss": 0.595906624888597,
+    "expectancy": 0.2356809045148648,
+    "avg_value": 1.0225165564115273,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 77.44451566697506,
+    "max_open": 5
+   },
+   "yearly": {
+    "2024": 379.70873157787224,
+    "2025": 183.11272562319496,
+    "2026": 46.41368096985822
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N88",
+   "name": "Keltner pyramid plus Camarilla and Williams breakouts (up to four open)",
+   "source": "N48 plus N38 and N36",
+   "idea": "The two breakouts that use yesterday's range, beside the channel and its add.",
+   "rules": "Keltner at 2 and 3 ATR, Camarilla H4 / L4, Williams' breakout. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 881,
+    "net_r": 350.8069639085453,
+    "pf": 1.9201609042353953,
+    "win_rate": 0.318955732122588,
+    "avg_win": 2.6051679820931377,
+    "avg_loss": 0.6354087317660441,
+    "expectancy": 0.39819178650232157,
+    "avg_value": 0.7097773739533207,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 32.323558459413334,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2502,
+    "net_r": 514.204546801662,
+    "pf": 1.4588284961045648,
+    "win_rate": 0.29376498800959233,
+    "avg_win": 2.2243464393134014,
+    "avg_loss": 0.6342332122771296,
+    "expectancy": 0.20551740479682734,
+    "avg_value": 0.988216178497564,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 80.0013058476801,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 350.80696390854524,
+    "2025": 159.38653093802992,
+    "2026": 4.0110519550867405
+   },
+   "status": "survived, short of goal",
+   "round": 5
+  },
+  {
+   "key": "N89",
+   "name": "N62 plus noise-area and Bollinger breakouts (up to six open)",
+   "source": "N62 plus N68's other two signals",
+   "idea": "N62's two pyramids with N68's other signals.",
+   "rules": "Keltner at 2 and 3 ATR, z-score at 0.65 and 1.3, noise-area breakouts, Bollinger 2. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1548,
+    "net_r": 487.71243286905474,
+    "pf": 1.7503190498325936,
+    "win_rate": 0.28875968992248063,
+    "avg_win": 2.5452330290293856,
+    "avg_loss": 0.5903785023679206,
+    "expectancy": 0.3150597111557201,
+    "avg_value": 0.7045024166052675,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 69.26294929189544,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 4373,
+    "net_r": 768.0799853226816,
+    "pf": 1.4209247442458364,
+    "win_rate": 0.27898467871026755,
+    "avg_win": 2.1252657249413764,
+    "avg_loss": 0.5787326987332058,
+    "expectancy": 0.1756414327287175,
+    "avg_value": 0.979713154534061,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 123.77248670687538,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 487.7124328690547,
+    "2025": 258.80849069260273,
+    "2026": 21.55906176102419
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N90",
+   "name": "Slow Keltner pyramid (EMA40) plus z-score (up to four open)",
+   "source": "N54's pyramid on N63's slow channel",
+   "idea": "The EMA40 channel earned the most per option of the Keltner speeds; pyramid it.",
+   "rules": "Keltner on EMA40 at 2, 3 and 4 ATR, and z-score 0.65. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 995,
+    "net_r": 396.761535167724,
+    "pf": 1.8461579379481325,
+    "win_rate": 0.30452261306532663,
+    "avg_win": 2.8569612666653965,
+    "avg_loss": 0.6775978737455074,
+    "expectancy": 0.39875531172635575,
+    "avg_value": 0.7091768208874856,
+    "worst": -1.0,
+    "best": 30.419524190411906,
+    "max_dd": 41.81589704063708,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2824,
+    "net_r": 600.9928817928716,
+    "pf": 1.4505834833890643,
+    "win_rate": 0.29107648725212465,
+    "avg_win": 2.3537751350569707,
+    "avg_loss": 0.6662389007112679,
+    "expectancy": 0.2128161762722633,
+    "avg_value": 0.991571454582936,
+    "worst": -1.0,
+    "best": 30.419524190411906,
+    "max_dd": 105.83450115466917,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 396.76153516772405,
+    "2025": 210.8885206701076,
+    "2026": -6.657174044960014
+   },
+   "status": "over +560R",
+   "round": 5
+  },
+  {
+   "key": "N91",
+   "name": "N74 with its adds half a move out of the money (up to five open)",
+   "source": "N74 with N64's cheaper adds",
+   "idea": "N64's cheaper adds earned about 60R more than N54's; give N74 the same.",
+   "rules": "N74's playbooks; the 3- and 4-ATR Keltner adds buy 0.5 expected moves out of the money. Up to five open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 955,
+    "net_r": 432.749069447632,
+    "pf": 2.0620294980976337,
+    "win_rate": 0.30052356020942406,
+    "avg_win": 2.9276054039862243,
+    "avg_loss": 0.6099905411622969,
+    "expectancy": 0.45314038685615915,
+    "avg_value": 0.685626004743883,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 34.7737704981007,
+    "max_open": 5
+   },
+   "full": {
+    "trades": 2699,
+    "net_r": 689.0452021073673,
+    "pf": 1.5962705800044505,
+    "win_rate": 0.28454983327158206,
+    "avg_win": 2.4018706800010494,
+    "avg_loss": 0.5984419886760429,
+    "expectancy": 0.25529648095863927,
+    "avg_value": 0.9701092281440395,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 83.35638258575409,
+    "max_open": 5
+   },
+   "yearly": {
+    "2024": 432.74906944763194,
+    "2025": 227.5495356316518,
+    "2026": 28.746597028083684
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N92",
+   "name": "N91 plus Bollinger breakouts (up to six open)",
+   "source": "N91 plus N75's Bollinger playbook",
+   "idea": "The cheaper adds and the sixth playbook together.",
+   "rules": "N91's five playbooks and Bollinger 2 standard deviations. Up to six open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1463,
+    "net_r": 523.2604330483222,
+    "pf": 1.8588445773035418,
+    "win_rate": 0.2809295967190704,
+    "avg_win": 2.755526394384614,
+    "avg_loss": 0.5791453565054697,
+    "expectancy": 0.35766263366255785,
+    "avg_value": 0.6731239313923927,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 64.97457514260623,
+    "max_open": 6
+   },
+   "full": {
+    "trades": 4141,
+    "net_r": 817.025422498411,
+    "pf": 1.4798986550203048,
+    "win_rate": 0.27360540932141997,
+    "avg_win": 2.2237609677391577,
+    "avg_loss": 0.5659892799036086,
+    "expectancy": 0.19730147850722313,
+    "avg_value": 0.9396447464439598,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 123.31803536951668,
+    "max_open": 6
+   },
+   "yearly": {
+    "2024": 523.2604330483222,
+    "2025": 274.4134093144999,
+    "2026": 19.351580135588982
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
+  },
+  {
+   "key": "N93",
+   "name": "N74 with every option half a move out of the money (up to five open)",
+   "source": "N74's stress test of a further strike, as a strategy",
+   "idea": "Further strikes raised every total in round 4's stress tests; test it as the rule, not the stress.",
+   "rules": "N74's five playbooks, every option bought 0.5 expected moves out of the money. Up to five open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 955,
+    "net_r": 453.79266399001233,
+    "pf": 2.0338366504845014,
+    "win_rate": 0.2743455497382199,
+    "avg_win": 3.4073780739437387,
+    "avg_loss": 0.6333916181576438,
+    "expectancy": 0.47517556438744746,
+    "avg_value": 0.5314960158574445,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 46.59329152830156,
+    "max_open": 5
+   },
+   "full": {
+    "trades": 2699,
+    "net_r": 670.6796955175665,
+    "pf": 1.5333265822637099,
+    "win_rate": 0.25305668766209705,
+    "avg_win": 2.8231625810835683,
+    "avg_loss": 0.6237799342075946,
+    "expectancy": 0.2484919212736445,
+    "avg_value": 0.7472554060854144,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 116.57830396872987,
+    "max_open": 5
+   },
+   "yearly": {
+    "2024": 453.7926639900123,
+    "2025": 220.24245459931814,
+    "2026": -3.355423071763891
+   },
+   "status": "over +560R",
+   "round": 5
+  },
+  {
+   "key": "N94",
+   "name": "Turtle Keltner pyramid with its adds half a move out (up to four open)",
+   "source": "N55 with N64's cheaper adds",
+   "idea": "The Turtle units after the first are bets on a proven move; buy them cheaper.",
+   "rules": "Keltner at 2 ATR (0.25 out) and adds at 2.5, 3 and 3.5 ATR bought 0.5 expected moves out. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 817,
+    "net_r": 376.4427655429904,
+    "pf": 2.1428825027870144,
+    "win_rate": 0.2839657282741738,
+    "avg_win": 3.0423399847786943,
+    "avg_loss": 0.5630429246592593,
+    "expectancy": 0.4607622589265488,
+    "avg_value": 0.5698809987618808,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 58.37414304144744,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2248,
+    "net_r": 600.6612895207278,
+    "pf": 1.6609087839588925,
+    "win_rate": 0.2682384341637011,
+    "avg_win": 2.5033212726380363,
+    "avg_loss": 0.5524871962796403,
+    "expectancy": 0.26719808252701416,
+    "avg_value": 0.7978723998531878,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 78.15288162958211,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 376.44276554299034,
+    "2025": 211.88434920715866,
+    "2026": 12.33417477057876
+   },
+   "status": "over +560R, every year positive",
+   "round": 5
   }
  ]
 }
