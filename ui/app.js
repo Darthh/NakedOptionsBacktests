@@ -90,7 +90,8 @@ const statusTag = r => (r.status === 'killed' ? '<span class="tag killed">killed
   : '<span class="tag two">survived</span>');
 const roundTag = r => (r.round > 1 ? `<span class="tag r2">round ${r.round}</span>` : '');
 const roundOf = k => { const n = Number(k.slice(1)); return 1 + D.meta.rounds.filter(r => n > r).length; };
-const cleared = r => r.full && r.full.net_r >= D.meta.target_r;
+const slotR = st => st.net_r / Math.max(1, st.max_open || 1);
+const cleared = r => r.full && slotR(r.full) >= D.meta.target_r;
 const kindTag = r => `<span class="tag ${r.kind.startsWith('sold') ? 'sold' : 'bought'}">${esc(r.kind)}</span>`;
 
 /* ---------- header, notice, data, picker ---------- */
@@ -99,8 +100,8 @@ function renderHeader() {
   document.querySelectorAll('.goal-r').forEach(e => { e.textContent = `+${m.goal_r}R`; });
   document.querySelectorAll('.target-r').forEach(e => { e.textContent = `+${m.target_r}R`; });
   document.querySelectorAll('.kill-r').forEach(e => { e.textContent = `+${m.kill_r}R`; });
-  const every = b.filter(r => r.status === `over +${m.target_r}R, every year positive`);
-  $('#verdict-pill').innerHTML = `<b>${every.length}</b><span>of ${m.tried} cleared +${m.target_r}R with every year positive · ${b.filter(cleared).length} cleared it in total</span>`;
+  const every = b.filter(r => r.status === `over +${m.target_r}R a slot, every year positive`);
+  $('#verdict-pill').innerHTML = `<b>${every.length}</b><span>of ${m.tried} cleared +${m.target_r}R a slot with every year positive · ${b.filter(cleared).length} cleared it</span>`;
   $('#engine-status').textContent = `round 1: ${m.round1} · round 2: ${m.round2 - m.round1} from ${m.searched} searched · round 3: ${m.round3} · round 4: ${m.round4} · round 5: ${m.round5} · ${m.trials} tries in all · generated ${m.generated}`;
   $('#eyebrow-span').textContent = `Jan 2024 to ${niceDate(m.data_to).replace(/^\d+ /, '')}`;
   $('#notice').innerHTML = `Option prices are <strong>modelled</strong> with OptionsBacktests’ calibration (9,544 real OPRA 0DTE quotes, Nov 2025 to Jun 2026); calls bought at real OPRA asks check it here. Minute bars are NAS100 CFD bid bars scaled to QQQ, real QQQ bars from 13 Nov 2026. Results run from <strong>${niceDate(m.data_from)}</strong> to <strong>${niceDate(m.data_to)}</strong>; ${m.sessions_not_traded.length} sessions in that span are short in both feeds and not traded. All ${m.tried} strategies are in <code>strategies.py</code> and on the All ${m.tried} tab; every searched variant is in <code>results/search.jsonl</code>. Research only, not financial advice.`;
@@ -122,7 +123,7 @@ function renderHeader() {
   document.querySelectorAll('.n-searched').forEach(e => { e.textContent = m.searched; });
   const n = (f) => b.filter(f).length;
   $('#score-mini').innerHTML = `<strong>Bought <span>${n(r => r.kind.startsWith('bought'))} strategies</span></strong>
-    <small>${n(r => r.kind.startsWith('bought') && r.status !== 'killed')} passed +${m.kill_r}R in 2024; the best made ${fmtR(Math.max(...b.filter(r => r.full).map(r => r.full.net_r)))} to Nov 2026</small>
+    <small>${n(r => r.kind.startsWith('bought') && r.status !== 'killed')} passed +${m.kill_r}R a slot in 2024; the best made ${fmtR(Math.max(...b.filter(r => r.full).map(r => slotR(r.full))))} a slot to Nov 2026</small>
     <strong>Sold naked <span>${n(r => r.kind.startsWith('sold'))} strategies</span></strong>
     <small>${n(r => r.kind.startsWith('sold') && r.status !== 'killed')} passed; the best made ${fmtR(Math.max(...b.filter(r => r.kind.startsWith('sold')).map(r => r.year1.net_r)))} in 2024</small>`;
 }
@@ -135,7 +136,7 @@ function renderPicker() {
 function renderMetrics() {
   const P = S.periods, goal = D.meta.goal_r;
   $('#metrics').innerHTML = [
-    metricTile('Net result to Nov 2026', fmtR(P.full.net_r), cls(P.full.net_r), `Goal +${D.meta.target_r}R · ${P.full.trades} options`),
+    metricTile('Net result to Nov 2026', fmtR(P.full.net_r), cls(P.full.net_r), `${fmtR(slotR(P.full))} a slot · goal +${D.meta.target_r}R a slot`),
     metricTile('2024 kill test', fmtR(P['2024'].net_r), cls(P['2024'].net_r), `Needed +${D.meta.kill_r}R · ${P['2024'].trades} options`),
     metricTile('2025', fmtR(P['2025'].net_r), cls(P['2025'].net_r), `PF ${fmt(P['2025'].pf)} · ${P['2025'].trades} options`),
     metricTile('2026 to date', fmtR(P['2026'].net_r), cls(P['2026'].net_r), `PF ${fmt(P['2026'].pf)} · to ${niceDate(D.meta.data_to)}`),
@@ -148,9 +149,10 @@ function renderBottomLine() {
   const dear = stressRow(S, /^x 1\.1/), cheap = stressRow(S, /^x 0\.9/), cost = stressRow(S, /\$0\.02 half spread/);
   const allYears = YEARS.every(y => P[y].net_r > 0);
   const bar = D.meta.target_r, lost = YEARS.filter(y => P[y].net_r <= 0).join(' and ');
-  const head = P.full.net_r >= bar && allYears ? `${S.key} cleared +${bar}R with every year positive: ${fmtR(P.full.net_r)}.`
-    : P.full.net_r >= bar ? `${S.key} cleared +${bar}R with ${fmtR(P.full.net_r)}${lost ? `, though it lost money in ${lost}` : ''}.`
-    : `${S.key} made ${fmtR(P.full.net_r)}, short of the +${bar}R goal${allYears ? ', though every year was positive' : ''}.`;
+  const ps = slotR(P.full);
+  const head = ps >= bar && allYears ? `${S.key} cleared +${bar}R a slot with every year positive: ${fmtR(ps)} a slot.`
+    : ps >= bar ? `${S.key} cleared +${bar}R a slot with ${fmtR(ps)}${lost ? `, though it lost money in ${lost}` : ''}.`
+    : `${S.key} made ${fmtR(ps)} a slot, short of the +${bar}R goal${allYears ? ', though every year was positive' : ''}.`;
   const h = D.holdout?.strategies.find(x => x.key === S.key);
   const items = [
     ...(roundOf(S.key) === 2 ? [`<strong>Picked by a search, not written first:</strong> ${S.key} came out of ${D.meta.searched} variants tried on January 2024 – November 2026, so 2025 and 2026 are not out of sample for it. 2019–2023 is.`] : []),
@@ -158,7 +160,7 @@ function renderBottomLine() {
     ...(h ? [`<strong>Hold-out 2019–2023: ${fmtR(h.net_r)}</strong> over ${h.trades} options (${Object.entries(h.yearly).map(([y, v]) => `${y} ${fmtR(v)}`).join(', ')}), on sessions no test or search saw before the picks were fixed.`] : []),
     `<strong>By year:</strong> ${fmtR(P['2024'].net_r)} in 2024 (the kill test, +${D.meta.kill_r}R needed), ${fmtR(P['2025'].net_r)} in 2025 and ${fmtR(P['2026'].net_r)} in 2026 to ${niceDate(D.meta.data_to)}.`,
     ...(v ? [`<strong>${v.random.at_or_above === 0 ? 'The direction call beats every coin flip' : 'The direction call adds less than the total suggests'}:</strong> ${v.random.at_or_above} of ${v.random.n} random-direction runs on the same entries match or beat it; their median is ${fmtR(v.random.median)}, so ${v.random.median > 0 ? 'much of the profit comes from buying 0DTE options at those times, whichever way' : 'the direction is what pays'}.`] : []),
-    ...(dear ? [`<strong>It lives on the option price:</strong> with every option 10% dearer (2024’s one-day options sat 6–8% above the calibration) it makes ${fmtR(dear.net_r)}; 10% cheaper, ${fmtR(cheap.net_r)}. Costs matter less: $0.02 half spreads and $0.65 fees leave ${fmtR(cost.net_r)}.`] : []),
+    ...(dear ? [`<strong>It lives on the option price:</strong> with every option 10% dearer (2024’s one-day options sat 6–8% above the calibration) it makes ${fmtR(dear.net_r)}; 10% cheaper, ${fmtR(cheap.net_r)}. With $0.02 half spreads and $0.65 fees it makes ${fmtR(cost.net_r)}.`] : []),
     ...(v ? [`<strong>A thin right tail carries it:</strong> without its 5 best trades it makes ${fmtR(v.without_top5)}; without the best 20, ${fmtR(v.without_top20)}.`] : []),
     S.positions === 1
       ? '<strong>One position at a time,</strong> as NasdaqBacktests: never more than 1R at risk.'
@@ -256,34 +258,36 @@ function renderAll() {
   const b = D.board, m = D.meta, alive = b.filter(r => r.status !== 'killed');
   const sold = b.filter(r => r.kind.startsWith('sold'));
   const lotto = b.find(r => r.key === 'N12' && r.yearly), r1 = alive.filter(r => r.round === 1);
-  const every = b.filter(r => r.status === `over +${m.target_r}R, every year positive`);
-  $('#all-callout').innerHTML = `<div class="bt-kicker">The scoreboard</div><h2>${alive.length} of ${m.tried} passed +${m.kill_r}R in 2024; ${b.filter(cleared).length} cleared +${m.target_r}R, and ${every.map(r => r.key).join(', ')} did it with every year positive.</h2>
+  const every = b.filter(r => r.status === `over +${m.target_r}R a slot, every year positive`);
+  $('#all-callout').innerHTML = `<div class="bt-kicker">The scoreboard, per option slot</div><h2>${alive.length} of ${m.tried} passed +${m.kill_r}R a slot in 2024; ${b.filter(cleared).length} cleared +${m.target_r}R a slot, and ${every.map(r => r.key).join(', ')} did it with every year positive.</h2>
+    <ul><li><strong>Round 6 changed the yardstick to R per option slot.</strong> N${m.rounds[4] + 1}–N${m.tried}: a shared cap on options open, which lowered R per slot, and slower Keltner channels, which raised it. Every stack from rounds 3–5 fails the kill line per slot.</li></ul>
     <ul><li><strong>Round 2 was a search.</strong> N${m.round1 + 1}–N${m.round2} came out of ${m.searched} logged variants, picked on the same window they are scored on.</li>
     <li><strong>Round 3 was written in two batches.</strong> N${m.round2 + 1}–N${m.rounds[2]}: popular quant rules, none of which cleared +${m.kill_r}R in 2024 on its own, and round 2’s winners with a second playbook or a pyramid add.</li>
-    <li><strong>Round 5 stacked further.</strong> N${m.rounds[3] + 1}–N${m.tried}: up to eight playbooks side by side, cheaper adds, and a direction filter that did not raise R per option.</li>
+    <li><strong>Round 5 stacked further.</strong> N${m.rounds[3] + 1}–N${m.rounds[4]}: up to eight playbooks side by side, cheaper adds, and a direction filter that did not raise R per option.</li>
     <li><strong>Round 4 stacked more options.</strong> N${m.rounds[2] + 1}–N${m.rounds[3]}: the Turtles’ pyramid and up to five playbooks side by side. Totals rose with the number of options held, not per option: the R per option slot column on the Verdict tab shows it. The 2019–2023 hold-out there is the out-of-sample test.</li>
     <li><strong>Every survivor bought options.</strong> All ${sold.length} strategies that sold naked premium were killed in 2024 (best ${fmtR(Math.max(...sold.map(r => r.year1.net_r)))}): on the calibrated model, 0DTE options were not dear enough to sell.</li>
-    <li><strong>The kill line is +${m.kill_r}R.</strong> Round 1 ran with +25R, where 8 of its 20 survived; at +${m.kill_r}R only ${r1.map(r => r.key).join(', ')} does. Their earlier 2025–2026 results are in the first README.</li>
+    <li><strong>The kill line is +${m.kill_r}R a slot.</strong> Round 1 ran with +25R, where 8 of its 20 survived; at +${m.kill_r}R a slot ${r1.length ? `only ${r1.map(r => r.key).join(', ')} survives` : 'none does'}. Their earlier 2025–2026 results are in the first README.</li>
     ${lotto ? `<li><strong>The lottery ticket shows it plainest:</strong> N12, one move out of the money and held to expiry, made ${fmtR(lotto.yearly['2024'])} in 2024 and ${fmtR(lotto.yearly['2025'] + lotto.yearly['2026'])} over the next two years.</li>` : ''}</ul>`;
   const labels = b.map(r => `${r.key} ${r.name.replace(/\s*\(.*?\)/g, '').slice(0, 42)}`);
+  $('#all-chart').parentElement.style.height = `${Math.max(420, b.length * 15 + 60)}px`;  // one readable row per strategy
   makeChart('all-chart', {
     type: 'bar', data: { labels, datasets: [
-      { label: '2024 (kill test)', data: b.map(r => r.year1.net_r), backgroundColor: b.map(r => (r.status === 'killed' ? '#5a2a2a' : C.accent)), borderRadius: 2, barPercentage: 0.7 },
-      { type: 'scatter', label: 'Jan 2024 – Nov 2026', data: b.map((r, i) => (r.full ? { x: r.full.net_r, y: labels[i] } : null)).filter(Boolean), backgroundColor: C.orange, pointStyle: 'rectRot', pointRadius: 6 },
+      { label: '2024 per slot (kill test)', data: b.map(r => slotR(r.year1)), backgroundColor: b.map(r => (r.status === 'killed' ? '#5a2a2a' : C.accent)), borderRadius: 2, barPercentage: 0.7 },
+      { type: 'scatter', label: 'Jan 2024 – Nov 2026 per slot', data: b.map((r, i) => (r.full ? { x: slotR(r.full), y: labels[i] } : null)).filter(Boolean), backgroundColor: C.orange, pointStyle: 'rectRot', pointRadius: 6 },
     ] },
     plugins: [linesPlugin],
     options: { indexAxis: 'y',
       scales: { x: { grid: { color: C.grid }, ticks: { callback: v => sign(v, 0) + 'R' } },
         y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 } } } },
-      plugins: { lines: { items: [{ x: m.kill_r, color: C.down, width: 1.2, dash: [4, 3], label: `kill +${m.kill_r}R` }, { x: m.target_r, color: C.warn, width: 1.2, dash: [4, 3], label: `goal +${m.target_r}R`, ly: 30 }] },
+      plugins: { lines: { items: [{ x: m.kill_r, color: C.down, width: 1.2, dash: [4, 3], label: `kill +${m.kill_r}R a slot` }, { x: m.target_r, color: C.warn, width: 1.2, dash: [4, 3], label: `goal +${m.target_r}R a slot`, ly: 30 }] },
         tooltip: { callbacks: { label: it => `${it.dataset.label}: ${fmtR(it.parsed.x)}` } } } },
   });
-  $('#all-table').innerHTML = '<thead><tr><th>Strategy</th><th>Trades</th><th class="r">2024</th><th class="r">2025</th><th class="r">2026</th><th class="r">Total</th><th>Result</th></tr></thead><tbody>'
+  $('#all-table').innerHTML = '<thead><tr><th>Strategy</th><th>Trades</th><th class="r">2024</th><th class="r">2025</th><th class="r">2026</th><th class="r">Total</th><th class="r">Per slot</th><th>Result</th></tr></thead><tbody>'
     + b.map(r => `<tr${D.strategies.some(s => s.key === r.key) ? ` class="clickable${S.key === r.key ? ' selected' : ''}" data-key="${r.key}" tabindex="0"` : ''}>
       <td class="wrap"><b>${r.key}</b> ${esc(r.name)} ${roundTag(r)}<br><small class="bt-soft">${esc(r.source)}</small></td><td>${kindTag(r)}</td>
       <td class="r ${cls(r.year1.net_r)}">${fmtR(r.year1.net_r)} <span class="bt-soft">· ${r.year1.trades}</span></td>
       <td class="r ${cls(r.yearly?.['2025'])}">${r.yearly ? fmtR(r.yearly['2025']) : '—'}</td><td class="r ${cls(r.yearly?.['2026'])}">${r.yearly ? fmtR(r.yearly['2026']) : '—'}</td>
-      <td class="r"><b class="${cls(r.full?.net_r)}">${r.full ? fmtR(r.full.net_r) : '—'}</b></td><td>${statusTag(r)}</td></tr>`).join('') + '</tbody>';
+      <td class="r"><b class="${cls(r.full?.net_r)}">${r.full ? fmtR(r.full.net_r) : '—'}</b></td><td class="r">${r.full ? fmtR(slotR(r.full)) : fmtR(slotR(r.year1)) + ' <span class="bt-soft">2024</span>'}</td><td>${statusTag(r)}</td></tr>`).join('') + '</tbody>';
 }
 
 /* ---------- robustness ---------- */

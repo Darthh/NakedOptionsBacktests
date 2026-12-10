@@ -77,6 +77,8 @@ class Spec:
     target: float = 0.0         # bought: above 1 (2 = doubled); sold: below 1 (0.2 = 80% of the credit kept); 0 = none
     time_stop: int = 0          # minutes: an option still worth less than its entry this long after entry is closed
                                 # at that minute's open (a "time stop"); 0 = none
+    max_open: int = 0           # portfolios only: at most this many options open across all playbooks; a signal
+                                # that finds every slot taken is skipped (earlier playbooks win ties); 0 = no cap
     min_value: float = 0.05     # skip an option (or pair) worth less than this
     # market model
     iv_mult: float = 1.0        # on top of the calibrated level
@@ -258,7 +260,17 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
             for t in part["trades"]:
                 t["book"] = m.name  # which playbook opened it
         both = sorted((pair for part in parts for pair in zip(part["trades"], part["paths"])),
-                      key=lambda tp: tp[0]["entry_t"])
+                      key=lambda tp: tp[0]["entry_t"])  # stable: at the same minute, earlier playbooks come first
+        if spec.max_open > 0:
+            # shortcut: a skipped trade leaves its playbook's later trades as simulated, as if it had been taken
+            # (a blocked playbook might really re-arm sooner); simulate playbooks jointly if a cap ever decides a pick
+            kept, ends = [], []
+            for t, p in both:
+                ends = [e for e in ends if e > t["entry_t"]]  # options still open when this one would enter
+                if len(ends) < spec.max_open:
+                    kept.append((t, p))
+                    ends.append(t["exit_t"])
+            both = kept
         return dict(spec=asdict(spec), trades=[t for t, _ in both], paths=[p for _, p in both])
     spec = spec or strategy.spec
     if spec.sell and spec.stop <= 1:

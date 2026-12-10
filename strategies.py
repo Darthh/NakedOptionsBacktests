@@ -421,6 +421,14 @@ def ema_cross(d, spec, fast=9, slow=21, every=5):
                 atr=E.on_grid(d, d["atr5"]), exit_long=mk & (side < 0), exit_short=mk & (side > 0))
 
 
+def one_side(d, spec, base, side="short", **kw):
+    """Another family's signals on one side only: side="short" keeps the puts, "long" the calls."""
+    s = dict(base(d, spec, **kw))
+    drop = "long" if side == "short" else "short"
+    s[drop] = np.zeros_like(s[drop])
+    return s
+
+
 def with_day(d, spec, base, z_min=0.0, **kw):
     """Another family's signals taken only in the direction of the day so far: longs only while the standardised move
     since the open (z_move) is above z_min, shorts only while it is below -z_min."""
@@ -1472,4 +1480,144 @@ STRATEGIES += [
            K("N94a"), K("N94b", 2.5, offset=0.5), K("N94c", 3.0, offset=0.5), K("N94d", 3.5, offset=0.5)),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 94
+# ---- round 6: written as one batch before any of them ran. The yardstick changes to R per option slot (net R
+# divided by the most options open at once): kill line +115R per slot in 2024, goal +200R per slot over the window,
+# above N21's +186.6R. The main lever is a position rule: a shared cap on options open, so several signals take
+# turns in one or two slots instead of each holding its own. A few single-option tests look at the trade itself.
+def _cap(key, name, source, idea, rules, cap, *members, offset=0.25):
+    """offset is the playbooks' strike, kept on the portfolio's spec too so the strike stress tests start from it."""
+    return Strategy(key=key, name=name, source=source, idea=idea, rules=rules, fn=None,
+                    spec=Spec(offset=offset, exit_time="15:30", max_open=cap), members=members)
+
+
+SEVEN = lambda p: (K(p + "a"), KS(p + "b"), Z(p + "c"), BB(p + "d"), K(p + "e", 3.0), NB(p + "f"), WIL(p + "g"))
+EIGHT = lambda p: (K(p + "a"), KS(p + "b"), KF(p + "c"), Z(p + "d"), BB(p + "e"), NB(p + "f"), WIL(p + "g"),
+                   CAM(p + "h"))
+CAP_RULE = ("A signal that finds every slot taken is skipped; at the same minute the playbook listed first wins. "
+            "Options 0.25 expected moves out of the money, sold by 15:30.")
+
+STRATEGIES += [
+    _cap("N95", "One slot: Keltner first, then z-score, then noise-area breakouts", "N74's signals with one shared slot",
+         "Keltner, the z-score and the noise band trade different moments of the same days; one option slot that any "
+         "of them can fill is busy more of the time than three slots each waiting for its own signal.",
+         "Keltner 2 ATR, z-score 0.65 and half-hour noise-area breakouts share one option. " + CAP_RULE, 1,
+         K("N95a"), Z("N95b"), NB("N95c")),
+    _cap("N96", "One slot shared by N82's seven playbooks", "N82 with a one-option cap",
+         "N82's seven playbooks earned the most per option on their own; let them share a single slot.",
+         "N82's seven playbooks, in that order, share one option. " + CAP_RULE, 1, *SEVEN("N96")),
+    _cap("N97", "Two slots shared by N82's seven playbooks", "N82 with a two-option cap",
+         "As N96, with a second slot for the days two signals fire together.",
+         "N82's seven playbooks share two options. " + CAP_RULE, 2, *SEVEN("N97")),
+    _cap("N98", "One slot: Keltner at three speeds", "N81's channels without their adds, sharing one slot",
+         "The EMA20 channel breaks first, the EMA10 one catches turns, the EMA40 one waits for broad moves.",
+         "Keltner 2 ATR on EMA20, EMA40 and EMA10 share one option. " + CAP_RULE, 1, K("N98a"), KS("N98b"), KF("N98c")),
+    _cap("N99", "One slot: Keltner, then z-score", "N50 with a one-option cap",
+         "N50's two signals, without ever holding both.",
+         "Keltner 2 ATR and z-score 0.65 share one option. " + CAP_RULE, 1, K("N99a"), Z("N99b")),
+    _cap("N100", "One slot: Keltner, then Bollinger", "N21 and N29 sharing one slot",
+         "Two channel definitions; the second fills the slot when the first is waiting.",
+         "Keltner 2 ATR and Bollinger 2 standard deviations share one option. " + CAP_RULE, 1, K("N100a"),
+         BB("N100b")),
+    _cap("N101", "One slot: Keltner, then yesterday's levels (Williams, Camarilla)", "N21, N36 and N38 sharing one slot",
+         "Breakouts measured from yesterday's range come at different times from a 20-candle channel.",
+         "Keltner 2 ATR, Williams' breakout and Camarilla H4 / L4 share one option. " + CAP_RULE, 1,
+         K("N101a"), WIL("N101b"), CAM("N101c")),
+    _cap("N102", "Two slots shared by N76's six playbooks", "N76 with a two-option cap",
+         "Round 5's fourth-best stack, held to two options.",
+         "Keltner at 2, 3 and 4 ATR, z-score 0.65, noise-area breakouts and Keltner 2 ATR on EMA40 share two options. "
+         + CAP_RULE, 2, K("N102a"), K("N102b", 3.0), K("N102c", 4.0), Z("N102d"), NB("N102e"), KS("N102f")),
+    _cap("N103", "Two slots shared by N84's eight playbooks", "N84 with a two-option cap",
+         "The sturdiest round-5 stack, held to two options.",
+         "Keltner at 2, 2.5, 3 and 3.5 ATR and Bollinger at 2, 2.5, 3 and 3.5 standard deviations share two options. "
+         + CAP_RULE, 2, K("N103a"), K("N103b", 2.5), K("N103c", 3.0), K("N103d", 3.5),
+         BB("N103e"), BB("N103f", 2.5), BB("N103g", 3.0), BB("N103h", 3.5)),
+    _cap("N104", "Two slots shared by N85's eight playbooks", "N85 with a two-option cap",
+         "Both Turtle pyramids, held to two options.",
+         "Keltner at 2, 2.5, 3 and 3.5 ATR and z-score at 0.65, 1.0, 1.3 and 1.6 share two options. " + CAP_RULE, 2,
+         K("N104a"), K("N104b", 2.5), K("N104c", 3.0), K("N104d", 3.5),
+         Z("N104e"), Z("N104f", 1.0), Z("N104g", 1.3), Z("N104h", 1.6)),
+    _s("N105", "Keltner breakouts, half a move out of the money", "N21 at its stress test's further strike",
+       "Round 3's stress test gave N21 +192.6R with the strike 0.25 moves further out; make it the rule.",
+       "N21's rules, buying the option 0.5 expected moves out of the money.", keltner, offset=0.5),
+    _s("N106", "Slow Keltner channel (EMA40) on its own", "N63's slow channel as a strategy",
+       "The EMA40 channel waits for broader moves; on its own it may earn more per option than EMA20.",
+       "A close above EMA40 + 2 x ATR14 buys the call, below EMA40 - 2 x ATR14 the put; sell on a close back "
+       "through EMA40, or 15:30. Re-arm inside the channel. One at a time.", keltner, dict(ema=40)),
+    _s("N107", "Keltner breakouts, puts only", "N21's puts (+190.8R) without its calls (-4.2R)",
+       "Chosen after seeing that N21's calls added nothing in 2024-2026: QQQ falls faster than it rises, so put "
+       "breakouts may be the real edge. The 2019-2023 hold-out is the test of that choice.",
+       "N21's short signals only: a close below EMA20 - 2 x ATR14 buys the put; sell on a close back above EMA20, or "
+       "15:30.", one_side, dict(base=keltner, side="short")),
+    _s("N108", "Z-score momentum, puts only", "N26's puts (+141.6R) without its calls (+0.6R)",
+       "The same choice as N107, made on the z-score after seeing 2024-2026.",
+       "N26's short signals only: z below -0.65 at a 15-minute mark buys the put; sell when z is back above 0, or "
+       "15:30.", one_side, dict(base=zscore_momentum, side="short", every=15, z_in=0.65), rearm="always"),
+    _cap("N109", "Two slots shared by N91's playbooks (cheaper adds)", "N91 with a two-option cap",
+         "N91 had the best per-slot figure of round 5's goal-meeting stacks after N81 and N82.",
+         "Keltner 2 ATR, Keltner 3 and 4 ATR bought 0.5 out, z-score 0.65 and noise-area breakouts share two "
+         "options. " + CAP_RULE, 2, K("N109a"), K("N109b", 3.0, offset=0.5), K("N109c", 4.0, offset=0.5), Z("N109d"),
+         NB("N109e")),
+    _cap("N110", "Two slots: the four best playbooks per option", "Keltner EMA20, Keltner EMA40, z-score, Bollinger",
+         "Only the four signals with the most R per option on their own, two slots between them.",
+         "Keltner 2 ATR, Keltner 2 ATR on EMA40, z-score 0.65 and Bollinger 2 share two options. " + CAP_RULE, 2,
+         K("N110a"), KS("N110b"), Z("N110c"), BB("N110d")),
+    _cap("N111", "Three slots shared by N82's seven playbooks", "N82 with a three-option cap",
+         "Between N97's two slots and N82's seven.",
+         "N82's seven playbooks share three options. " + CAP_RULE, 3, *SEVEN("N111")),
+    _cap("N112", "One slot shared by eight signals", "Every signal that paid on its own, one option between them",
+         "The widest net for a single slot.",
+         "Keltner 2 ATR on EMA20, EMA40 and EMA10, z-score 0.65, Bollinger 2, noise-area breakouts, Williams' breakout "
+         "and Camarilla H4 / L4 share one option. " + CAP_RULE, 1, *EIGHT("N112")),
+    _cap("N113", "Two slots shared by eight signals", "N112 with two slots",
+         "As N112, with a second slot.", "N112's eight playbooks share two options. " + CAP_RULE, 2, *EIGHT("N113")),
+    _cap("N114", "Three slots shared by eight signals", "N112 with three slots",
+         "As N112, with three slots.", "N112's eight playbooks share three options. " + CAP_RULE, 3, *EIGHT("N114")),
+]
+
+# ---- round 6, second batch (written after N95-N114 had run): the shared slot lowered R per slot, and the one
+# strategy over the goal was the slow EMA40 Keltner channel alone (N106). These look around it: other EMA lengths, a
+# wider band, a further strike, a slow Bollinger band, a slot shared with the slow channel first, and the direction
+# filter. Tuning on the same window: each counts as a try, and the hold-out is the test.
+_slow = lambda key, name, idea, rules, fn=keltner, params=None, **spec: _s(
+    key, name, "N106, varied after it was the only strategy over +200R a slot", idea, rules, fn, params, **spec)
+
+STRATEGIES += [
+    _slow("N115", "Keltner on EMA30", "Between N21's EMA20 and N106's EMA40.",
+          "N106's rules on an EMA30 channel (2 x ATR14).", params=dict(ema=30)),
+    _slow("N116", "Keltner on EMA50", "Slower than N106.", "N106's rules on an EMA50 channel (2 x ATR14).",
+          params=dict(ema=50)),
+    _slow("N117", "Keltner on EMA60", "Slower again: an hour of the last five on M5 candles.",
+          "N106's rules on an EMA60 channel (2 x ATR14).", params=dict(ema=60)),
+    _slow("N118", "Slow Keltner at 2.5 ATR", "A wider slow channel: fewer, bigger breaks.",
+          "N106's rules with EMA40 +- 2.5 x ATR14.", params=dict(ema=40, mult=2.5)),
+    _slow("N119", "Slow Keltner, half a move out of the money", "N105's further strike on N106.",
+          "N106's rules, buying the option 0.5 expected moves out of the money.", params=dict(ema=40), offset=0.5),
+    _slow("N120", "Slow Bollinger bands (SMA40, 2 standard deviations)", "N106's slower average on Bollinger's bands.",
+          "A close above SMA40 + 2 standard deviations buys the call, below SMA40 - 2 the put; sell on a close back "
+          "through SMA40, or 15:30. Re-arm inside the bands.", fn=bollinger, params=dict(n=40)),
+    _cap("N121", "One slot: the slow channel first, then the standard one",
+         "N98 with N106 first: a slot shared by the EMA40 and EMA20 channels",
+         "N98 gave the slot to the EMA20 channel first; give it to the stronger slow channel.",
+         "Keltner 2 ATR on EMA40, then on EMA20, share one option. " + CAP_RULE, 1, KS("N121a"), K("N121b")),
+    _slow("N122", "Slow Keltner with the day's direction", "N86's filter on N106.",
+          "N106's rules, taking a long only while the move since the open is up and a short only while it is down.",
+          fn=with_day, params=dict(base=keltner, ema=40)),
+]
+
+# ---- round 6, third and last batch (written after N115-N122 had run): the pieces that cleared +200R a slot,
+# combined. No further EMA lengths are tried: EMA50 and EMA60 already failed, and more would only fit the window.
+STRATEGIES += [
+    _slow("N123", "Keltner on EMA30, half a move out of the money", "N115 with N105's further strike.",
+          "N115's rules, buying the option 0.5 expected moves out of the money.", params=dict(ema=30), offset=0.5),
+    _cap("N124", "One slot: Keltner on EMA30, then EMA40, then EMA20", "N121 with N115's channel first",
+         "The three channel speeds in the order they earned on their own, sharing one option.",
+         "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option. " + CAP_RULE, 1,
+         K("N124a", 2.0, "Keltner 2 ATR (EMA30)", ema=30), KS("N124b"), K("N124c")),
+    _cap("N125", "One slot: the slow channel first, then the standard one, half a move out",
+         "N121 with N105's further strike",
+         "N121's shared slot, with every option bought further out.",
+         "Keltner 2 ATR on EMA40, then on EMA20, share one option bought 0.5 expected moves out of the money. "
+         + CAP_RULE.replace("0.25", "0.5"), 1, KS("N125a", offset=0.5), K("N125b", offset=0.5), offset=0.5),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 125

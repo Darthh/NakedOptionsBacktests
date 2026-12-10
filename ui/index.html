@@ -12,8 +12,8 @@
   <header class="bt-heading">
     <div>
       <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2024 to Nov 2026</span></div>
-      <h1>Which same-day QQQ options earn <span class="target-r">+140R</span>?</h1>
-      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+260R</span> in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 5 wrote <span class="n-r3">27</span>, <span class="n-r4">20</span> and <span class="n-r5">20</span> more from popular quant rules and position rules. The goal is <span class="target-r">+560R</span> from January 2024 to November 2026; the top 5 also ran once on 2019–2023.</p>
+      <h1>Which same-day QQQ options earn <span class="target-r">+200R</span> per option slot?</h1>
+      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+115R</span> a slot in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 6 wrote 98 more from popular quant rules and position rules. Round 6 measures every strategy per option slot (net R ÷ the most options open at once): the goal is <span class="target-r">+200R</span> a slot from January 2024 to November 2026, and the top 5 also ran once on 2019–2023.</p>
     </div>
     <div class="bt-heading-actions">
       <div class="verdict-pill" id="verdict-pill" aria-live="polite">Loading…</div>
@@ -61,7 +61,7 @@
           <div class="bt-panel-title"><h2>Equity curve, cumulative R</h2><span id="eq-sub"></span></div>
           <div class="legend" id="eq-legend"></div>
           <div class="bt-chart tall"><canvas id="eq-chart" aria-label="Cumulative R by trade exit date"></canvas></div>
-          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (<span class="kill-r">+260R</span>, the red diamond). The dashed line is the <span class="target-r">+560R</span> goal.</p>
+          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (<span class="kill-r">+115R</span> a slot, the red diamond). The dashed line is the <span class="target-r">+200R</span> goal. The top 5 hold one option at a time, so their R is their R per slot.</p>
         </section>
         <div class="grid2">
           <section class="bt-panel">

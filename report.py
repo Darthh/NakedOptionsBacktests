@@ -66,7 +66,8 @@ def strategy_block(s, ver: dict | None) -> tuple[dict, pd.DataFrame]:
               for t in df.itertuples()]
     sp = s.members[0].spec if s.members else s.spec
     block = dict(key=s.key, name=s.name, short=short(s.name), idea=s.idea, rules=s.rules, source=s.source,
-                 positions=len(s.members) or 1, offset=sp.offset, exit_time=sp.exit_time,
+                 positions=(s.spec.max_open or len(s.members)) if s.members else 1, offset=sp.offset,
+                 exit_time=sp.exit_time,
                  periods={k: E.stats(res, *v) for k, v in PERIODS.items()}, yearly=E.yearly(res),
                  trades=trades, verify=ver)
     if ver:  # verify.json rounds to 2 decimals; use the exact total so +199.15 does not show as +199.2 here only
@@ -95,12 +96,13 @@ def main() -> None:
         print(f"{k}: {len(df)} trades", flush=True)
     board = [dict(key=r["key"], name=r["name"], kind=r["kind"], source=r["source"], idea=r["idea"], rules=r["rules"],
                   status=r["status"], year1=r["year1"], full=r.get("full"), yearly=r.get("yearly"),
+                  year1_slot=r.get("year1_slot"), full_slot=r.get("full_slot"),
                   round=round_of(r["key"]))
              for r in rows]
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
-                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"], round5=meta["round5"],
+                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"], round5=meta["round5"], round6=meta["round6"],
                          rounds=meta["rounds"], trials=meta["trials"],
                          searched=meta["searched"],
                          data_from=meta["data_from"], data_to=meta["data_to"], sessions_not_traded=skipped,
@@ -150,14 +152,16 @@ def _legend(ax, loc="upper left"):
 
 def scoreboard(rows):
     plt, fig, ax = _fig(11, 1.6 + 0.2 * len(rows))
-    _style(ax, f"All {len(rows)} naked 0DTE strategies: 2024 decides (+{KILL_R:.0f}R or killed), then Jan 2024 - Nov 2026")
+    _style(ax, f"All {len(rows)} naked 0DTE strategies, R per option slot: 2024 decides (+{KILL_R:.0f}R or killed), "
+                "then Jan 2024 - Nov 2026")
     y = np.arange(len(rows))[::-1]
     alive = [r["status"] != "killed" for r in rows]
-    ax.barh(y, [r["year1"]["net_r"] for r in rows], 0.62, color=[ACCENT if a else "#5a2a2a" for a in alive],
-            label="2024 net R (the kill test)")
-    full = [(yy, r["full"]["net_r"]) for yy, r in zip(y, rows) if r.get("full")]
+    slot = lambda st: st["net_r"] / max(1, st.get("max_open") or 1)
+    ax.barh(y, [slot(r["year1"]) for r in rows], 0.62, color=[ACCENT if a else "#5a2a2a" for a in alive],
+            label="2024 R per option slot (the kill test)")
+    full = [(yy, slot(r["full"])) for yy, r in zip(y, rows) if r.get("full")]
     ax.scatter([f for _, f in full], [yy for yy, _ in full], marker="D", s=46, color=ORANGE, zorder=3,
-               label="Jan 2024 - Nov 2026 net R (survivors only)")
+               label="Jan 2024 - Nov 2026 R per option slot (survivors only)")
     ax.axvline(KILL_R, color=DOWN, ls="--", lw=1)
     ax.text(KILL_R - 2, y[0] + 0.45, f"kill line +{KILL_R:.0f}R", color=DOWN, fontsize=8, ha="right")
     ax.axvline(TARGET_R, color=WARN, ls="--", lw=1)
@@ -167,7 +171,7 @@ def scoreboard(rows):
     tag = lambda r, s: "[sold] " if s else f"[round {round_of(r['key'])}] " if round_of(r["key"]) > 1 else ""
     ax.set_yticks(y, [f"{r['key']} {tag(r, s)}{textwrap.shorten(short(r['name']), 58, placeholder='...')}"
                       for r, s in zip(rows, sold)], fontsize=8)
-    ax.set_xlabel("net R (bought: 1R = the premium paid; sold: 1R = the loss at the option stop)")
+    ax.set_xlabel("net R per option slot: net R / the most options open at once (1R = the premium paid)")
     _legend(ax, "lower right")
     _save(plt, fig, "scoreboard.png")
 

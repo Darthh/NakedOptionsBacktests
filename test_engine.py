@@ -97,6 +97,19 @@ def test_time_stop():
     assert (ts["exit_value"] < ts["value"]).all() and (ts["r"] < 0).all(), "only options under water"
 
 
+
+def test_position_cap():
+    """A portfolio's max_open: never more options open than the cap, and the cap only removes trades."""
+    import strategies as ST
+    from dataclasses import replace
+    by = {s.key: s for s in ST.STRATEGIES}
+    free = E.run(by["N82"], start="2024-01-01", end="2024-06-30", keep_paths=False)
+    capped = E.run(by["N82"], replace(by["N82"].spec, max_open=2), "2024-01-01", "2024-06-30", keep_paths=False)
+    assert E.max_open(capped["trades"]) <= 2 < E.max_open(free["trades"])
+    key = lambda t: (t["entry_t"], t["book"], t["exit_t"])
+    assert {key(t) for t in capped["trades"]} <= {key(t) for t in free["trades"]}, "the cap only skips trades"
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -107,3 +120,5 @@ if __name__ == "__main__":
         print("round 2 and 3 signals ok")
         test_time_stop()
         print("time stop ok")
+        test_position_cap()
+        print("position cap ok")

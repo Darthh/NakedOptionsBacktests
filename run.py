@@ -25,8 +25,9 @@ from pathlib import Path
 import engine as E
 from strategies import STRATEGIES
 
-KILL_R, GOAL_R, TARGET_R = 260.0, 160.0, 560.0  # the user's: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R
-ROUND1, ROUND2, ROUND3, ROUND4 = 20, 27, 54, 74  # last key of each round; round 5 is everything after N74
+KILL_R, GOAL_R, TARGET_R = 115.0, 160.0, 200.0  # round 6: per option slot (net R / most options open at once)
+# history, in total R: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R
+ROUND1, ROUND2, ROUND3, ROUND4, ROUND5 = 20, 27, 54, 74, 94  # last key of each round; round 6 is everything after
 GOAL_YEARS = (2024, 2025, 2026)  # each must end positive
 YEAR1 = ("2024-01-01", "2024-12-31")
 FULL = ("2024-01-01", "2026-11-30")
@@ -47,23 +48,30 @@ def kind(s) -> str:
 
 def round_of(key: str) -> int:
     n = int(key[1:])
-    return 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4))
+    return 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4, ROUND5))
+
+
+def per_slot(st: dict) -> float:
+    """Net R per option slot: net R divided by the most options open at the same time."""
+    return st["net_r"] / max(1, st.get("max_open") or 1)
 
 
 def evaluate(s) -> dict:
     row = dict(key=s.key, name=s.name, source=s.source, idea=s.idea, rules=s.rules, kind=kind(s),
                spec=changed(s.spec), params={k: getattr(v, "__name__", v) for k, v in s.params.items()})
     row["year1"] = E.stats(E.run(s, start=YEAR1[0], end=YEAR1[1]))
-    if row["year1"]["net_r"] < KILL_R:
+    row["year1_slot"] = per_slot(row["year1"])
+    if row["year1_slot"] < KILL_R:
         row["status"] = "killed"
         return row
     res = E.run(s, start=FULL[0], end=FULL[1])
     yearly = E.yearly(res)
-    net = E.stats(res)["net_r"]
+    full = E.stats(res)
+    net = per_slot(full)
     every = all(yearly.get(y, 0.0) > 0 for y in GOAL_YEARS)
-    status = (f"over +{TARGET_R:.0f}R, every year positive" if net >= TARGET_R and every else
-              f"over +{TARGET_R:.0f}R" if net >= TARGET_R else "survived, short of goal")
-    row.update(full=E.stats(res), yearly=yearly, status=status, round=round_of(s.key))
+    status = (f"over +{TARGET_R:.0f}R a slot, every year positive" if net >= TARGET_R and every else
+              f"over +{TARGET_R:.0f}R a slot" if net >= TARGET_R else "survived, short of goal")
+    row.update(full=full, full_slot=net, yearly=yearly, status=status, round=round_of(s.key))
     return row
 
 
@@ -78,21 +86,23 @@ def main(keys: list[str]) -> None:
         r = evaluate(s)
         rows.append(r)
         y = r["year1"]
-        line = f"{s.key} {s.name}: 2024 {y['net_r']:+.1f}R over {y['trades']} trades -> {r['status']}"
+        line = (f"{s.key} {s.name}: 2024 {y['net_r']:+.1f}R ({r['year1_slot']:+.1f}R a slot) over {y['trades']} "
+                f"trades -> {r['status']}")
         if "full" in r:
-            line += f"; 2024-Nov 2026 {r['full']['net_r']:+.1f}R " + " ".join(f"{k}:{v:+.1f}" for k, v in r["yearly"].items())
+            line += (f"; 2024-Nov 2026 {r['full']['net_r']:+.1f}R, {r['full_slot']:+.1f}R a slot, {r['full']['max_open']} "
+                     "open at most; " + " ".join(f"{k}:{v:+.1f}" for k, v in r["yearly"].items()))
         print(line, flush=True)
     every = lambda r: all(r["yearly"].get(str(y), r["yearly"].get(y, 0)) > 0 for y in GOAL_YEARS)
-    over = lambda r: r["full"]["net_r"] >= TARGET_R
+    over = lambda r: per_slot(r["full"]) >= TARGET_R
     alive = sorted((r for r in rows if "full" in r), key=lambda r: (not (over(r) and every(r)), not over(r),
-                                                                    -r["full"]["net_r"]))
+                                                                    -per_slot(r["full"])))
     d = E.load()
     tradable = d["days"][d["tradable"]]
     from search import logged
     meta = dict(kill_r=KILL_R, goal_r=GOAL_R, target_r=TARGET_R, goal_years=GOAL_YEARS, year1=YEAR1, full=FULL,
                 tried=len(STRATEGIES), searched=len(logged()), round1=ROUND1, round2=ROUND2,
-                round3=ROUND3 - ROUND2, round4=ROUND4 - ROUND3, round5=len(STRATEGIES) - ROUND4,
-                rounds=[ROUND1, ROUND2, ROUND3, ROUND4],
+                round3=ROUND3 - ROUND2, round4=ROUND4 - ROUND3, round5=ROUND5 - ROUND4,
+                round6=len(STRATEGIES) - ROUND5, rounds=[ROUND1, ROUND2, ROUND3, ROUND4, ROUND5], metric="per slot",
                 trials=ROUND1 + len(logged()) + len(STRATEGIES) - ROUND2,
                 top=[r["key"] for r in alive[:TOP]], data_from=FULL[0],
                 data_to=str(tradable[tradable <= FULL[1]][-1].date()), defaults=asdict(E.Spec()))
