@@ -710,6 +710,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python holdout.py` | The top 5 on January 2019 – December 2023. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
+| `python export_site.py --site <web root>` | Copy the dashboard, its results and monthly session candles into `<web root>/public/backtesting/app/` as a static site, and write the top 8 signal types' results and a test fixture for [feargreedflow.com](https://feargreedflow.com/backtesting)'s Backtesting and Signal lab. |
 | `python test_engine.py` | Put-call parity, intrinsic value, no strike arbitrage, bought options never below −1R, stops fill at their level or worse, one position at a time, and the newer signals stay inside their window. |
 
 ## Troubleshooting
