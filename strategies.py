@@ -1242,4 +1242,117 @@ STRATEGIES += [
               _m("N54c", "pyramid add at 4 ATR", keltner, dict(mult=4.0))]),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 54
+# ---- round 4: written as one batch before any of them ran (kill line +115R in 2024, goal +300R in total).
+# Round 3 found that holding more options on the strongest signals is what lifted totals: a second signal beside the
+# first, or a pyramid add when the move stretches. Round 4 pushes that: the Turtles' unit-every-half-ATR pyramid, more
+# signals side by side, adds bought further out of the money, and the extreme breakout on its own.
+def _multi(key, name, source, idea, rules, *members):
+    return Strategy(key=key, name=name, source=source, idea=idea, rules=rules, fn=None,
+                    spec=Spec(offset=0.25, exit_time="15:30"), members=members)
+
+
+K = lambda key, mult=2.0, name=None, **kw: _m(key, name or f"Keltner {mult:g} ATR", keltner,
+                                              dict(mult=mult, **{k: v for k, v in kw.items() if k == "ema"}),
+                                              **{k: v for k, v in kw.items() if k != "ema"})
+Z = lambda key, z=0.65, name=None: _m(key, name or f"z-score {z:g}", zscore_momentum, dict(every=15, z_in=z),
+                                      rearm="always")
+NB = lambda key: _m(key, "noise-area breakouts", half_hour_noise)
+_KZ = "Keltner (EMA20 +- k x ATR14, out at an M5 close back through EMA20) and z-score momentum (every 15 minutes, out at 0)"
+
+STRATEGIES += [
+    _multi("N55", "Turtle pyramid on Keltner: a unit every half ATR, up to four",
+           "Curtis Faith, Way of the Turtle: add one unit every 0.5 N (ATR), four units at most",
+           "The Turtles' own position rule on N21's signal: size grows only while the move keeps extending.",
+           "Four Keltner playbooks at 2, 2.5, 3 and 3.5 x ATR14, each bought when a close passes its line and sold on "
+           "its own EMA20 cross. Up to four open.",
+           K("N55a"), K("N55b", 2.5), K("N55c", 3.0), K("N55d", 3.5)),
+    _multi("N56", "Keltner, z-score and noise-area breakouts side by side (up to three open)",
+           "N50 plus N53's noise-area playbook",
+           "Three definitions of an outsized move: against the last 20 candles, against VXN's priced move, and "
+           "against the last 14 days at the same clock time.",
+           "Playbook A: Keltner 2 ATR. Playbook B: z-score 0.65. Playbook C: half-hour closes outside the noise band, "
+           "out back inside it. Up to three open.", K("N56a"), Z("N56b"), NB("N56c")),
+    _multi("N57", "N54's Keltner pyramid plus z-score momentum (up to four open)", "N54 plus N26",
+           "The best pyramid and the best second signal together.",
+           "Keltner at 2, 3 and 4 ATR, and z-score 0.65. Up to four open.",
+           K("N57a"), K("N57b", 3.0), K("N57c", 4.0), Z("N57d")),
+    _multi("N58", "Z-score Turtle pyramid: 0.65, 1.0, 1.3 and 1.6", "N51 with the Turtles' four units",
+           "The z-score's add at 1.3 paid; add a unit at each step of the stretch instead.",
+           "Four z-score playbooks at 0.65, 1.0, 1.3 and 1.6, each out when z is back through 0. Up to four open.",
+           Z("N58a"), Z("N58b", 1.0), Z("N58c", 1.3), Z("N58d", 1.6)),
+    _multi("N59", "Bollinger Turtle pyramid: 2, 2.5, 3 and 3.5 standard deviations", "N52 with the Turtles' four units",
+           "N52's 3-sigma add cleared +200R; a unit at every half sigma asks how far that goes.",
+           "Four Bollinger playbooks (SMA20 +- 2, 2.5, 3 and 3.5 standard deviations), each out at SMA20. Up to four "
+           "open.", _m("N59a", "Bollinger 2", bollinger), _m("N59b", "Bollinger 2.5", bollinger, dict(k=2.5)),
+           _m("N59c", "Bollinger 3", bollinger, dict(k=3.0)), _m("N59d", "Bollinger 3.5", bollinger, dict(k=3.5))),
+    _multi("N60", "Keltner pyramid plus noise-area breakouts (up to three open)", "N48 plus N53's noise playbook",
+           "N48 and N53 were the two strongest Keltner variants; run their extra playbooks together.",
+           "Keltner at 2 and 3 ATR, and half-hour noise-area breakouts. Up to three open.",
+           K("N60a"), K("N60b", 3.0), NB("N60c")),
+    _multi("N61", "Keltner pyramid plus Camarilla breakouts (up to three open)", "N48 plus N38",
+           "Camarilla's H4 / L4 was the second-best popular rule in round 3; its levels come from yesterday, not the "
+           "last 20 candles.", "Keltner at 2 and 3 ATR, and N38's Camarilla H4 / L4 breakout. Up to three open.",
+           K("N61a"), K("N61b", 3.0), _m("N61c", "Camarilla H4 / L4", pivots, dict(kind="camarilla"))),
+    _multi("N62", "Keltner and z-score, each with its pyramid add (up to four open)", "N48 plus N51",
+           "Both signals' adds paid on their own; run both pyramids.",
+           "Keltner at 2 and 3 ATR, and z-score at 0.65 and 1.3. Up to four open.",
+           K("N62a"), K("N62b", 3.0), Z("N62c"), Z("N62d", 1.3)),
+    _multi("N63", "Fast and slow Keltner channels with a 3-ATR add (up to three open)",
+           "Multiple time frames, approximated by EMA10 and EMA40 channels on M5 candles",
+           "A fast channel catches the turn, a slow one the trend; the add sizes up on the stretch.",
+           "Keltner on EMA10 at 2 ATR, Keltner on EMA40 at 2 ATR, and Keltner on EMA20 at 3 ATR. Up to three open.",
+           K("N63a", 2.0, "fast Keltner (EMA10)", ema=10), K("N63b", 2.0, "slow Keltner (EMA40)", ema=40),
+           K("N63c", 3.0)),
+    _multi("N64", "Keltner pyramid with the adds half a move out of the money (up to three open)",
+           "N54 with cheaper adds: the trend follower's lottery ticket on a proven move",
+           "By 3 and 4 ATR the move is under way; an option further out costs less and pays more if it runs.",
+           "Keltner at 2 ATR, 0.25 expected moves out; the adds at 3 and 4 ATR buy 0.5 expected moves out. Up to "
+           "three open.", K("N64a"), K("N64b", 3.0, offset=0.5), K("N64c", 4.0, offset=0.5)),
+    _multi("N65", "Donchian pyramid: 20-, 40- and 80-candle breakouts (up to three open)",
+           "The Turtles' two systems (20- and 55-day) on 5-minute candles, plus a longer one",
+           "A break of a longer range is a bigger event; add at each one.",
+           "N28's Donchian rule at 20, 40 and 80 candles, each out on a close through the opposite 10-candle "
+           "extreme. Up to three open.", _m("N65a", "Donchian 20", donchian, rearm="always"),
+           _m("N65b", "Donchian 40", donchian, dict(n=40), rearm="always"),
+           _m("N65c", "Donchian 80", donchian, dict(n=80), rearm="always")),
+    _multi("N66", "Keltner pyramid plus Elder impulse (up to three open)", "N48 plus N41",
+           "Elder's impulse (EMA13 and the MACD histogram) times momentum differently from a channel break.",
+           "Keltner at 2 and 3 ATR, and N41's impulse system. Up to three open.",
+           K("N66a"), K("N66b", 3.0), _m("N66c", "Elder impulse", elder_impulse, rearm="always")),
+    _multi("N67", "Keltner pyramid plus Larry Williams' volatility breakout (up to three open)", "N48 plus N36",
+           "Williams' breakout uses yesterday's range and today's open; one trade a day, often on the trend day.",
+           "Keltner at 2 and 3 ATR, and N36's breakout (open +- 0.5 x the previous range, stop at the open). Up to "
+           "three open.", K("N67a"), K("N67b", 3.0), _m("N67c", "Williams breakout", vol_breakout, rearm="once")),
+    _multi("N68", "Four signals: Keltner, z-score, noise area and Bollinger (up to four open)",
+           "N56 plus N29's Bollinger breakout", "Every signal that made money on its own, side by side.",
+           "Keltner 2 ATR, z-score 0.65, half-hour noise-area breakouts, Bollinger 2 standard deviations. Up to four "
+           "open.", K("N68a"), Z("N68b"), NB("N68c"), _m("N68d", "Bollinger 2", bollinger)),
+    _multi("N69", "Keltner pyramid plus the opening range with the trend (up to three open)", "N48 plus N27's playbook B",
+           "N27's trend-filtered opening range kept it positive every year; add it to the Keltner pyramid.",
+           "Keltner at 2 and 3 ATR, and the 09:30-09:45 range broken from 10:00 in the 20-session trend's direction, "
+           "stop at its midpoint. Up to three open.", K("N69a"), K("N69b", 3.0),
+           _m("N69c", "opening range with the trend", filtered,
+              dict(base=initial_balance, trend_sma=20, ib="09:45", stop="mid"))),
+    _s("N70", "Keltner at 3 ATR on its own", "N48's add as a strategy of its own",
+       "If the add carries the pyramid, the extreme breakout alone may be the better trade per option.",
+       "A close above EMA20 + 3 x ATR14 buys the call, below EMA20 - 3 x ATR14 the put. Sell on a close back "
+       "through EMA20, or 15:30. Re-arm inside the channel. One at a time.", keltner, dict(mult=3.0)),
+    _multi("N71", "Extreme Keltner pyramid: 3, 4 and 5 ATR (up to three open)", "N54 without its 2-ATR base, plus 5 ATR",
+           "Only the stretched moves, with a unit at each step.",
+           "Keltner at 3, 4 and 5 ATR, each out on its own EMA20 cross. Up to three open.",
+           K("N71a", 3.0), K("N71b", 4.0), K("N71c", 5.0)),
+    _multi("N72", "Z-score pyramid plus noise-area breakouts (up to three open)", "N51 plus N53's noise playbook",
+           "N51 without Keltner, with the noise band as its second signal.",
+           "Z-score at 0.65 and 1.3, and half-hour noise-area breakouts. Up to three open.",
+           Z("N72a"), Z("N72b", 1.3), NB("N72c")),
+    _multi("N73", "Keltner and z-score pyramids together: five units (up to five open)", "N54 plus N51",
+           "The two pyramids that cleared the goal, at full size.",
+           "Keltner at 2, 3 and 4 ATR, and z-score at 0.65 and 1.3. Up to five open.",
+           K("N73a"), K("N73b", 3.0), K("N73c", 4.0), Z("N73d"), Z("N73e", 1.3)),
+    _multi("N74", "Keltner pyramid, z-score and noise-area breakouts (up to five open)", "N54 plus N56's other playbooks",
+           "N54 with both second signals.",
+           "Keltner at 2, 3 and 4 ATR, z-score 0.65, and half-hour noise-area breakouts. Up to five open.",
+           K("N74a"), K("N74b", 3.0), K("N74c", 4.0), Z("N74d"), NB("N74e")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 74

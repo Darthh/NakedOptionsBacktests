@@ -5,8 +5,9 @@
   Survivors    : run on January 2024 to November 2026 (2025 and 2026 are out of sample for N01-N20, not for the
                  round-2 picks N21-N24, which search.py chose on the whole window). The goal, as in
                  OptionsBacktests: at least +160R over the whole period with each of 2024, 2025 and 2026 positive.
-                 Round 2's bar was +140R, then +140R every year, then +180R every year. Round 3's goal, the user's:
-                 at least +200R over the whole period (every year positive ranks first, but is not required).
+                 Round 2's bar was +140R, then +140R every year, then +180R every year; round 3's goal +200R.
+                 Round 4's goal, the user's: at least +320R over the whole period (every year positive ranks first,
+                 but is not required).
   The top 5    : the survivors over the goal with every year positive, then the rest over the goal, then the
                  others, each by net R;
                  verify.py, holdout.py and report.py go deeper on them.
@@ -24,8 +25,8 @@ from pathlib import Path
 import engine as E
 from strategies import STRATEGIES
 
-KILL_R, GOAL_R, TARGET_R = 115.0, 160.0, 200.0  # the user's: kill line +25R -> +100R -> +115R; goal -> +200R
-ROUND1, ROUND2 = 20, 27  # last key of each round; round 3 is everything after N27
+KILL_R, GOAL_R, TARGET_R = 115.0, 160.0, 320.0  # the user's: kill line +25R -> +100R -> +115R; goal -> +200R -> +300R -> +320R
+ROUND1, ROUND2, ROUND3 = 20, 27, 54  # last key of each round; round 4 is everything after N54
 GOAL_YEARS = (2024, 2025, 2026)  # each must end positive
 YEAR1 = ("2024-01-01", "2024-12-31")
 FULL = ("2024-01-01", "2026-11-30")
@@ -46,7 +47,7 @@ def kind(s) -> str:
 
 def round_of(key: str) -> int:
     n = int(key[1:])
-    return 1 if n <= ROUND1 else 2 if n <= ROUND2 else 3
+    return 1 if n <= ROUND1 else 2 if n <= ROUND2 else 3 if n <= ROUND3 else 4
 
 
 def evaluate(s) -> dict:
@@ -90,7 +91,8 @@ def main(keys: list[str]) -> None:
     from search import logged
     meta = dict(kill_r=KILL_R, goal_r=GOAL_R, target_r=TARGET_R, goal_years=GOAL_YEARS, year1=YEAR1, full=FULL,
                 tried=len(STRATEGIES), searched=len(logged()), round1=ROUND1, round2=ROUND2,
-                round3=len(STRATEGIES) - ROUND2, trials=ROUND1 + len(logged()) + len(STRATEGIES) - ROUND2,
+                round3=ROUND3 - ROUND2, round4=len(STRATEGIES) - ROUND3, rounds=[ROUND1, ROUND2, ROUND3],
+                trials=ROUND1 + len(logged()) + len(STRATEGIES) - ROUND2,
                 top=[r["key"] for r in alive[:TOP]], data_from=FULL[0],
                 data_to=str(tradable[tradable <= FULL[1]][-1].date()), defaults=asdict(E.Spec()))
     OUT.parent.mkdir(exist_ok=True)

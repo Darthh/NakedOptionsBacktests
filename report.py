@@ -100,7 +100,8 @@ def main() -> None:
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
-                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], trials=meta["trials"],
+                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"],
+                         rounds=meta["rounds"], trials=meta["trials"],
                          searched=meta["searched"],
                          data_from=meta["data_from"], data_to=meta["data_to"], sessions_not_traded=skipped,
                          defaults=meta["defaults"],

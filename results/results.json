@@ -2,7 +2,7 @@
  "meta": {
   "kill_r": 115.0,
   "goal_r": 160.0,
-  "target_r": 200.0,
+  "target_r": 320.0,
   "goal_years": [
    2024,
    2025,
@@ -16,18 +16,24 @@
    "2024-01-01",
    "2026-11-30"
   ],
-  "tried": 54,
+  "tried": 74,
   "searched": 77,
   "round1": 20,
   "round2": 27,
   "round3": 27,
-  "trials": 124,
+  "round4": 20,
+  "rounds": [
+   20,
+   27,
+   54
+  ],
+  "trials": 144,
   "top": [
-   "N54",
-   "N50",
-   "N48",
-   "N53",
-   "N51"
+   "N74",
+   "N73",
+   "N68",
+   "N62",
+   "N55"
   ],
   "data_from": "2024-01-01",
   "data_to": "2026-11-30",
@@ -193,7 +199,7 @@
     "2025": 57.00936928449119,
     "2026": -25.434106374836304
    },
-   "status": "over +200R",
+   "status": "survived, short of goal",
    "round": 1
   },
   {
@@ -996,7 +1002,7 @@
     "2025": 63.815319985295915,
     "2026": 36.52005356984775
    },
-   "status": "over +200R, every year positive",
+   "status": "survived, short of goal",
    "round": 2
   },
   {
@@ -1669,7 +1675,7 @@
     "2025": 110.62708444872644,
     "2026": 15.040674507335687
    },
-   "status": "over +200R, every year positive",
+   "status": "survived, short of goal",
    "round": 3
   },
   {
@@ -1751,7 +1757,7 @@
     "2025": 106.65129092308493,
     "2026": 2.031509900260877
    },
-   "status": "over +200R, every year positive",
+   "status": "over +320R, every year positive",
    "round": 3
   },
   {
@@ -1799,7 +1805,7 @@
     "2025": 71.65600947494117,
     "2026": 3.892968327154577
    },
-   "status": "over +200R, every year positive",
+   "status": "survived, short of goal",
    "round": 3
   },
   {
@@ -1847,7 +1853,7 @@
     "2025": 80.27008382056565,
     "2026": 8.411100590832335
    },
-   "status": "over +200R, every year positive",
+   "status": "survived, short of goal",
    "round": 3
   },
   {
@@ -1895,7 +1901,7 @@
     "2025": 90.10331209669775,
     "2026": 12.545319599772004
    },
-   "status": "over +200R, every year positive",
+   "status": "survived, short of goal",
    "round": 3
   },
   {
@@ -1943,8 +1949,951 @@
     "2025": 137.0791527922143,
     "2026": 15.723765980517229
    },
-   "status": "over +200R, every year positive",
+   "status": "over +320R, every year positive",
    "round": 3
+  },
+  {
+   "key": "N55",
+   "name": "Turtle pyramid on Keltner: a unit every half ATR, up to four",
+   "source": "Curtis Faith, Way of the Turtle: add one unit every 0.5 N (ATR), four units at most",
+   "idea": "The Turtles' own position rule on N21's signal: size grows only while the move keeps extending.",
+   "rules": "Four Keltner playbooks at 2, 2.5, 3 and 3.5 x ATR14, each bought when a close passes its line and sold on its own EMA20 cross. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 817,
+    "net_r": 311.87713163387474,
+    "pf": 1.9925856565460311,
+    "win_rate": 0.3011015911872705,
+    "avg_win": 2.5450565047365945,
+    "avg_loss": 0.5502745508429555,
+    "expectancy": 0.38173455524342076,
+    "avg_value": 0.6635624510509729,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 53.58093306014163,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2248,
+    "net_r": 528.566268670567,
+    "pf": 1.609102031194023,
+    "win_rate": 0.28647686832740216,
+    "avg_win": 2.1682388033286917,
+    "avg_loss": 0.5410096762301186,
+    "expectancy": 0.235127343714665,
+    "avg_value": 0.9193077143753327,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 71.520852068512,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 311.87713163387474,
+    "2025": 198.5559303288831,
+    "2026": 18.133206707809226
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N56",
+   "name": "Keltner, z-score and noise-area breakouts side by side (up to three open)",
+   "source": "N50 plus N53's noise-area playbook",
+   "idea": "Three definitions of an outsized move: against the last 20 candles, against VXN's priced move, and against the last 14 days at the same clock time.",
+   "rules": "Playbook A: Keltner 2 ATR. Playbook B: z-score 0.65. Playbook C: half-hour closes outside the noise band, out back inside it. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 782,
+    "net_r": 288.7528110215398,
+    "pf": 1.8630445504621307,
+    "win_rate": 0.30434782608695654,
+    "avg_win": 2.6190228608369837,
+    "avg_loss": 0.6150268931207026,
+    "expectancy": 0.3692491189533757,
+    "avg_value": 0.7260783862104192,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 25.976442823159154,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 2249,
+    "net_r": 439.1175707500013,
+    "pf": 1.4544399591969324,
+    "win_rate": 0.28546020453534904,
+    "avg_win": 2.1890973376596987,
+    "avg_loss": 0.6012961543419573,
+    "expectancy": 0.19525014261894233,
+    "avg_value": 1.0195982880714247,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 64.73523998004197,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 288.7528110215398,
+    "2025": 136.31281400917194,
+    "2026": 14.051945719289504
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N57",
+   "name": "N54's Keltner pyramid plus z-score momentum (up to four open)",
+   "source": "N54 plus N26",
+   "idea": "The best pyramid and the best second signal together.",
+   "rules": "Keltner at 2, 3 and 4 ATR, and z-score 0.65. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 783,
+    "net_r": 318.30517153914013,
+    "pf": 1.951649706560666,
+    "win_rate": 0.3090676883780332,
+    "avg_win": 2.697447999985856,
+    "avg_loss": 0.6182573834703088,
+    "expectancy": 0.4065200147370883,
+    "avg_value": 0.7057722085907252,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 36.103069087420124,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2202,
+    "net_r": 518.8242183438633,
+    "pf": 1.5492737316267062,
+    "win_rate": 0.296094459582198,
+    "avg_win": 2.2444605282381414,
+    "avg_loss": 0.6093961587531643,
+    "expectancy": 0.23561499470656827,
+    "avg_value": 0.994836159735246,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 65.27610760409726,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 318.3051715391401,
+    "2025": 183.28865470468847,
+    "2026": 17.23039210003473
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N58",
+   "name": "Z-score Turtle pyramid: 0.65, 1.0, 1.3 and 1.6",
+   "source": "N51 with the Turtles' four units",
+   "idea": "The z-score's add at 1.3 paid; add a unit at each step of the stretch instead.",
+   "rules": "Four z-score playbooks at 0.65, 1.0, 1.3 and 1.6, each out when z is back through 0. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 598,
+    "net_r": 239.90764615000538,
+    "pf": 1.7650206851151313,
+    "win_rate": 0.32274247491638797,
+    "avg_win": 2.867896025462853,
+    "avg_loss": 0.7743118191711736,
+    "expectancy": 0.4011833547658953,
+    "avg_value": 0.81909600772481,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 40.77733014828789,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 1681,
+    "net_r": 382.1015607149542,
+    "pf": 1.4271696094930473,
+    "win_rate": 0.3123140987507436,
+    "avg_win": 2.4316146408200043,
+    "avg_loss": 0.7737855758785017,
+    "expectancy": 0.2273061039351304,
+    "avg_value": 1.1716455749678583,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 83.70860109801276,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 239.90764615000538,
+    "2025": 133.52181340019564,
+    "2026": 8.672101164753144
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N59",
+   "name": "Bollinger Turtle pyramid: 2, 2.5, 3 and 3.5 standard deviations",
+   "source": "N52 with the Turtles' four units",
+   "idea": "N52's 3-sigma add cleared +200R; a unit at every half sigma asks how far that goes.",
+   "rules": "Four Bollinger playbooks (SMA20 +- 2, 2.5, 3 and 3.5 standard deviations), each out at SMA20. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 767,
+    "net_r": 234.35160075925805,
+    "pf": 1.7718184218694066,
+    "win_rate": 0.2607561929595828,
+    "avg_win": 2.689936335117013,
+    "avg_loss": 0.5355126389138354,
+    "expectancy": 0.305543156139841,
+    "avg_value": 0.6506929078742137,
+    "worst": -1.0,
+    "best": 25.036248681143526,
+    "max_dd": 55.034439648866396,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2167,
+    "net_r": 405.2575978175821,
+    "pf": 1.4926914551063992,
+    "win_rate": 0.2681125980618366,
+    "avg_win": 2.11324597213871,
+    "avg_loss": 0.5186244085718842,
+    "expectancy": 0.1870131969624283,
+    "avg_value": 0.8886327108982712,
+    "worst": -1.0,
+    "best": 25.036248681143526,
+    "max_dd": 69.00530698389815,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 234.35160075925805,
+    "2025": 133.42055725924763,
+    "2026": 37.48543979907645
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N60",
+   "name": "Keltner pyramid plus noise-area breakouts (up to three open)",
+   "source": "N48 plus N53's noise playbook",
+   "idea": "N48 and N53 were the two strongest Keltner variants; run their extra playbooks together.",
+   "rules": "Keltner at 2 and 3 ATR, and half-hour noise-area breakouts. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 681,
+    "net_r": 247.7279274236626,
+    "pf": 1.951421086867493,
+    "win_rate": 0.3010279001468429,
+    "avg_win": 2.4785593863963116,
+    "avg_loss": 0.5470099722428178,
+    "expectancy": 0.3637708185369495,
+    "avg_value": 0.6906005462774315,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 26.850666522806222,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 1913,
+    "net_r": 415.07764528484034,
+    "pf": 1.561105271504112,
+    "win_rate": 0.2786199686356508,
+    "avg_win": 2.166656064086133,
+    "avg_loss": 0.5360507513572962,
+    "expectancy": 0.21697733679291184,
+    "avg_value": 0.9559849975461051,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 60.58299053918154,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 247.7279274236626,
+    "2025": 140.28860753481342,
+    "2026": 27.061110326364314
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N61",
+   "name": "Keltner pyramid plus Camarilla breakouts (up to three open)",
+   "source": "N48 plus N38",
+   "idea": "Camarilla's H4 / L4 was the second-best popular rule in round 3; its levels come from yesterday, not the last 20 candles.",
+   "rules": "Keltner at 2 and 3 ATR, and N38's Camarilla H4 / L4 breakout. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 715,
+    "net_r": 266.1383626572727,
+    "pf": 1.8952336822933433,
+    "win_rate": 0.3146853146853147,
+    "avg_win": 2.504097963022441,
+    "avg_loss": 0.6067013857607686,
+    "expectancy": 0.37222148623394785,
+    "avg_value": 0.7005204110274932,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 27.086178643299093,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 2014,
+    "net_r": 408.14479687513443,
+    "pf": 1.4737310447832264,
+    "win_rate": 0.29046673286991065,
+    "avg_win": 2.1704250062805803,
+    "avg_loss": 0.6029068102162385,
+    "expectancy": 0.20265382168576684,
+    "avg_value": 0.9759778363152627,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 64.69372449577475,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 266.13836265727275,
+    "2025": 131.42775076563512,
+    "2026": 10.57868345222656
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N62",
+   "name": "Keltner and z-score, each with its pyramid add (up to four open)",
+   "source": "N48 plus N51",
+   "idea": "Both signals' adds paid on their own; run both pyramids.",
+   "rules": "Keltner at 2 and 3 ATR, and z-score at 0.65 and 1.3. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 868,
+    "net_r": 328.5603896017327,
+    "pf": 1.862234498223054,
+    "win_rate": 0.3122119815668203,
+    "avg_win": 2.6185139180172787,
+    "avg_loss": 0.6382862348089612,
+    "expectancy": 0.37852579447204227,
+    "avg_value": 0.7245076406824728,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 42.463202548879906,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 2434,
+    "net_r": 529.7771263598906,
+    "pf": 1.4898725274004894,
+    "win_rate": 0.2970419063270337,
+    "avg_win": 2.22854256551546,
+    "avg_loss": 0.6320626233242472,
+    "expectancy": 0.21765699521770362,
+    "avg_value": 1.0195639572139534,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 74.38046436557937,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 328.5603896017327,
+    "2025": 182.2830939236676,
+    "2026": 18.933642834490264
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N63",
+   "name": "Fast and slow Keltner channels with a 3-ATR add (up to three open)",
+   "source": "Multiple time frames, approximated by EMA10 and EMA40 channels on M5 candles",
+   "idea": "A fast channel catches the turn, a slow one the trend; the add sizes up on the stretch.",
+   "rules": "Keltner on EMA10 at 2 ATR, Keltner on EMA40 at 2 ATR, and Keltner on EMA20 at 3 ATR. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 743,
+    "net_r": 260.37423728239963,
+    "pf": 1.8645740123625723,
+    "win_rate": 0.2853297442799462,
+    "avg_win": 2.6487416432477824,
+    "avg_loss": 0.5671544088251039,
+    "expectancy": 0.3504363893437411,
+    "avg_value": 0.6709480061030567,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 45.36649375949912,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 2023,
+    "net_r": 458.25179251890006,
+    "pf": 1.556128538774053,
+    "win_rate": 0.2773109243697479,
+    "avg_win": 2.285659833980477,
+    "avg_loss": 0.5636137991410038,
+    "expectancy": 0.226520905842264,
+    "avg_value": 0.9293342049613589,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 53.53961701147989,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 260.37423728239963,
+    "2025": 171.59538487511503,
+    "2026": 26.282170361385315
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N64",
+   "name": "Keltner pyramid with the adds half a move out of the money (up to three open)",
+   "source": "N54 with cheaper adds: the trend follower's lottery ticket on a proven move",
+   "idea": "By 3 and 4 ATR the move is under way; an option further out costs less and pays more if it runs.",
+   "rules": "Keltner at 2 ATR, 0.25 expected moves out; the adds at 3 and 4 ATR buy 0.5 expected moves out. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 539,
+    "net_r": 269.6205335711876,
+    "pf": 2.272397574619969,
+    "win_rate": 0.2894248608534323,
+    "avg_win": 3.0866675050994807,
+    "avg_loss": 0.553262655938202,
+    "expectancy": 0.5002236244363406,
+    "avg_value": 0.610465664204151,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 36.504696302624694,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 1495,
+    "net_r": 436.5185792938158,
+    "pf": 1.740517874657702,
+    "win_rate": 0.2749163879598662,
+    "avg_win": 2.4963406738508214,
+    "avg_loss": 0.5437983742240515,
+    "expectancy": 0.29198567176843865,
+    "avg_value": 0.8566767470096835,
+    "worst": -1.0,
+    "best": 46.28412852656844,
+    "max_dd": 51.271182585912584,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 269.6205335711876,
+    "2025": 151.67851063309058,
+    "2026": 15.219535089537557
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N65",
+   "name": "Donchian pyramid: 20-, 40- and 80-candle breakouts (up to three open)",
+   "source": "The Turtles' two systems (20- and 55-day) on 5-minute candles, plus a longer one",
+   "idea": "A break of a longer range is a bigger event; add at each one.",
+   "rules": "N28's Donchian rule at 20, 40 and 80 candles, each out on a close through the opposite 10-candle extreme. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1124,
+    "net_r": 262.3167528239212,
+    "pf": 1.5295901862014243,
+    "win_rate": 0.29626334519572955,
+    "avg_win": 2.275186247951924,
+    "avg_loss": 0.6261950287535646,
+    "expectancy": 0.23337789397146014,
+    "avg_value": 0.6914288100453144,
+    "worst": -1.0,
+    "best": 25.05583030863547,
+    "max_dd": 43.11975805620554,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 3272,
+    "net_r": 381.3905104607252,
+    "pf": 1.269371132334406,
+    "win_rate": 0.28361858190709044,
+    "avg_win": 1.9366871560541303,
+    "avg_loss": 0.60403377574979,
+    "expectancy": 0.11656189195009939,
+    "avg_value": 0.9513955788174728,
+    "worst": -1.0,
+    "best": 25.92574382771471,
+    "max_dd": 118.18841020848248,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 262.3167528239212,
+    "2025": 141.62576337655787,
+    "2026": -22.552005739753973
+   },
+   "status": "over +320R",
+   "round": 4
+  },
+  {
+   "key": "N66",
+   "name": "Keltner pyramid plus Elder impulse (up to three open)",
+   "source": "N48 plus N41",
+   "idea": "Elder's impulse (EMA13 and the MACD histogram) times momentum differently from a channel break.",
+   "rules": "Keltner at 2 and 3 ATR, and N41's impulse system. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1781,
+    "net_r": 264.6301616332266,
+    "pf": 1.4913535102294355,
+    "win_rate": 0.2313307130825379,
+    "avg_win": 1.94952434907324,
+    "avg_loss": 0.39340677150105785,
+    "expectancy": 0.148585155324664,
+    "avg_value": 0.6273454151083424,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 68.07282722905876,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 5129,
+    "net_r": 280.09736519973944,
+    "pf": 1.1820307243322843,
+    "win_rate": 0.21992591148372,
+    "avg_win": 1.6124415916865424,
+    "avg_loss": 0.3845880405455337,
+    "expectancy": 0.05461052158310381,
+    "avg_value": 0.8603178169891651,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 147.4225695039819,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 264.63016163322663,
+    "2025": 76.76337117966816,
+    "2026": -61.29616761315526
+   },
+   "status": "survived, short of goal",
+   "round": 4
+  },
+  {
+   "key": "N67",
+   "name": "Keltner pyramid plus Larry Williams' volatility breakout (up to three open)",
+   "source": "N48 plus N36",
+   "idea": "Williams' breakout uses yesterday's range and today's open; one trade a day, often on the trend day.",
+   "rules": "Keltner at 2 and 3 ATR, and N36's breakout (open +- 0.5 x the previous range, stop at the open). Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 675,
+    "net_r": 263.7558490083034,
+    "pf": 1.951583624208371,
+    "win_rate": 0.30962962962962964,
+    "avg_win": 2.58818918877485,
+    "avg_loss": 0.5947976211279832,
+    "expectancy": 0.39074940593822727,
+    "avg_value": 0.6860016487218422,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 35.57638598023823,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 1904,
+    "net_r": 410.81475663962055,
+    "pf": 1.5119151822324282,
+    "win_rate": 0.28939075630252103,
+    "avg_win": 2.2020331597567653,
+    "avg_loss": 0.5931304614828952,
+    "expectancy": 0.21576405285694356,
+    "avg_value": 0.9484106890297554,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 59.42068758441002,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 263.7558490083034,
+    "2025": 138.58586462112123,
+    "2026": 8.473043010195862
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N68",
+   "name": "Four signals: Keltner, z-score, noise area and Bollinger (up to four open)",
+   "source": "N56 plus N29's Bollinger breakout",
+   "idea": "Every signal that made money on its own, side by side.",
+   "rules": "Keltner 2 ATR, z-score 0.65, half-hour noise-area breakouts, Bollinger 2 standard deviations. Up to four open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1290,
+    "net_r": 379.26417462223003,
+    "pf": 1.7071050357953041,
+    "win_rate": 0.2806201550387597,
+    "avg_win": 2.5293536962078234,
+    "avg_loss": 0.5779761459105626,
+    "expectancy": 0.2940032361412636,
+    "avg_value": 0.6959695931110155,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 45.26350650869665,
+    "max_open": 4
+   },
+   "full": {
+    "trades": 3691,
+    "net_r": 567.0977911410449,
+    "pf": 1.3747704140294597,
+    "win_rate": 0.2728257924681658,
+    "avg_win": 2.0658242154768485,
+    "avg_loss": 0.5637806236379066,
+    "expectancy": 0.15364340047170005,
+    "avg_value": 0.9660852446860766,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 104.97721321284666,
+    "max_open": 4
+   },
+   "yearly": {
+    "2024": 379.26417462223003,
+    "2025": 183.17668769202007,
+    "2026": 4.656928826794802
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N69",
+   "name": "Keltner pyramid plus the opening range with the trend (up to three open)",
+   "source": "N48 plus N27's playbook B",
+   "idea": "N27's trend-filtered opening range kept it positive every year; add it to the Keltner pyramid.",
+   "rules": "Keltner at 2 and 3 ATR, and the 09:30-09:45 range broken from 10:00 in the 20-session trend's direction, stop at its midpoint. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 751,
+    "net_r": 208.15740522139555,
+    "pf": 1.6704678131682313,
+    "win_rate": 0.2756324900133156,
+    "avg_win": 2.5054266830695915,
+    "avg_loss": 0.5707094084081066,
+    "expectancy": 0.27717364210571976,
+    "avg_value": 0.6796740604399353,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 41.33493306080814,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 2045,
+    "net_r": 388.1183340650811,
+    "pf": 1.4637116576455724,
+    "win_rate": 0.2757946210268949,
+    "avg_win": 2.1721638024514642,
+    "avg_loss": 0.5651465567302801,
+    "expectancy": 0.1897889164132426,
+    "avg_value": 0.9404673241003826,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 59.222895307639135,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 208.15740522139555,
+    "2025": 129.66036183548115,
+    "2026": 50.30056700820442
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N70",
+   "name": "Keltner at 3 ATR on its own",
+   "source": "N48's add as a strategy of its own",
+   "idea": "If the add carries the pyramid, the extreme breakout alone may be the better trade per option.",
+   "rules": "A close above EMA20 + 3 x ATR14 buys the call, below EMA20 - 3 x ATR14 the put. Sell on a close back through EMA20, or 15:30. Re-arm inside the channel. One at a time.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "mult": 3.0
+   },
+   "year1": {
+    "trades": 143,
+    "net_r": 53.462972611935406,
+    "pf": 1.9861545182839715,
+    "win_rate": 0.32167832167832167,
+    "avg_win": 2.340794748590141,
+    "avg_loss": 0.5589029466310417,
+    "expectancy": 0.37386694134220566,
+    "avg_value": 0.6751600267611787,
+    "worst": -0.9836478340880336,
+    "best": 21.101600384539278,
+    "max_dd": 17.00942285989286,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N71",
+   "name": "Extreme Keltner pyramid: 3, 4 and 5 ATR (up to three open)",
+   "source": "N54 without its 2-ATR base, plus 5 ATR",
+   "idea": "Only the stretched moves, with a unit at each step.",
+   "rules": "Keltner at 3, 4 and 5 ATR, each out on its own EMA20 cross. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 178,
+    "net_r": 134.67792329667338,
+    "pf": 2.9943484083827254,
+    "win_rate": 0.33707865168539325,
+    "avg_win": 3.370128505569647,
+    "avg_loss": 0.5722863308263173,
+    "expectancy": 0.7566175466105246,
+    "avg_value": 0.6705331474757251,
+    "worst": -0.9836478340880336,
+    "best": 25.05583030863547,
+    "max_dd": 23.055264578119406,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 463,
+    "net_r": 241.3392457712083,
+    "pf": 2.3609653041371663,
+    "win_rate": 0.32397408207343414,
+    "avg_win": 2.7911247213545325,
+    "avg_loss": 0.5665478032970337,
+    "expectancy": 0.5212510707801475,
+    "avg_value": 0.9590496299437272,
+    "worst": -1.0,
+    "best": 25.05583030863547,
+    "max_dd": 23.055264578119406,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 134.67792329667338,
+    "2025": 91.56908098605794,
+    "2026": 15.09224148847697
+   },
+   "status": "survived, short of goal",
+   "round": 4
+  },
+  {
+   "key": "N72",
+   "name": "Z-score pyramid plus noise-area breakouts (up to three open)",
+   "source": "N51 plus N53's noise playbook",
+   "idea": "N51 without Keltner, with the noise band as its second signal.",
+   "rules": "Z-score at 0.65 and 1.3, and half-hour noise-area breakouts. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 531,
+    "net_r": 218.11382151133358,
+    "pf": 1.8553303203126363,
+    "win_rate": 0.32015065913371,
+    "avg_win": 2.7830540450722583,
+    "avg_loss": 0.7063860558198072,
+    "expectancy": 0.41076049248838714,
+    "avg_value": 0.7946382739910852,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 22.46171334817683,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 1515,
+    "net_r": 335.34475821854494,
+    "pf": 1.456580193203995,
+    "win_rate": 0.2996699669966997,
+    "avg_win": 2.3564216374802927,
+    "avg_loss": 0.6922437937771045,
+    "expectancy": 0.22134967539177883,
+    "avg_value": 1.1304720137710134,
+    "worst": -1.0,
+    "best": 24.91958293833803,
+    "max_dd": 62.94247919759448,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 218.11382151133358,
+    "2025": 101.31753256102817,
+    "2026": 15.913404146183204
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N73",
+   "name": "Keltner and z-score pyramids together: five units (up to five open)",
+   "source": "N54 plus N51",
+   "idea": "The two pyramids that cleared the goal, at full size.",
+   "rules": "Keltner at 2, 3 and 4 ATR, and z-score at 0.65 and 1.3. Up to five open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 898,
+    "net_r": 373.2904571740293,
+    "pf": 1.9476577230910908,
+    "win_rate": 0.3129175946547884,
+    "avg_win": 2.730245492919337,
+    "avg_loss": 0.6384254883894724,
+    "expectancy": 0.41569093226506604,
+    "avg_value": 0.7225397787209722,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 46.26453377947877,
+    "max_open": 5
+   },
+   "full": {
+    "trades": 2513,
+    "net_r": 601.6423537488566,
+    "pf": 1.5405976999266195,
+    "win_rate": 0.298050139275766,
+    "avg_win": 2.289136211667827,
+    "avg_loss": 0.6309074086113073,
+    "expectancy": 0.2394119991042008,
+    "avg_value": 1.0209714503059335,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 78.84270587100184,
+    "max_open": 5
+   },
+   "yearly": {
+    "2024": 373.2904571740293,
+    "2025": 208.73516226715546,
+    "2026": 19.61673430767181
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
+  },
+  {
+   "key": "N74",
+   "name": "Keltner pyramid, z-score and noise-area breakouts (up to five open)",
+   "source": "N54 plus N56's other playbooks",
+   "idea": "N54 with both second signals.",
+   "rules": "Keltner at 2, 3 and 4 ATR, z-score 0.65, and half-hour noise-area breakouts. Up to five open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 955,
+    "net_r": 386.9458512057719,
+    "pf": 1.9634149642506904,
+    "win_rate": 0.3078534031413613,
+    "avg_win": 2.6822643232721077,
+    "avg_loss": 0.6076245988445202,
+    "expectancy": 0.40517890178614857,
+    "avg_value": 0.7165542104947049,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 32.66031850401589,
+    "max_open": 5
+   },
+   "full": {
+    "trades": 2699,
+    "net_r": 629.1468569156107,
+    "pf": 1.5514261902207578,
+    "win_rate": 0.29047795479807337,
+    "avg_win": 2.257769999699503,
+    "avg_loss": 0.5957936411743079,
+    "expectancy": 0.23310368911286056,
+    "avg_value": 1.0079852124460995,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 81.0762445040715,
+    "max_open": 5
+   },
+   "yearly": {
+    "2024": 386.9458512057718,
+    "2025": 212.95017779077548,
+    "2026": 29.250827919063358
+   },
+   "status": "over +320R, every year positive",
+   "round": 4
   }
  ]
 }
