@@ -1,0 +1,835 @@
+{
+ "meta": {
+  "kill_r": 25.0,
+  "goal_r": 160.0,
+  "goal_years": [
+   2024,
+   2025,
+   2026
+  ],
+  "year1": [
+   "2024-01-01",
+   "2024-12-31"
+  ],
+  "full": [
+   "2024-01-01",
+   "2026-11-30"
+  ],
+  "tried": 20,
+  "top": [
+   "N04",
+   "N03",
+   "N05"
+  ],
+  "data_from": "2024-01-01",
+  "data_to": "2026-11-30",
+  "defaults": {
+   "window_start": "09:40",
+   "window_end": "15:00",
+   "rearm": "inside",
+   "stop_atr": 0.0,
+   "trail_atr": 0.0,
+   "exit_time": "15:55",
+   "sell": false,
+   "pair": false,
+   "offset": 0.0,
+   "stop": 0.0,
+   "target": 0.0,
+   "min_value": 0.05,
+   "iv_mult": 1.0,
+   "smile": 1.0,
+   "half_spread": 0.01,
+   "fee": 0.4,
+   "random_seed": -1
+  }
+ },
+ "strategies": [
+  {
+   "key": "N01",
+   "name": "First half hour, at the money",
+   "source": "Gao, Han, Li & Zhou (2018); OptionsBacktests' core signal",
+   "idea": "The first half hour's direction was the best single signal in OptionsBacktests. A naked option keeps the whole of a trend day instead of the spread's width.",
+   "rules": "At 10:00, buy the at-the-money 0DTE call if the 10:00 close is above the 09:30 open, the put if below. No stop. Sell at 15:55.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once"
+   },
+   "params": {},
+   "year1": {
+    "trades": 246,
+    "net_r": 52.188624325125744,
+    "pf": 1.3855232151340182,
+    "win_rate": 0.35365853658536583,
+    "avg_win": 2.1558565931360327,
+    "avg_loss": 0.8513893036333906,
+    "expectancy": 0.21214887937042987,
+    "avg_value": 1.2109196752405917,
+    "worst": -1.0,
+    "best": 9.39403096046242,
+    "max_dd": 15.889110945991675,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 713,
+    "net_r": 65.79795641736504,
+    "pf": 1.1711721280266068,
+    "win_rate": 0.3744740532959327,
+    "avg_win": 1.686121330010888,
+    "avg_loss": 0.8618754230841751,
+    "expectancy": 0.09228324883220904,
+    "avg_value": 1.6920361556806605,
+    "worst": -1.0,
+    "best": 11.070152280971238,
+    "max_dd": 37.29097658026716,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 52.18862432512575,
+    "2025": 32.035633367627575,
+    "2026": -18.42630127538829
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N02",
+   "name": "First half hour, half a move out, closed at 15:30",
+   "source": "OptionsBacktests: out-of-the-money strikes and 15:30 exits helped every spread",
+   "idea": "OptionsBacktests' two lessons, applied to a single option: a cheaper, further strike gives more R per trend day, and the last 25 minutes add risk, not edge.",
+   "rules": "N01's 10:00 direction, buying the option 0.5 expected moves out of the money. No stop. Sell at 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "15:30",
+    "offset": 0.5
+   },
+   "params": {},
+   "year1": {
+    "trades": 246,
+    "net_r": 87.79147286084343,
+    "pf": 1.560677212861681,
+    "win_rate": 0.2804878048780488,
+    "avg_win": 3.541631959270344,
+    "avg_loss": 0.8846391656994932,
+    "expectancy": 0.3568759059383879,
+    "avg_value": 0.6419044213401909,
+    "worst": -1.0,
+    "best": 14.711472319257908,
+    "max_dd": 17.20738532223966,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 713,
+    "net_r": 67.64266473619142,
+    "pf": 1.148643238753319,
+    "win_rate": 0.2664796633941094,
+    "avg_win": 2.75110463189497,
+    "avg_loss": 0.8701093983247663,
+    "expectancy": 0.09487049752621518,
+    "avg_value": 0.8987776533510872,
+    "worst": -1.0,
+    "best": 19.484396974566266,
+    "max_dd": 75.68861060338833,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 87.79147286084343,
+    "2025": 17.54911043702845,
+    "2026": -37.697918561680446
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N03",
+   "name": "Stop-and-reverse (OptionsBacktests S29), a quarter move out",
+   "source": "OptionsBacktests S29",
+   "idea": "S29 reached +160R as debit spreads with one position. Reversing a losing morning option on a band break should cut the -1R days short.",
+   "rules": "At 10:00, the first half hour's direction. At 11:00, 12:00, 13:00 and 14:00 only: a close outside the noise band (14 sessions, 1.25 x wider) against the open option sells it, and 5 minutes later the other side is bought. Options 0.25 expected moves out of the money. Sell at 15:30. One at a time.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "15:06",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "every": 60,
+    "band_mult": 1.25,
+    "last": "14:00"
+   },
+   "year1": {
+    "trades": 261,
+    "net_r": 86.41476269927401,
+    "pf": 1.5802108664374683,
+    "win_rate": 0.31417624521072796,
+    "avg_win": 2.870141280229836,
+    "avg_loss": 0.8320492864780589,
+    "expectancy": 0.3310910448248046,
+    "avg_value": 0.8570374180126868,
+    "worst": -1.0,
+    "best": 14.711472319257908,
+    "max_dd": 13.891282962688763,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 751,
+    "net_r": 95.07328292548156,
+    "pf": 1.224045108220161,
+    "win_rate": 0.3235685752330226,
+    "avg_win": 2.1375396215398865,
+    "avg_loss": 0.8353323722612419,
+    "expectancy": 0.12659558312314456,
+    "avg_value": 1.2232534033711362,
+    "worst": -1.0,
+    "best": 14.711472319257908,
+    "max_dd": 44.64618414902307,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 86.41476269927402,
+    "2025": 34.079654045706576,
+    "2026": -25.421133819499023
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N04",
+   "name": "Two playbooks (OptionsBacktests S30), a quarter move out (up to two open)",
+   "source": "OptionsBacktests S30",
+   "idea": "S30 was the strongest spread strategy (+255R). Its two playbooks trade different days: the morning trend and the later breakout.",
+   "rules": "Playbook A: the 10:00 morning trade, reversed on band breaks checked every 15 minutes from 10:30 to 15:00 on a 10-session band x 1.25. Playbook B: the first half-hour close outside the noise band (20 sessions) from 10:30 to 15:00, held. Options 0.25 expected moves out of the money, sold at 15:30. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 399,
+    "net_r": 168.87308694868364,
+    "pf": 1.7846927872464773,
+    "win_rate": 0.3458646616541353,
+    "avg_win": 2.7832047928225765,
+    "avg_loss": 0.8245562239878619,
+    "expectancy": 0.42324081942025976,
+    "avg_value": 0.8152509332354884,
+    "worst": -1.0,
+    "best": 16.288621806709106,
+    "max_dd": 18.989725555140893,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1152,
+    "net_r": 200.44834985833853,
+    "pf": 1.3195992551617808,
+    "win_rate": 0.3368055555555556,
+    "avg_win": 2.133079603576364,
+    "avg_loss": 0.8209247857713229,
+    "expectancy": 0.17400030369647443,
+    "avg_value": 1.1638827015072666,
+    "worst": -1.0,
+    "best": 16.288621806709106,
+    "max_dd": 58.12929012871962,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 168.87308694868364,
+    "2025": 57.00936928449119,
+    "2026": -25.434106374836304
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N05",
+   "name": "Noise-area breakouts with a band exit",
+   "source": "Zarattini, Aziz & Barbon (2024); NasdaqBacktests' noise band",
+   "idea": "The SPY noise-area strategy, on QQQ options: buy the break, sell when the half-hour close comes back inside the band.",
+   "rules": "At each half-hour mark from 10:00 to 14:30, buy the at-the-money call above the noise band (14 sessions) or the put below it. Sell at a half-hour close back inside the band, or at 15:55. Re-arm after a close inside the band.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00"
+   },
+   "params": {},
+   "year1": {
+    "trades": 172,
+    "net_r": 42.21686224065979,
+    "pf": 1.6430931318829718,
+    "win_rate": 0.29069767441860467,
+    "avg_win": 2.1572687674077273,
+    "avg_loss": 0.5380866895879227,
+    "expectancy": 0.2454468734922081,
+    "avg_value": 1.0189132307798539,
+    "worst": -1.0,
+    "best": 13.42517702771131,
+    "max_dd": 11.334195115460766,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 497,
+    "net_r": 74.39466607052339,
+    "pf": 1.3868751591768926,
+    "win_rate": 0.2676056338028169,
+    "avg_win": 2.0051953191041156,
+    "avg_loss": 0.5282865696986923,
+    "expectancy": 0.1496874568823408,
+    "avg_value": 1.4279248660005923,
+    "worst": -1.0,
+    "best": 21.96005036340102,
+    "max_dd": 20.59977423098679,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 42.2168622406598,
+    "2025": 30.931517615673357,
+    "2026": 1.2462862141902218
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N06",
+   "name": "NasdaqBacktests' five-condition entry with its ATR stop and trail",
+   "source": "NasdaqBacktests, rule for rule",
+   "idea": "The NAS100 strategy that earned about +30R a year on the index itself, traded with options instead of the CFD.",
+   "rules": "A 5-minute close beyond the noise band and the prior 8-candle high (low), above (below) a rising (falling) EMA16, with ER20 above 0.40, from 09:40 to 15:00: buy the at-the-money call (put). Sell when QQQ hits a 2 x ATR14 stop or a 3.5 x ATR14 trail, or at 15:55. Re-arm after a close inside the band.",
+   "kind": "bought single",
+   "spec": {
+    "stop_atr": 2.0,
+    "trail_atr": 3.5
+   },
+   "params": {},
+   "year1": {
+    "trades": 147,
+    "net_r": 44.26690164199783,
+    "pf": 1.8956107342735884,
+    "win_rate": 0.3469387755102041,
+    "avg_win": 1.837125471696602,
+    "avg_loss": 0.5148593480680091,
+    "expectancy": 0.3011353853197132,
+    "avg_value": 1.0060704382099608,
+    "worst": -1.0,
+    "best": 13.676528608558211,
+    "max_dd": 8.179441774132215,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 406,
+    "net_r": 71.4097108379576,
+    "pf": 1.5195423495623088,
+    "win_rate": 0.312807881773399,
+    "avg_win": 1.6445436599977556,
+    "avg_loss": 0.4926427741281626,
+    "expectancy": 0.17588598728560986,
+    "avg_value": 1.4638795270403397,
+    "worst": -1.0,
+    "best": 13.676528608558211,
+    "max_dd": 13.40560090789215,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 44.26690164199783,
+    "2025": 17.66526826601639,
+    "2026": 9.477540929943375
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N07",
+   "name": "Opening-range breakout at 09:35",
+   "source": "Zarattini & Aziz (2023); OptionsBacktests S03",
+   "idea": "The first 5-minute candle's direction, with a tight stop at its other end; an option keeps the loss at the premium when the stop gaps.",
+   "rules": "At 09:35, buy the at-the-money call if the first 5-minute candle closed up, the put if down. Sell if QQQ crosses the other end of that candle, or at 15:55.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "09:35",
+    "window_end": "09:36",
+    "rearm": "once"
+   },
+   "params": {},
+   "year1": {
+    "trades": 246,
+    "net_r": 28.671117584312555,
+    "pf": 1.3256959672935509,
+    "win_rate": 0.21138211382113822,
+    "avg_win": 2.244258259248108,
+    "avg_loss": 0.4537644943123148,
+    "expectancy": 0.11654925847281526,
+    "avg_value": 1.314120715023847,
+    "worst": -1.0,
+    "best": 7.294209210485621,
+    "max_dd": 13.954262196601334,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 713,
+    "net_r": 55.77074904189429,
+    "pf": 1.2262412810412893,
+    "win_rate": 0.2131837307152875,
+    "avg_win": 1.9886894540143323,
+    "avg_loss": 0.4394118502108453,
+    "expectancy": 0.07821984437853337,
+    "avg_value": 1.815924593533375,
+    "worst": -1.0,
+    "best": 18.766960890096083,
+    "max_dd": 24.200539678326315,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 28.671117584312555,
+    "2025": 20.93369296159174,
+    "2026": 6.165938495989981
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N08",
+   "name": "Into-the-close momentum, held to expiry",
+   "source": "Baltussen, Da, Lammers & Martens (2021); OptionsBacktests S05",
+   "idea": "Hedging flows push a big day further into the close; a 0DTE option bought at 14:30 is cheap and pays if they do.",
+   "rules": "At 14:30, if QQQ is more than 0.5 implied daily moves from the prior close, buy the at-the-money option that way. Hold to the 16:00 expiry.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "14:30",
+    "window_end": "14:31",
+    "rearm": "once",
+    "exit_time": "16:00"
+   },
+   "params": {},
+   "year1": {
+    "trades": 129,
+    "net_r": -6.3541494461361605,
+    "pf": 0.9209332243606947,
+    "win_rate": 0.2713178294573643,
+    "avg_win": 2.11457694739118,
+    "avg_loss": 0.8549398149449731,
+    "expectancy": -0.04925697245066791,
+    "avg_value": 0.5896062560424654,
+    "worst": -1.0,
+    "best": 20.855485118356466,
+    "max_dd": 34.63120048666026,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N09",
+   "name": "Gap and go",
+   "source": "OptionsBacktests S20",
+   "idea": "A big gap that the first half hour extends, in the daily trend's direction, is a trend day more often than not.",
+   "rules": "At 10:00, if QQQ opened more than 0.5 implied daily moves above (below) the prior close, the first half hour went up (down) and the prior close is above (below) its 20-session mean, buy the at-the-money call (put). Sell at 15:55.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once"
+   },
+   "params": {},
+   "year1": {
+    "trades": 16,
+    "net_r": 12.146895579009055,
+    "pf": 3.5064109651927806,
+    "win_rate": 0.625,
+    "avg_win": 1.6993225948488095,
+    "avg_loss": 0.8077217282465071,
+    "expectancy": 0.7591809736880659,
+    "avg_value": 1.2193059153901835,
+    "worst": -1.0,
+    "best": 4.932331745252552,
+    "max_dd": 3.469919819287367,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N10",
+   "name": "Held trend, bought for the afternoon",
+   "source": "OptionsBacktests S21",
+   "idea": "A day outside its noise band at 11:30, 12:30 and 13:30 is trending; options bought at 13:30 are cheap for what is left.",
+   "rules": "At 13:30, if the half-hour closes at 11:30, 12:30 and 13:30 were all above (below) the noise band and ER20 is above 0.40, buy the call (put) 0.25 expected moves out of the money. Sell at 15:55.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "13:30",
+    "window_end": "13:31",
+    "rearm": "once",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 7,
+    "net_r": 0.30266027709303556,
+    "pf": 1.0648655612965046,
+    "win_rate": 0.2857142857142857,
+    "avg_win": 2.484311392725121,
+    "avg_loss": 0.9331925016714411,
+    "expectancy": 0.04323718244186222,
+    "avg_value": 0.37967247174547936,
+    "worst": -1.0,
+    "best": 3.9585111934181443,
+    "max_dd": 5.154682087397324,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N11",
+   "name": "Volatility-expansion breakout",
+   "source": "OptionsBacktests S19",
+   "idea": "A band break on a day that is already moving more than VXN expected has the realised volatility the option needs.",
+   "rules": "From 10:00 to 15:00, the first half-hour close outside the noise band on a session that has realised at least the variance VXN expected by then, with EMA16 sloping the same way: buy the at-the-money option that way. Sell at 15:55. One a session.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "once"
+   },
+   "params": {},
+   "year1": {
+    "trades": 55,
+    "net_r": 6.172486470436612,
+    "pf": 1.234224705394351,
+    "win_rate": 0.4,
+    "avg_win": 1.4784239858082306,
+    "avg_loss": 0.7985709459801351,
+    "expectancy": 0.11222702673521112,
+    "avg_value": 1.3504382145138973,
+    "worst": -1.0,
+    "best": 5.273211913234803,
+    "max_dd": 9.410433460554891,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N12",
+   "name": "Lottery ticket: first half hour, one move out, held to expiry",
+   "source": "N01's signal; the far-out-of-the-money 0DTE option retail traders buy",
+   "idea": "Most far options expire worthless, but a trend day pays many times the premium. Is the first half hour's direction enough to make that pay?",
+   "rules": "At 10:00, buy the option one expected move out of the money in the first half hour's direction. Hold to the 16:00 expiry.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "16:00",
+    "offset": 1.0
+   },
+   "params": {},
+   "year1": {
+    "trades": 246,
+    "net_r": 58.01137618166923,
+    "pf": 1.288458590730799,
+    "win_rate": 0.16666666666666666,
+    "avg_win": 6.319988667369725,
+    "avg_loss": 0.9810154106365342,
+    "expectancy": 0.23581860236450905,
+    "avg_value": 0.3494938402220065,
+    "worst": -1.0,
+    "best": 22.75149350624801,
+    "max_dd": 45.849085138588926,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 713,
+    "net_r": -106.21676941201703,
+    "pf": 0.8264606682282514,
+    "win_rate": 0.1276297335203366,
+    "avg_win": 5.5587349304869615,
+    "avg_loss": 0.9840219422609815,
+    "expectancy": -0.1489716261038107,
+    "avg_value": 0.4876970938159174,
+    "worst": -1.0,
+    "best": 40.29291538300069,
+    "max_dd": 222.4000818023306,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 58.01137618166923,
+    "2025": -63.68202863075569,
+    "2026": -100.54611696293058
+   },
+   "status": "survived, short of goal"
+  },
+  {
+   "key": "N13",
+   "name": "First half hour with a double-or-half bracket",
+   "source": "N01's signal with a common retail exit",
+   "idea": "Take the double when it comes, and cut the option at half its price instead of riding it to zero.",
+   "rules": "N01's at-the-money 10:00 option. Sell when it is worth twice its entry price, or half of it, or at 15:55. Both levels are checked on each minute's best and worst price.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "stop": 0.5,
+    "target": 2.0
+   },
+   "params": {},
+   "year1": {
+    "trades": 246,
+    "net_r": 23.49074044215358,
+    "pf": 1.3145273647419227,
+    "win_rate": 0.4146341463414634,
+    "avg_win": 0.962515494637417,
+    "avg_loss": 0.518651666742104,
+    "expectancy": 0.09549081480550235,
+    "avg_value": 1.2109196752405917,
+    "worst": -0.5407187931996923,
+    "best": 0.9859967723518047,
+    "max_dd": 6.52177567850592,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N14",
+   "name": "Long straddle on fast mornings",
+   "source": "The same-day volatility factor measured for OptionsBacktests' model",
+   "idea": "Days that start fast keep moving; if the move left beats what the straddle prices in, buying both sides pays without guessing the direction.",
+   "rules": "At 10:00, if QQQ has realised at least 1.5 times the variance VXN expected by then, buy the at-the-money call and put. Sell both at 15:30.",
+   "kind": "bought pair",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "15:30",
+    "pair": true
+   },
+   "params": {
+    "at": "10:00",
+    "q_min": 1.5
+   },
+   "year1": {
+    "trades": 15,
+    "net_r": -1.6483674471102576,
+    "pf": 0.662417349071332,
+    "win_rate": 0.4,
+    "avg_win": 0.5390814129055953,
+    "avg_loss": 0.5425395471715366,
+    "expectancy": -0.10989116314068384,
+    "avg_value": 3.8304475278816272,
+    "worst": -0.7553927198813971,
+    "best": 1.5487850968417645,
+    "max_dd": 3.7281036587932306,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N15",
+   "name": "Sell the other side of the first half hour",
+   "source": "N01's signal, sold instead of bought",
+   "idea": "If the morning's direction holds, the option on the other side decays to nothing. Selling it far out collects the premium the buyer of N12's lottery ticket pays.",
+   "rules": "At 10:00, sell the put (after an up first half hour) or the call (after a down one) one expected move out of the money. Buy it back if it is worth 3 x the credit (1R = 2 x credit + costs); otherwise hold to the 16:00 expiry.",
+   "kind": "sold single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "16:00",
+    "sell": true,
+    "offset": 1.0,
+    "stop": 3.0
+   },
+   "params": {},
+   "year1": {
+    "trades": 246,
+    "net_r": -2.0045086999664488,
+    "pf": 0.9740777097585434,
+    "win_rate": 0.6829268292682927,
+    "avg_win": 0.4483517819411335,
+    "avg_loss": 0.9913795905907292,
+    "expectancy": -0.00814840934945711,
+    "avg_value": 0.30698928294175326,
+    "worst": -1.0100209769921011,
+    "best": 0.48342865512838645,
+    "max_dd": 16.34837380151209,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N16",
+   "name": "Sell against the stop-and-reverse direction",
+   "source": "OptionsBacktests S29, sold instead of bought",
+   "idea": "S29's direction, traded by selling the option it says will die. A reversal buys it back before the loss grows.",
+   "rules": "N03's signals: at 10:00 and on band breaks at 11:00-14:00, sell the put (long signal) or call (short signal) 0.5 expected moves out of the money; a reversal buys it back and sells the other side. Buy back at 3 x the credit (1R = 2 x credit + costs) or at 15:30.",
+   "kind": "sold single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "15:06",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "sell": true,
+    "offset": 0.5,
+    "stop": 3.0
+   },
+   "params": {
+    "every": 60,
+    "band_mult": 1.25,
+    "last": "14:00"
+   },
+   "year1": {
+    "trades": 261,
+    "net_r": -10.343101227165796,
+    "pf": 0.8774336018883218,
+    "win_rate": 0.6590038314176245,
+    "avg_win": 0.4304920806982662,
+    "avg_loss": 0.9481768439018831,
+    "expectancy": -0.03962874033396857,
+    "avg_value": 0.5981971585857097,
+    "worst": -1.0,
+    "best": 0.48593405651118476,
+    "max_dd": 18.264980748336022,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N17",
+   "name": "Short strangle every day at 10:00 (benchmark)",
+   "source": "The volatility risk premium: implied volatility tends to sit above realised",
+   "idea": "The plainest premium sale: if 0DTE options are dear on average, selling both wings every day earns it.",
+   "rules": "Every session at 10:00, sell the call and the put one expected move out of the money. Buy both back if the pair is worth 3 x the credit (1R = 2 x credit + costs); otherwise hold to the 16:00 expiry.",
+   "kind": "sold pair",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "16:00",
+    "sell": true,
+    "pair": true,
+    "offset": 1.0,
+    "stop": 3.0
+   },
+   "params": {
+    "at": "10:00"
+   },
+   "year1": {
+    "trades": 246,
+    "net_r": -18.048280052375674,
+    "pf": 0.7859098002243448,
+    "win_rate": 0.6178861788617886,
+    "avg_win": 0.4358812124767519,
+    "avg_loss": 0.8968321739238508,
+    "expectancy": -0.07336699208282794,
+    "avg_value": 0.6564831231637599,
+    "worst": -1.0,
+    "best": 0.48100508928594177,
+    "max_dd": 29.056006768898687,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N18",
+   "name": "Calm-day short strangle",
+   "source": "N17 with NasdaqBacktests' noise band as a range filter",
+   "idea": "Sell premium only when the market is quiet: VXN below its recent median and the first half hour still inside the noise band.",
+   "rules": "At 10:00, only if VXN is below its median of the previous 60 sessions and the 10:00 close is inside the noise band: sell the call and the put one expected move out of the money. Buy back at 2 x the credit (1R = credit + costs); otherwise hold to the 16:00 expiry.",
+   "kind": "sold pair",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "16:00",
+    "sell": true,
+    "pair": true,
+    "offset": 1.0,
+    "stop": 2.0
+   },
+   "params": {
+    "at": "10:00",
+    "inside_band": true,
+    "calm_days": 60
+   },
+   "year1": {
+    "trades": 81,
+    "net_r": 3.387155233645128,
+    "pf": 1.0978404153298973,
+    "win_rate": 0.5679012345679012,
+    "avg_win": 0.8262247421085184,
+    "avg_loss": 0.989119511524192,
+    "expectancy": 0.04181673127956948,
+    "avg_value": 0.5685636579805334,
+    "worst": -1.0169279003215141,
+    "best": 0.9132307934680878,
+    "max_dd": 10.365952392081946,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N19",
+   "name": "Afternoon short straddle on range days",
+   "source": "NasdaqBacktests' noise band, read the other way",
+   "idea": "A day still inside its noise band at 14:00 is a range day; the at-the-money straddle loses most of its value in the last two hours.",
+   "rules": "At 14:00, if the 14:00 close is inside the noise band, sell the at-the-money call and put. Buy back at 1.5 x the credit (1R = half the credit + costs) or at 15:55.",
+   "kind": "sold pair",
+   "spec": {
+    "window_start": "14:00",
+    "window_end": "14:01",
+    "rearm": "once",
+    "sell": true,
+    "pair": true,
+    "stop": 1.5
+   },
+   "params": {
+    "at": "14:00",
+    "inside_band": true
+   },
+   "year1": {
+    "trades": 175,
+    "net_r": -25.50491015296436,
+    "pf": 0.712526348491096,
+    "win_rate": 0.4228571428571429,
+    "avg_win": 0.8542696190283675,
+    "avg_loss": 0.8784243758521145,
+    "expectancy": -0.1457423437312249,
+    "avg_value": 1.1739949747315088,
+    "worst": -1.0000000000000002,
+    "best": 1.2724457352728715,
+    "max_dd": 35.55999932679451,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N20",
+   "name": "Last-hour short strangle",
+   "source": "The variance clock: the last hour holds little of the day's variance",
+   "idea": "By 15:00 an option one expected move out needs a fast late move to pay; sell both wings and let them expire.",
+   "rules": "Every session at 15:00, sell the call and the put one expected move out of the money. Buy both back at 3 x the credit (1R = 2 x credit + costs); otherwise hold to the 16:00 expiry.",
+   "kind": "sold pair",
+   "spec": {
+    "window_start": "15:00",
+    "window_end": "15:01",
+    "rearm": "once",
+    "exit_time": "16:00",
+    "sell": true,
+    "pair": true,
+    "offset": 1.0,
+    "stop": 3.0
+   },
+   "params": {
+    "at": "15:00"
+   },
+   "year1": {
+    "trades": 246,
+    "net_r": -8.08729724484826,
+    "pf": 0.8834141888676863,
+    "win_rate": 0.6626016260162602,
+    "avg_win": 0.3759537949546933,
+    "avg_loss": 0.8357562147284732,
+    "expectancy": -0.0328751920522287,
+    "avg_value": 0.28158722802612346,
+    "worst": -1.0000000000000002,
+    "best": 0.45668613066081726,
+    "max_dd": 22.377813992201713,
+    "max_open": 1
+   },
+   "status": "killed"
+  }
+ ]
+}

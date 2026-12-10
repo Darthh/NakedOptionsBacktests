@@ -1,0 +1,58 @@
+{
+ "sessions": 94,
+ "first": "2025-11-03",
+ "last": "2026-06-09",
+ "by_offset": {
+  "+0": {
+   "n": 564,
+   "real_r": 0.067,
+   "model_r": 0.08,
+   "model_over_real": 1.027
+  },
+  "+0.25": {
+   "n": 564,
+   "real_r": 0.106,
+   "model_r": 0.108,
+   "model_over_real": 1.063
+  },
+  "+0.5": {
+   "n": 564,
+   "real_r": 0.146,
+   "model_r": 0.15,
+   "model_over_real": 1.119
+  },
+  "+1": {
+   "n": 555,
+   "real_r": 0.213,
+   "model_r": 0.268,
+   "model_over_real": 1.255
+  }
+ },
+ "at_10": {
+  "+0": {
+   "n": 94,
+   "real_r": 0.018,
+   "model_r": 0.031,
+   "model_over_real": 1.003
+  },
+  "+0.25": {
+   "n": 94,
+   "real_r": -0.011,
+   "model_r": -0.024,
+   "model_over_real": 1.067
+  },
+  "+0.5": {
+   "n": 94,
+   "real_r": 0.016,
+   "model_r": -0.067,
+   "model_over_real": 1.145
+  },
+  "+1": {
+   "n": 93,
+   "real_r": -0.233,
+   "model_r": -0.303,
+   "model_over_real": 1.431
+  }
+ },
+ "gap_rms": 0.089
+}

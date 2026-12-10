@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QQQ Naked 0DTE Option Backtests · FearGreedFlow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23000%27/%3E%3Cpath d=%27M5 24l6-6 5 3 11-12%27 fill=%27none%27 stroke=%27%2322c3ab%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="bt-workspace">
+  <header class="bt-heading">
+    <div>
+      <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2024 to Nov 2026</span></div>
+      <h1>Can one same-day QQQ option earn <span class="goal-r">+160R</span>?</h1>
+      <p>20 strategies built on NasdaqBacktests’ and OptionsBacktests’ rules, each trading a single 0DTE QQQ option: bought (a call for a long signal, a put for a short one) or sold naked. Each had to earn +25R in 2024 or be killed; the goal is <span class="goal-r">+160R</span> from January 2024 to November 2026, with every year positive. These are the top 3 by net R.</p>
+    </div>
+    <div class="bt-heading-actions">
+      <div class="verdict-pill" id="verdict-pill" aria-live="polite">Loading…</div>
+      <span class="bt-engine-status" id="engine-status"></span>
+    </div>
+  </header>
+  <div class="bt-notice" id="notice"></div>
+
+  <div class="bt-layout">
+    <aside class="bt-controls" aria-label="Strategy and data">
+      <section class="bt-panel" aria-label="Strategies">
+        <div class="bt-panel-title"><h2>Top 3 by net R</h2><span id="pick-sub"></span></div>
+        <div class="pick-list" id="pick-list" role="listbox" aria-label="Choose a strategy"></div>
+      </section>
+      <section class="bt-panel" aria-label="Scoreboard">
+        <div class="bt-panel-title"><h2>All 20</h2><span id="score-sub"></span></div>
+        <div class="bt-dataset" id="score-mini"></div>
+      </section>
+      <section class="bt-panel" aria-label="Dataset">
+        <div class="bt-panel-title"><h2>Data</h2><span id="data-span"></span></div>
+        <div class="bt-dataset" id="dataset"></div>
+      </section>
+    </aside>
+
+    <section class="bt-results">
+      <nav class="bt-tabs" role="tablist" aria-label="Sections">
+        <button role="tab" class="active" aria-selected="true" data-tab="verdict">Verdict</button>
+        <button role="tab" aria-selected="false" data-tab="all">All 20</button>
+        <button role="tab" aria-selected="false" data-tab="robust">Robustness</button>
+        <button role="tab" aria-selected="false" data-tab="luck">Luck tests</button>
+        <button role="tab" aria-selected="false" data-tab="trades">Trades</button>
+        <button role="tab" aria-selected="false" data-tab="rules">Rules and data</button>
+      </nav>
+
+      <!-- VERDICT -->
+      <div role="tabpanel" id="tab-verdict">
+        <div class="bt-metrics" id="metrics"></div>
+        <section class="bt-panel bt-callout" id="bottom-line"></section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>The top 3 by net R</h2><span>click a row to inspect it</span></div>
+          <div class="bt-table-wrap"><table id="board"></table></div>
+          <p class="bt-help" id="board-help"></p>
+        </section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>Equity curve, cumulative R</h2><span id="eq-sub"></span></div>
+          <div class="legend" id="eq-legend"></div>
+          <div class="bt-chart tall"><canvas id="eq-chart" aria-label="Cumulative R by trade exit date"></canvas></div>
+          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (+25R, the red diamond). The dotted line is the <span class="goal-r">+160R</span> goal.</p>
+        </section>
+        <div class="grid2">
+          <section class="bt-panel">
+            <div class="bt-panel-title"><h2>Results by period</h2><span id="periods-sub"></span></div>
+            <div class="bt-table-wrap"><table id="periods"></table></div>
+          </section>
+          <section class="bt-panel">
+            <div class="bt-panel-title"><h2>Net R by year</h2><span>the top 3 side by side</span></div>
+            <div class="legend" id="yr-legend"></div>
+            <div class="bt-chart short"><canvas id="yr-chart" aria-label="Net R per calendar year"></canvas></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ALL 20 -->
+      <div role="tabpanel" id="tab-all" hidden>
+        <section class="bt-panel bt-callout" id="all-callout"></section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>Every strategy, in the order written</h2><span>2024 decides</span></div>
+          <div class="bt-chart tall"><canvas id="all-chart" aria-label="2024 net R and full-period net R for all 20 strategies"></canvas></div>
+          <div class="bt-table-wrap" style="margin-top:12px"><table id="all-table"></table></div>
+          <p class="bt-help">Bought options: 1R is the premium paid, costs included, the most a trade can lose. Sold options: 1R is the loss at the option stop, (stop − 1) × credit plus both sides’ costs; a jump through the stop can lose more. Killed strategies never ran on 2025–2026.</p>
+        </section>
+      </div>
+
+      <!-- ROBUSTNESS -->
+      <div role="tabpanel" id="tab-robust" hidden>
+        <section class="bt-panel bt-callout" id="robust-callout"></section>
+        <section class="bt-panel" style="margin-top:16px">
+          <div class="bt-panel-title"><h2>The model against real money</h2><span id="real-sub"></span></div>
+          <div class="bt-table-wrap"><table id="real-table"></table></div>
+          <p class="bt-help" id="real-help"></p>
+        </section>
+        <div id="families"></div>
+      </div>
+
+      <!-- LUCK -->
+      <div role="tabpanel" id="tab-luck" hidden>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>Same entries, random direction</h2><span id="rnd-sub"></span></div>
+          <p class="bt-help" style="margin:0 0 12px">At every entry a coin decides call or put; timing, strike, exits and costs stay the same. If the direction call adds nothing, the strategy sits in the middle of this pile.</p>
+          <div class="legend"><span><i class="box" style="background:#4a4a4a"></i>Coin-flip runs</span><span><i style="background:var(--accent)"></i>The strategy</span><span><i class="dash" style="color:var(--text-soft)"></i>Coin-flip median</span></div>
+          <div class="bt-chart"><canvas id="rnd-chart" aria-label="Histogram of random-direction results"></canvas></div>
+          <div class="chips" id="rnd-chips"></div>
+        </section>
+        <div class="grid2">
+          <section class="bt-panel">
+            <div class="bt-panel-title"><h2>Weekly bootstrap</h2><span id="bs-sub"></span></div>
+            <p class="bt-help" style="margin:0">Weeks of trades are resampled with replacement 10,000 times. The bars show the 95% range of the average R per trade.</p>
+            <div class="interval" id="bs-interval"></div>
+          </section>
+          <section class="bt-panel">
+            <div class="bt-panel-title"><h2>Deflated Sharpe</h2><span>chance the edge beats the luckiest of N tries</span></div>
+            <div class="bt-table-wrap"><table id="dsr"></table></div>
+            <p class="bt-help" id="dsr-help"></p>
+          </section>
+        </div>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>How it trades</h2><span>Jan 2024 – Nov 2026</span></div>
+          <div class="bt-metrics" id="fragile"></div>
+        </section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>Distribution of trade results</h2><span>R per option trade</span></div>
+          <div class="bt-chart short"><canvas id="rhist-chart" aria-label="Histogram of R per trade"></canvas></div>
+          <p class="bt-help" id="rhist-help"></p>
+        </section>
+      </div>
+
+      <!-- TRADES -->
+      <div role="tabpanel" id="tab-trades" hidden>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2 id="day-title">Session chart</h2><span id="day-sub">pick a trade below</span></div>
+          <div class="legend"><span><i class="box" style="background:var(--up)"></i>Up candle</span><span><i class="box" style="background:var(--down)"></i>Down candle</span><span><i style="background:var(--price-line)"></i>EMA 16</span><span><i class="box" style="background:color-mix(in srgb,var(--accent) 25%,transparent)"></i>Noise band</span><span><i class="dash" style="color:var(--fg-line)"></i>Strike</span><span><i class="box" style="background:var(--fg-line);border-radius:50%"></i>Entry</span><span><i class="box" style="background:var(--text);border-radius:50%"></i>Exit</span></div>
+          <div class="bt-chart tall"><canvas id="day-chart" aria-label="Five-minute QQQ candles for the selected session"></canvas></div>
+          <div class="bt-table-wrap" style="margin-top:12px"><table id="day-trades"></table></div>
+          <p class="bt-help">QQQ 5-minute candles labelled by their close time, New York. A bought call pays above its strike, a put below it. The premium is what the option cost, costs included (1R).</p>
+        </section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>All trades <span class="bt-soft" id="trade-count" style="font-weight:400;font-size:12px"></span></h2>
+            <div class="bt-filters">
+              <select id="f-year" aria-label="Year"></select>
+              <select id="f-side" aria-label="Option type"><option value="">Calls and puts</option><option value="1">Calls</option><option value="-1">Puts</option></select>
+              <select id="f-res" aria-label="Result"><option value="">Wins and losses</option><option value="w">Wins</option><option value="l">Losses</option></select>
+              <select id="f-book" aria-label="Playbook" hidden></select>
+            </div>
+          </div>
+          <div class="bt-table-wrap"><table id="trades"><thead><tr><th>Entry (NY)</th><th>Exit</th><th>Option</th><th class="r">QQQ in → out</th><th class="r">Premium</th><th class="r">Out</th><th class="r">Result</th><th>Exit</th><th id="book-th">Playbook</th></tr></thead><tbody></tbody></table></div>
+          <div class="bt-pagination"><button class="bt-button" id="pg-prev" type="button">Previous</button><span id="pg-info"></span><button class="bt-button" id="pg-next" type="button">Next</button></div>
+        </section>
+      </div>
+
+      <!-- RULES -->
+      <div role="tabpanel" id="tab-rules" hidden>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2 id="rules-title">The exact rules</h2><span id="rules-sub"></span></div>
+          <dl class="rules" id="rules-dl"></dl>
+        </section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>The protocol</h2><span>how strategies lived or died</span></div>
+          <dl class="rules" id="protocol-dl"></dl>
+        </section>
+        <section class="bt-panel">
+          <div class="bt-panel-title"><h2>Data</h2><span id="rules-data-sub"></span></div>
+          <ul class="list" id="data-notes"></ul>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
