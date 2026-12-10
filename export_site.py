@@ -1,7 +1,7 @@
-"""Export eight signals' rules and backtest results for a website (feargreedflow.com's Signal lab and GEX 1m chart).
+"""Export the signals' rules and backtest results for a website (feargreedflow.com's Signal lab and GEX 1m chart).
 
 python export_site.py --site <web root>     writes, under that folder:
-  lib/nakedSignals.json       the eight signals shown live on the site: rules, parameters and their backtest
+  lib/nakedSignals.json       the signals shown live on the site: rules, parameters and their backtest
   scripts/fixtures/naked-signals-fixture.json
                               QQQ 5-minute candles for late 2026 with the engine's own entries, so a port of the
                               signal rules to another language can be checked against this engine
@@ -24,8 +24,8 @@ from holdout import HOLD
 from strategies import STRATEGIES
 
 ROOT = Path(__file__).parent
-# The site shows eight different signals, the best of each kind (the user's choice, 2026-12-10)
-SIGNALS = ["N115", "N106", "N21", "N22", "N23", "N03", "N05", "N06"]
+# The site shows the best of each kind (the user's choice, 2026-12-10), plus round 7's four new top-5 strategies
+SIGNALS = ["N139", "N129", "N126", "N140", "N115", "N106", "N21", "N22", "N23", "N03", "N05", "N06"]
 FIXTURE_FROM, FIXTURE_TO = "2026-10-15", "2026-11-30"   # 14+ sessions of noise-band history, then the tested ones
 FIXTURE_TESTED = 10                                     # the last sessions whose entries the fixture records
 
@@ -35,7 +35,7 @@ def _r(x, n=2):
 
 
 def signal_results() -> list[dict]:
-    """The eight signals' backtest on the full window and the 2020-2023 hold-out, whatever the kill line says."""
+    """The signals' backtest on the full window and the 2020-2023 hold-out, whatever the kill line says."""
     by = {s.key: s for s in STRATEGIES}
     rows = []
     for key in SIGNALS:
@@ -44,12 +44,12 @@ def signal_results() -> list[dict]:
         st, yr = E.stats(res), E.yearly(res)
         hold = E.stats(E.run(s, start=HOLD[0], end=HOLD[1], keep_paths=False))
         df = E.to_frame(res)
-        sp = s.spec
+        sp = (s.members[0] if s.members else s).spec  # a shared slot: its playbooks' window and rearm
         rows.append(dict(
             key=key, name=s.name, source=s.source, idea=s.idea, rules=s.rules, round=round_of(key),
             offset=sp.offset, exit_time=sp.exit_time, window=[sp.window_start, sp.window_end], rearm=sp.rearm,
             stop_atr=sp.stop_atr, trail_atr=sp.trail_atr, params={k: getattr(v, "__name__", v) for k, v in s.params.items()},
-            fn=s.fn.__name__, net_r=_r(st["net_r"], 1), years={str(k): _r(v, 1) for k, v in yr.items()},
+            fn=s.fn.__name__ if s.fn else "shared slot", net_r=_r(st["net_r"], 1), years={str(k): _r(v, 1) for k, v in yr.items()},
             trades=st["trades"], win_rate=_r(st["win_rate"], 3), pf=_r(st["pf"], 2), max_dd=_r(st["max_dd"], 1),
             expectancy=_r(st["expectancy"], 3), holdout_r=_r(hold["net_r"], 1),
             calls_r=_r(df.loc[df.side == 1, "r"].sum(), 1), puts_r=_r(df.loc[df.side == -1, "r"].sum(), 1),
