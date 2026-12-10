@@ -75,6 +75,8 @@ class Spec:
     stop: float = 0.0           # bought: below 1 (0.5 = lose half); sold: above 1 (3 = option worth 3x the credit),
                                 # required for sold options because it defines 1R; 0 = none
     target: float = 0.0         # bought: above 1 (2 = doubled); sold: below 1 (0.2 = 80% of the credit kept); 0 = none
+    time_stop: int = 0          # minutes: an option still worth less than its entry this long after entry is closed
+                                # at that minute's open (a "time stop"); 0 = none
     min_value: float = 0.05     # skip an option (or pair) worth less than this
     # market model
     iv_mult: float = 1.0        # on top of the calibrated level
@@ -350,6 +352,7 @@ def _trade(side, q0, atr0, day0, vol, d, spec: Spec, keep_paths: bool, exit_row=
     extreme = -np.inf if long else np.inf
     path, reason, Vx = [], "time", None
     S_x, t_x = c1[qs[-1]], t1[qs[-1]] + 1
+    timed = spec.time_stop <= 0
     for n, q in enumerate(qs):
         if directional and q > q0 and m5_of_m1[q] != m5_of_m1[q - 1] and spec.trail_atr > 0:  # an M5 candle closed
             new = extreme - side * spec.trail_atr * d["atr5"][m5_of_m1[q - 1]]
@@ -366,6 +369,12 @@ def _trade(side, q0, atr0, day0, vol, d, spec: Spec, keep_paths: bool, exit_row=
                 and exit_row[slot]:
             S_x, t_x, reason = o1[q], t1[q], "signal"
             break
+        if not timed and t1[q] - t1[q0] >= spec.time_stop:  # checked once, at the first minute past the limit
+            timed = True
+            v_open = float(value(o1[q], t1[q]))
+            if (v_open > V0) if sell else (v_open < V0):
+                Vx, t_x, S_x, reason = v_open, t1[q], o1[q], "time stop"
+                break
         if directional and ((long and l1[q] <= stop) or (not long and h1[q] >= stop)):
             S_x, t_x = (min(stop, o1[q]) if long else max(stop, o1[q])), t1[q]
             reason = "stop" if reason == "time" else reason

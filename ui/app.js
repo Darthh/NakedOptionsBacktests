@@ -34,7 +34,7 @@ let D = null, S = null;
 const charts = {};
 const byKey = k => D.strategies.find(s => s.key === k);
 const colorOf = k => PALETTE[D.strategies.findIndex(s => s.key === k) % PALETTE.length];
-const posTag = s => (s.positions === 1 ? '<span class="tag one">one position</span>' : '<span class="tag two">up to 2 open</span>');
+const posTag = s => (s.positions === 1 ? '<span class="tag one">one position</span>' : `<span class="tag two">up to ${s.positions} open</span>`);
 const stressRow = (s, re) => s.verify?.stress.find(r => re.test(r.label));
 const periodName = k => ({ 2024: '2024 kill test', 2025: '2025', 2026: `2026 to ${niceDate(D.meta.data_to)}`, full: 'Jan 2024 – Nov 2026' }[k]);
 
@@ -88,8 +88,8 @@ const metricTile = (label, value, valueCls, note) =>
 const statusTag = r => (r.status === 'killed' ? '<span class="tag killed">killed</span>'
   : r.status === 'goal met' ? '<span class="tag one">goal met</span>' : r.status.startsWith('over') ? `<span class="tag one">${esc(r.status)}</span>`
   : '<span class="tag two">survived</span>');
-const roundTag = r => (r.round === 2 ? '<span class="tag r2">round 2</span>' : '');
-const isRound2 = k => Number(k.slice(1)) > D.meta.round1;
+const roundTag = r => (r.round > 1 ? `<span class="tag r2">round ${r.round}</span>` : '');
+const roundOf = k => { const n = Number(k.slice(1)); return n <= D.meta.round1 ? 1 : n <= D.meta.round2 ? 2 : 3; };
 const cleared = r => r.full && r.full.net_r >= D.meta.target_r;
 const kindTag = r => `<span class="tag ${r.kind.startsWith('sold') ? 'sold' : 'bought'}">${esc(r.kind)}</span>`;
 
@@ -101,7 +101,7 @@ function renderHeader() {
   document.querySelectorAll('.kill-r').forEach(e => { e.textContent = `+${m.kill_r}R`; });
   const every = b.filter(r => r.status === `over +${m.target_r}R, every year positive`);
   $('#verdict-pill').innerHTML = `<b>${every.length}</b><span>of ${m.tried} cleared +${m.target_r}R with every year positive · ${b.filter(cleared).length} cleared it in total</span>`;
-  $('#engine-status').textContent = `${m.round1} written before the first run, ${m.tried - m.round1} picked from ${m.searched} searched variants · generated ${m.generated}`;
+  $('#engine-status').textContent = `round 1: ${m.round1} · round 2: ${m.round2 - m.round1} from ${m.searched} searched · round 3: ${m.round3} · ${m.trials} tries in all · generated ${m.generated}`;
   $('#eyebrow-span').textContent = `Jan 2024 to ${niceDate(m.data_to).replace(/^\d+ /, '')}`;
   $('#notice').innerHTML = `Option prices are <strong>modelled</strong> with OptionsBacktests’ calibration (9,544 real OPRA 0DTE quotes, Nov 2025 to Jun 2026); calls bought at real OPRA asks check it here. Minute bars are NAS100 CFD bid bars scaled to QQQ, real QQQ bars from 13 Nov 2026. Results run from <strong>${niceDate(m.data_from)}</strong> to <strong>${niceDate(m.data_to)}</strong>; ${m.sessions_not_traded.length} sessions in that span are short in both feeds and not traded. All ${m.tried} strategies are in <code>strategies.py</code> and on the All ${m.tried} tab; every searched variant is in <code>results/search.jsonl</code>. Research only, not financial advice.`;
   $('#data-span').textContent = `${m.data_from.slice(0, 4)}–${m.data_to.slice(0, 4)}`;
@@ -114,7 +114,9 @@ function renderHeader() {
   $('#score-sub').textContent = `${alive.length} survived 2024`;
   document.querySelectorAll('.n-tried').forEach(e => { e.textContent = m.tried; });
   document.querySelectorAll('.n-r1').forEach(e => { e.textContent = m.round1; });
-  document.querySelectorAll('.n-r2').forEach(e => { e.textContent = m.tried - m.round1; });
+  document.querySelectorAll('.n-r2').forEach(e => { e.textContent = m.round2 - m.round1; });
+  document.querySelectorAll('.n-r3').forEach(e => { e.textContent = m.round3; });
+  document.querySelectorAll('.n-trials').forEach(e => { e.textContent = m.trials; });
   document.querySelectorAll('.n-searched').forEach(e => { e.textContent = m.searched; });
   const n = (f) => b.filter(f).length;
   $('#score-mini').innerHTML = `<strong>Bought <span>${n(r => r.kind.startsWith('bought'))} strategies</span></strong>
@@ -131,12 +133,12 @@ function renderPicker() {
 function renderMetrics() {
   const P = S.periods, goal = D.meta.goal_r;
   $('#metrics').innerHTML = [
-    metricTile('Net result to Nov 2026', fmtR(P.full.net_r), cls(P.full.net_r), `Bar +${D.meta.target_r}R · ${P.full.trades} options`),
+    metricTile('Net result to Nov 2026', fmtR(P.full.net_r), cls(P.full.net_r), `Goal +${D.meta.target_r}R · ${P.full.trades} options`),
     metricTile('2024 kill test', fmtR(P['2024'].net_r), cls(P['2024'].net_r), `Needed +${D.meta.kill_r}R · ${P['2024'].trades} options`),
     metricTile('2025', fmtR(P['2025'].net_r), cls(P['2025'].net_r), `PF ${fmt(P['2025'].pf)} · ${P['2025'].trades} options`),
     metricTile('2026 to date', fmtR(P['2026'].net_r), cls(P['2026'].net_r), `PF ${fmt(P['2026'].pf)} · to ${niceDate(D.meta.data_to)}`),
     metricTile('Profit factor', fmt(P.full.pf), '', `Win rate ${pct(P.full.win_rate)} · avg win ${fmt(P.full.avg_win)}R / loss ${fmt(P.full.avg_loss)}R`),
-    metricTile('Max drawdown', fmt(P.full.max_dd, 1) + 'R', '', S.positions === 1 ? 'one option at a time, marked each minute' : 'up to 2 open, merged equity'),
+    metricTile('Max drawdown', fmt(P.full.max_dd, 1) + 'R', '', S.positions === 1 ? 'one option at a time, marked each minute' : `up to ${S.positions} open, merged equity`),
   ].join('');
 }
 function renderBottomLine() {
@@ -146,10 +148,11 @@ function renderBottomLine() {
   const bar = D.meta.target_r, lost = YEARS.filter(y => P[y].net_r <= 0).join(' and ');
   const head = P.full.net_r >= bar && allYears ? `${S.key} cleared +${bar}R with every year positive: ${fmtR(P.full.net_r)}.`
     : P.full.net_r >= bar ? `${S.key} cleared +${bar}R with ${fmtR(P.full.net_r)}${lost ? `, though it lost money in ${lost}` : ''}.`
-    : `${S.key} made ${fmtR(P.full.net_r)}, short of the +${bar}R bar${allYears ? ', though every year was positive' : ''}.`;
+    : `${S.key} made ${fmtR(P.full.net_r)}, short of the +${bar}R goal${allYears ? ', though every year was positive' : ''}.`;
   const h = D.holdout?.strategies.find(x => x.key === S.key);
   const items = [
-    ...(isRound2(S.key) ? [`<strong>Picked by a search, not written first:</strong> ${S.key} came out of ${D.meta.searched} variants tried on January 2024 – November 2026, so 2025 and 2026 are not out of sample for it. 2019–2023 is.`] : []),
+    ...(roundOf(S.key) === 2 ? [`<strong>Picked by a search, not written first:</strong> ${S.key} came out of ${D.meta.searched} variants tried on January 2024 – November 2026, so 2025 and 2026 are not out of sample for it. 2019–2023 is.`] : []),
+    ...(roundOf(S.key) === 3 ? [`<strong>Written in round 3, after rounds 1 and 2:</strong> ${S.key} was written before it ran, but builds on round 2’s winners, which were picked on January 2024 – November 2026. 2025 and 2026 are not a clean out-of-sample test for it; 2019–2023 is the better one.`] : []),
     ...(h ? [`<strong>Hold-out 2019–2023: ${fmtR(h.net_r)}</strong> over ${h.trades} options (${Object.entries(h.yearly).map(([y, v]) => `${y} ${fmtR(v)}`).join(', ')}), on sessions no test or search saw before the picks were fixed.`] : []),
     `<strong>By year:</strong> ${fmtR(P['2024'].net_r)} in 2024 (the kill test, +${D.meta.kill_r}R needed), ${fmtR(P['2025'].net_r)} in 2025 and ${fmtR(P['2026'].net_r)} in 2026 to ${niceDate(D.meta.data_to)}.`,
     ...(v ? [`<strong>${v.random.at_or_above === 0 ? 'The direction call beats every coin flip' : 'The direction call adds less than the total suggests'}:</strong> ${v.random.at_or_above} of ${v.random.n} random-direction runs on the same entries match or beat it; their median is ${fmtR(v.random.median)}, so ${v.random.median > 0 ? 'much of the profit comes from buying 0DTE options at those times, whichever way' : 'the direction is what pays'}.`] : []),
@@ -157,7 +160,7 @@ function renderBottomLine() {
     ...(v ? [`<strong>A thin right tail carries it:</strong> without its 5 best trades it makes ${fmtR(v.without_top5)}; without the best 20, ${fmtR(v.without_top20)}.`] : []),
     S.positions === 1
       ? '<strong>One position at a time,</strong> as NasdaqBacktests: never more than 1R at risk.'
-      : '<strong>Two playbooks side by side:</strong> up to 2 options (2R) can be open at once, so part of the total comes from carrying more risk on those days.',
+      : `<strong>${S.positions} playbooks side by side:</strong> up to ${S.positions} options (${S.positions}R) can be open at once, often bought on the same candle, so part of the total comes from carrying more risk on those days.`,
   ];
   $('#bottom-line').innerHTML = `<div class="bt-kicker">Bottom line</div><h2>${esc(head)}</h2><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 }
@@ -188,8 +191,8 @@ function renderVerdictCharts() {
   const ds = D.strategies.map(s => ({ label: s.key, data: curve(s.trades), borderColor: s === S ? colorOf(s.key) : alpha(colorOf(s.key), 0.5),
     borderWidth: s === S ? 2.4 : 1.1, pointRadius: 0, tension: 0, stepped: true, order: s === S ? 0 : 1 }));
   ds.push({ label: 'Kill line', data: [{ x: toMs('2024-12-31 16:00'), y: D.meta.kill_r }], type: 'scatter', borderColor: C.down, backgroundColor: C.down, pointRadius: 6, pointStyle: 'rectRot' });
-  $('#eq-legend').innerHTML = legendHtml([...D.strategies.map(s => [colorOf(s.key), `${s.key}${s.positions === 2 ? ' (up to 2 open)' : ''}`]),
-    [C.down, `Kill line +${D.meta.kill_r}R by end-2024`, 'box'], [C.warn, `Bar +${D.meta.target_r}R`, 'dash']]);
+  $('#eq-legend').innerHTML = legendHtml([...D.strategies.map(s => [colorOf(s.key), `${s.key}${s.positions > 1 ? ` (up to ${s.positions} open)` : ''}`]),
+    [C.down, `Kill line +${D.meta.kill_r}R by end-2024`, 'box'], [C.warn, `Goal +${D.meta.target_r}R`, 'dash']]);
   $('#eq-sub').textContent = `${S.key} highlighted · Jan 2024 to ${niceDate(D.meta.data_to)}`;
   const end = toMs(D.meta.data_to + ' 16:00');
   makeChart('eq-chart', {
@@ -207,7 +210,7 @@ function renderVerdictCharts() {
           { from: toMs('2024-01-01 00:00'), to: toMs('2025-01-01 00:00'), color: alpha(C.accent, 0.06), label: 'KILL TEST 2024', labelColor: C.accent },
           { from: toMs('2025-01-01 00:00'), to: end, color: alpha('#ffffff', 0.025), label: '2025–2026: OUT OF SAMPLE FOR ROUND 1 ONLY' },
         ] },
-        lines: { items: [{ y: D.meta.target_r, color: C.warn, width: 1.2, dash: [5, 4], label: `bar +${D.meta.target_r}R` }] },
+        lines: { items: [{ y: D.meta.target_r, color: C.warn, width: 1.2, dash: [5, 4], label: `goal +${D.meta.target_r}R` }] },
         tooltip: { callbacks: { title: items => niceDate(new Date(items[0].parsed.x).toISOString()), label: it => `${it.dataset.label}: ${fmtR(it.parsed.y)}` } },
       },
     },
@@ -253,7 +256,8 @@ function renderAll() {
   const lotto = b.find(r => r.key === 'N12' && r.yearly), r1 = alive.filter(r => r.round === 1);
   const every = b.filter(r => r.status === `over +${m.target_r}R, every year positive`);
   $('#all-callout').innerHTML = `<div class="bt-kicker">The scoreboard</div><h2>${alive.length} of ${m.tried} passed +${m.kill_r}R in 2024; ${b.filter(cleared).length} cleared +${m.target_r}R, and ${every.map(r => r.key).join(', ')} did it with every year positive.</h2>
-    <ul><li><strong>Round 2 was a search.</strong> N${m.round1 + 1}–N${m.tried} came out of ${m.searched} logged variants, picked on the same window they are scored on, as the bar rose from +140R to +140R with every year positive to +${m.target_r}R. The 2019–2023 hold-out on the Verdict tab is their out-of-sample test.</li>
+    <ul><li><strong>Round 2 was a search.</strong> N${m.round1 + 1}–N${m.round2} came out of ${m.searched} logged variants, picked on the same window they are scored on.</li>
+    <li><strong>Round 3 was written in two batches.</strong> N${m.round2 + 1}–N${m.tried}: popular quant rules, none of which cleared +${m.kill_r}R in 2024 on its own, and round 2’s winners with a second playbook or a pyramid add, which carry the top 5. The 2019–2023 hold-out on the Verdict tab is the out-of-sample test.</li>
     <li><strong>Every survivor bought options.</strong> All ${sold.length} strategies that sold naked premium were killed in 2024 (best ${fmtR(Math.max(...sold.map(r => r.year1.net_r)))}): on the calibrated model, 0DTE options were not dear enough to sell.</li>
     <li><strong>The kill line is +${m.kill_r}R.</strong> Round 1 ran with +25R, where 8 of its 20 survived; at +${m.kill_r}R only ${r1.map(r => r.key).join(', ')} does. Their earlier 2025–2026 results are in the first README.</li>
     ${lotto ? `<li><strong>The lottery ticket shows it plainest:</strong> N12, one move out of the money and held to expiry, made ${fmtR(lotto.yearly['2024'])} in 2024 and ${fmtR(lotto.yearly['2025'] + lotto.yearly['2026'])} over the next two years.</li>` : ''}</ul>`;
@@ -267,7 +271,7 @@ function renderAll() {
     options: { indexAxis: 'y',
       scales: { x: { grid: { color: C.grid }, ticks: { callback: v => sign(v, 0) + 'R' } },
         y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 } } } },
-      plugins: { lines: { items: [{ x: m.kill_r, color: C.down, width: 1.2, dash: [4, 3], label: `kill +${m.kill_r}R` }, { x: m.target_r, color: C.warn, width: 1.2, dash: [4, 3], label: `bar +${m.target_r}R`, ly: 30 }] },
+      plugins: { lines: { items: [{ x: m.kill_r, color: C.down, width: 1.2, dash: [4, 3], label: `kill +${m.kill_r}R` }, { x: m.target_r, color: C.warn, width: 1.2, dash: [4, 3], label: `goal +${m.target_r}R`, ly: 30 }] },
         tooltip: { callbacks: { label: it => `${it.dataset.label}: ${fmtR(it.parsed.x)}` } } } },
   });
   $('#all-table').innerHTML = '<thead><tr><th>Strategy</th><th>Trades</th><th class="r">2024</th><th class="r">2025</th><th class="r">2026</th><th class="r">Total</th><th>Result</th></tr></thead><tbody>'
@@ -304,7 +308,7 @@ function renderFamilies() {
   $('#robust-callout').innerHTML = `<div class="bt-kicker">${S.key} under stress</div><h2>${rows.length - neg} of ${rows.length} stressed runs stay positive; ${allYears(allPos)}.</h2>
     <ul><li><strong>The volatility level decides it:</strong> options 10% dearer give ${fmtR(dear.net_r)}, 20% dearer ${fmtR(dear2.net_r)}, against ${fmtR(v.base.net_r)} on the calibrated model.</li>
     <li><strong>Costs and the smile matter less:</strong> a $0.05 half spread (a fast market) leaves ${fmtR(fast.net_r)}; the smile rows move it by tens of R.</li>
-    <li><strong>Green bars clear the +${goal}R bar;</strong> the grey tick on each bar marks it. Drawdowns here count closed trades only.</li></ul>`;
+    <li><strong>Green bars clear the +${goal}R goal;</strong> the grey tick on each bar marks it. Drawdowns here count closed trades only.</li></ul>`;
   const fams = [...new Set(rows.map(r => r.family))];
   $('#families').innerHTML = fams.map(fam => {
     const [title, desc] = FAMILY_META[fam] || [fam, ''];
@@ -367,10 +371,10 @@ function renderLuck() {
     <div class="band" style="top:18px;left:${pos(f.lo)}%;width:${pos(f.hi) - pos(f.lo)}%;background:${C.accent}"><span>2024–2026: ${fmtR(f.lo, 3)} to ${fmtR(f.hi, 3)} per trade</span></div>
     <div class="band" style="top:50px;left:${pos(o.lo)}%;width:${pos(o.hi) - pos(o.lo)}%;background:#5a5a5a"><span>2025–2026 only: ${fmtR(o.lo, 3)} to ${fmtR(o.hi, 3)}</span></div>
     <div class="axis"></div>${ticks.map(t => `<div class="tick" style="left:${pos(t)}%">${fmtR(t, 1)}</div>`).join('')}`;
-  const n1 = D.meta.round1 + D.meta.searched, best = Math.max(...Object.values(v.deflated_sharpe));
+  const n1 = D.meta.trials, best = Math.max(...Object.values(v.deflated_sharpe));
   $('#dsr').innerHTML = '<thead><tr><th>Effective trials N</th><th class="r">Deflated Sharpe</th></tr></thead><tbody>'
     + Object.entries(v.deflated_sharpe).map(([n, p]) => `<tr${Number(n) === n1 ? ' class="base"' : ''}><td>${n}${Number(n) === n1 ? ' (every variant tried)' : ''}</td><td class="r ${p >= 0.95 ? 'bt-positive' : p < 0.5 ? 'bt-negative' : ''}">${pct(p)}</td></tr>`).join('') + '</tbody>';
-  $('#dsr-help').textContent = `Per-session Sharpe ${fmt(v.sharpe_per_session, 3)}. Bailey and López de Prado’s test asks whether that beats the best of N lucky tries: ${n1} is round 1’s ${D.meta.round1} strategies plus round 2’s ${D.meta.searched} searched variants, with the spread of Sharpes the kept strategies showed in 2024. Above 95% would be convincing; ${S.key} ${best >= 0.95 ? 'clears it' : 'does not'}.`;
+  $('#dsr-help').textContent = `Per-session Sharpe ${fmt(v.sharpe_per_session, 3)}. Bailey and López de Prado’s test asks whether that beats the best of N lucky tries: ${n1} is round 1’s ${D.meta.round1} strategies, round 2’s ${D.meta.searched} searched variants and round 3’s ${D.meta.round3} strategies, with the spread of Sharpes the kept strategies showed in 2024. Above 95% would be convincing; ${S.key} ${best >= 0.95 ? 'clears it' : 'does not'}.`;
 
   const T = S.trades, wins = T.filter(t => t.r > 0), calls = T.filter(t => t.side === 1);
   const sum = a => a.reduce((s, t) => s + t.r, 0);
@@ -381,7 +385,7 @@ function renderLuck() {
     metricTile('Lost the whole premium', pct(zero / T.length), '', `${zero} options sold for nothing or near it`),
     metricTile('Average premium (1R)', usd(T.reduce((s, t) => s + t.risk, 0) / T.length), '', 'per share, costs included; × 100 per contract'),
     metricTile('Win rate', pct(wins.length / T.length), '', `avg win ${fmt(sum(wins) / wins.length)}R`),
-    metricTile('Most options open at once', String(S.periods.full.max_open), '', S.positions === 1 ? 'one position at a time' : 'two playbooks side by side'),
+    metricTile('Most options open at once', String(S.periods.full.max_open), '', S.positions === 1 ? 'one position at a time' : `${S.positions} playbooks side by side`),
   ].join('');
 
   const edges = Array.from({ length: 29 }, (_, i) => -1 + i * 0.25);
@@ -397,7 +401,7 @@ function renderLuck() {
 /* ---------- trades ---------- */
 const PAGE = 20;
 let tradePage = 0, tradeRows = [], selectedDay = null;
-const REASONS = { time: 'Exit time', signal: 'Reversed', stop: 'QQQ stop', trail: 'Trail', target: 'Target', 'option stop': 'Option stop', expiry: 'Expiry' };
+const REASONS = { time: 'Exit time', signal: 'Reversed', stop: 'QQQ stop', trail: 'Trail', target: 'Target', 'option stop': 'Option stop', expiry: 'Expiry', 'time stop': 'Time stop' };
 const kind = side => (side === 1 ? 'Call' : 'Put');
 function initTrades() {
   ['#f-year', '#f-side', '#f-res', '#f-book'].forEach(s => $(s).addEventListener('change', () => { tradePage = 0; renderTrades(); }));
@@ -415,7 +419,7 @@ function resetTradeFilters() {
   const books = [...new Set(S.trades.map(t => t.book).filter(Boolean))];
   $('#f-book').hidden = !books.length;
   $('#book-th').hidden = !books.length;
-  $('#f-book').innerHTML = '<option value="">Both playbooks</option>' + books.map(b => `<option>${esc(b)}</option>`).join('');
+  $('#f-book').innerHTML = '<option value="">All playbooks</option>' + books.map(b => `<option>${esc(b)}</option>`).join('');
   tradePage = 0; selectedDay = null;
 }
 function renderTrades() {
@@ -500,14 +504,15 @@ function renderRules() {
     <dt>Exit</dt><dd>${S.exit_time} New York at model value less costs, unless the rules close it earlier. An option not worth its closing costs is left to expire.</dd>
     <dt>1R</dt><dd>The premium paid, costs included: the most one option can lose.</dd>
     <dt>Costs</dt><dd>${usd(m.defaults.half_spread)} half bid/ask per side, plus ${usd(m.defaults.fee)} commission and fees per contract per side.</dd>
-    <dt>Positions</dt><dd>${S.positions === 1 ? 'One at a time, as NasdaqBacktests.' : 'Two playbooks side by side, each one position at a time: up to two options open.'}</dd>
+    <dt>Positions</dt><dd>${S.positions === 1 ? 'One at a time, as NasdaqBacktests.' : `${S.positions} playbooks side by side, each one position at a time: up to ${S.positions} options open.`}</dd>
     <dt>Calendar</dt><dd>Full NYSE sessions only; a session missing more than 5 of its 390 cash minutes is not traded.</dd>`;
   $('#protocol-dl').innerHTML = `<dt>Round 1</dt><dd>N01–N${m.round1}, with their rules, strikes and exits, were written into strategies.py before the first one ran. None was changed after.</dd>
     <dt>Round 2</dt><dd>To find strategies over +${m.target_r}R, ${m.searched} variants of new and old signal families were run on January 2024 – November 2026 (search.py; every one is in results/search.jsonl). N21–N24 are the best of four families over +140R; N25–N26 are near misses modified to stay positive in every year; N27 is the searched portfolio that clears +180R every year, kept when the bar rose. 2025–2026 are in sample for all seven; 2019–2023 was run on the top 5 after they were fixed (holdout.py), though close relatives’ hold-out results (N22, N23, N24) had been seen before N25–N27 were chosen on 2024–2026.</dd>
-    <dt>Kill rule</dt><dd>Each strategy gets one run on 2024. Under +${m.kill_r}R it is killed on the spot and never run on 2025–2026. The line was +25R for round 1 and was raised to +${m.kill_r}R in round 2.</dd>
-    <dt>Bar</dt><dd>+${m.target_r}R summed from ${niceDate(m.data_from)} to ${niceDate(m.data_to)}, with every year positive: round 2’s final target (first +140R, then +140R with every year positive).</dd>
-    <dt>Goal</dt><dd>+${m.goal_r}R over the same span, with every one of ${m.goal_years.join(', ')} positive: OptionsBacktests’ bar, kept for comparison.</dd>
-    <dt>Top 5</dt><dd>The survivors over +${m.target_r}R with every year positive, by net R, then the rest by net R. 2025 and 2026 are out of sample for N04 only.</dd>
+    <dt>Round 3</dt><dd>N${m.round2 + 1}–N${m.round2 + 23} were written as one batch before any of them ran: popular quant rules and round 2’s winners with a filter, a time stop, a pyramid add or a second playbook. N${m.round2 + 24}–N${m.tried} followed as a second batch, the pyramid add tried on the other strong signals. N21’s and N26’s 2019–2023 results were known when round 3 was written.</dd>
+    <dt>Kill rule</dt><dd>Each strategy gets one run on 2024. Under +${m.kill_r}R it is killed on the spot and never run on 2025–2026. The line was +25R for round 1, +100R late in round 2 and +${m.kill_r}R in round 3.</dd>
+    <dt>Goal</dt><dd>+${m.target_r}R summed from ${niceDate(m.data_from)} to ${niceDate(m.data_to)}: round 3’s target (round 2’s rose from +140R to +180R with every year positive). Every year positive ranks first but is not required.</dd>
+
+    <dt>Top 5</dt><dd>The survivors over +${m.target_r}R with every year positive, then the rest over +${m.target_r}R, then the others, each by net R. 2025 and 2026 are out of sample for round 1 only.</dd>
     <dt>Sold options</dt><dd>1R is the loss at the option stop, (stop − 1) × credit plus both sides’ costs. The stop is checked on each minute’s worst price and fills there, or at the minute’s open after a gap.</dd>`;
   $('#rules-data-sub').textContent = `${niceDate(m.data_from)} → ${niceDate(m.data_to)}`;
   $('#data-notes').innerHTML = [

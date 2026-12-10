@@ -3,8 +3,8 @@
 
   stress  : costs, volatility level, the smile and each wing, opening volatility, the strike, exit time
   luck    : 200 random-direction controls on the same entries, a weekly block bootstrap of the expectancy,
-            the deflated Sharpe ratio (Bailey & Lopez de Prado) counting every variant tried: round 1's 20 and
-            round 2's searched variants (search.py)
+            the deflated Sharpe ratio (Bailey & Lopez de Prado) counting every variant tried: round 1's 20,
+            round 2's searched variants (search.py) and round 3's strategies
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ def main(keys: list[str]) -> None:
     done = {o["key"]: o for o in json.loads(OUT.read_text())} if OUT.exists() else {}
     for s in (t for t in STRATEGIES if t.key in keys):
         meta = json.loads(RESULTS.read_text())["meta"]
-        o = done[s.key] = verify(s, sr_all, meta["round1"] + meta["searched"])
+        o = done[s.key] = verify(s, sr_all, meta["trials"])
         print(json.dumps({k: v for k, v in o.items() if k not in ("stress", "random")} | dict(
             random={k: v for k, v in o["random"].items() if k != "values"}), indent=1))
         for r in o["stress"]:

@@ -74,12 +74,27 @@ def test_round2_signals():
     assert not (ib["long"] | ib["short"])[:, :3].any(), "no breakout before the range is complete"
     j = np.argwhere(ib["long"])[0]
     assert ib["stop"][j[0], j[1]] < d["C"][j[0], j[1]], "a long's stop sits below its entry close"
-    for fn in (ST.keltner, ST.ema_cross, ST.supertrend, ST.zscore_momentum, ST.prior_day_break):
+    for fn in (ST.keltner, ST.ema_cross, ST.supertrend, ST.zscore_momentum, ST.prior_day_break, ST.donchian,
+               ST.bollinger, ST.squeeze, ST.macd, ST.rsi_shift, ST.adx_dmi, ST.psar, ST.heikin_ashi, ST.vol_breakout,
+               ST.pivots, ST.regression_t, ST.elder_impulse, ST.hull_turn, ST.twap_reclaim, ST.ichimoku,
+               ST.rsi2_pullback):
         s = fn(d, E.Spec(window_start="10:00", window_end="15:00"))
         assert not (s["long"] & s["short"]).any(), f"{fn.__name__}: long and short at once"
         on = np.flatnonzero((s["long"] | s["short"]).any(axis=0))
         # mark-based families check 10:00 to 15:00 inclusive (as N04 does); the others stop before 15:00
         assert on.min() >= ST._slot("10:00") and on.max() <= ST._slot("15:00"), f"{fn.__name__}: outside the window"
+
+
+
+def test_time_stop():
+    """N49's time stop: only losing options, only once 45 minutes have passed."""
+    import strategies as ST
+    by = {s.key: s for s in ST.STRATEGIES}
+    df = E.to_frame(E.run(by["N49"], start="2024-01-01", end="2024-06-30", keep_paths=False))
+    ts = df[df["reason"] == "time stop"]
+    assert len(ts) > 0, "some options hit the time stop"
+    assert ((ts["exit_t"] - ts["entry_t"]).dt.total_seconds() >= 45 * 60).all(), "never before 45 minutes"
+    assert (ts["exit_value"] < ts["value"]).all() and (ts["r"] < 0).all(), "only options under water"
 
 
 if __name__ == "__main__":
@@ -89,4 +104,6 @@ if __name__ == "__main__":
         test_trades()
         print("trades ok")
         test_round2_signals()
-        print("round 2 signals ok")
+        print("round 2 and 3 signals ok")
+        test_time_stop()
+        print("time stop ok")

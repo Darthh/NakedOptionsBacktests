@@ -1,8 +1,8 @@
 {
  "meta": {
-  "kill_r": 100.0,
+  "kill_r": 115.0,
   "goal_r": 160.0,
-  "target_r": 180.0,
+  "target_r": 200.0,
   "goal_years": [
    2024,
    2025,
@@ -16,15 +16,18 @@
    "2024-01-01",
    "2026-11-30"
   ],
-  "tried": 27,
+  "tried": 54,
   "searched": 77,
   "round1": 20,
+  "round2": 27,
+  "round3": 27,
+  "trials": 124,
   "top": [
-   "N27",
-   "N25",
-   "N21",
-   "N04",
-   "N24"
+   "N54",
+   "N50",
+   "N48",
+   "N53",
+   "N51"
   ],
   "data_from": "2024-01-01",
   "data_to": "2026-11-30",
@@ -40,6 +43,7 @@
    "offset": 0.0,
    "stop": 0.0,
    "target": 0.0,
+   "time_stop": 0,
    "min_value": 0.05,
    "iv_mult": 1.0,
    "smile": 1.0,
@@ -189,7 +193,7 @@
     "2025": 57.00936928449119,
     "2026": -25.434106374836304
    },
-   "status": "over +180R",
+   "status": "over +200R",
    "round": 1
   },
   {
@@ -750,7 +754,7 @@
     "2025": 60.44178901061074,
     "2026": 0.5248837807433746
    },
-   "status": "over +180R, every year positive",
+   "status": "survived, short of goal",
    "round": 2
   },
   {
@@ -816,27 +820,7 @@
     "max_dd": 11.163919425052706,
     "max_open": 1
    },
-   "full": {
-    "trades": 751,
-    "net_r": 144.66684988523377,
-    "pf": 1.3682082855010542,
-    "win_rate": 0.3169107856191744,
-    "avg_win": 2.258659304278263,
-    "avg_loss": 0.7658753694600247,
-    "expectancy": 0.1926322901268093,
-    "avg_value": 1.1447134228616187,
-    "worst": -1.0,
-    "best": 20.397969946059344,
-    "max_dd": 32.284403863497914,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 100.28357413172505,
-    "2025": 47.87091667860405,
-    "2026": -3.487640925095315
-   },
-   "status": "survived, short of goal",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N24",
@@ -883,7 +867,7 @@
     "2025": 65.02055786022031,
     "2026": -8.599306201604248
    },
-   "status": "over +180R",
+   "status": "survived, short of goal",
    "round": 2
   },
   {
@@ -931,7 +915,7 @@
     "2025": 46.15386026069591,
     "2026": 28.743653172836325
    },
-   "status": "over +180R, every year positive",
+   "status": "survived, short of goal",
    "round": 2
   },
   {
@@ -1012,8 +996,955 @@
     "2025": 63.815319985295915,
     "2026": 36.52005356984775
    },
-   "status": "over +180R, every year positive",
+   "status": "over +200R, every year positive",
    "round": 2
+  },
+  {
+   "key": "N28",
+   "name": "Donchian channel breakout (Turtle rules, on 5-minute candles)",
+   "source": "Dennis & Eckhardt's Turtle system",
+   "idea": "The original trend-following breakout: buy the new 20-candle high, give it until the 10-candle low.",
+   "rules": "A close above the highest high of the prior 20 candles buys the call, below the lowest low the put. Sell on a close through the opposite 10-candle extreme, or at 15:30. The next breakout can open at once.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 482,
+    "net_r": 79.14222200164684,
+    "pf": 1.3690440872086493,
+    "win_rate": 0.2842323651452282,
+    "avg_win": 2.143023111044743,
+    "avg_loss": 0.6215998382941534,
+    "expectancy": 0.16419548133121753,
+    "avg_value": 0.672036167782093,
+    "worst": -1.0,
+    "best": 19.04081210775536,
+    "max_dd": 23.637995803578193,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N29",
+   "name": "Bollinger band breakout, out at the middle band",
+   "source": "Bollinger (1980s); the band-walk breakout",
+   "idea": "A close two standard deviations out is a move the option needs; the middle band says when it is over.",
+   "rules": "A close above SMA20 + 2 standard deviations buys the call, below SMA20 - 2 the put. Sell on a close back through SMA20, or at 15:30. Re-arm inside the bands.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 508,
+    "net_r": 90.51136360069025,
+    "pf": 1.4485485132509934,
+    "win_rate": 0.2440944881889764,
+    "avg_win": 2.357246751193791,
+    "avg_loss": 0.5254875873628642,
+    "expectancy": 0.17817197559190992,
+    "avg_value": 0.6496210179068154,
+    "worst": -0.997500480272785,
+    "best": 25.036248681143526,
+    "max_dd": 31.753409187956755,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N30",
+   "name": "TTM Squeeze release",
+   "source": "John Carter, Mastering the Trade: Bollinger bands inside the Keltner channel",
+   "idea": "Quiet compresses into a move: trade the break out of a squeeze, when the option is cheapest for what comes.",
+   "rules": "When Bollinger bands (20, 2) sat inside a Keltner channel (20, 1.5 x ATR14) on at least 3 of the last 6 candles, a close outside the Bollinger band buys that way. Sell at a close back through SMA20, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 260,
+    "net_r": 34.67514977255445,
+    "pf": 1.3382740425508295,
+    "win_rate": 0.21923076923076923,
+    "avg_win": 2.4066884337712913,
+    "avg_loss": 0.5049561130660549,
+    "expectancy": 0.13336596066367096,
+    "avg_value": 0.6063379266554471,
+    "worst": -0.94708693828671,
+    "best": 25.036248681143526,
+    "max_dd": 21.666679790161183,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N31",
+   "name": "MACD signal-line cross above or below zero",
+   "source": "Gerald Appel's MACD (12, 26, 9)",
+   "idea": "The most-used momentum cross, with the zero line as a trend filter.",
+   "rules": "MACD crossing above its signal line while above zero buys the call; crossing below while below zero buys the put. The opposite cross sells it; else 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 371,
+    "net_r": 43.29151141534536,
+    "pf": 1.4075899613651837,
+    "win_rate": 0.25067385444743934,
+    "avg_win": 1.6075795821771357,
+    "avg_loss": 0.3820625529752814,
+    "expectancy": 0.11668871001440798,
+    "avg_value": 0.5961227024212041,
+    "worst": -1.0,
+    "best": 30.476874754602978,
+    "max_dd": 11.869731784087708,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N32",
+   "name": "RSI range shift: 60 in, 50 out",
+   "source": "Constance Brown's RSI ranges; Wilder's RSI(14)",
+   "idea": "In a trend RSI lives above 40 (up) or below 60 (down); a push through 60 or 40 marks the shift.",
+   "rules": "RSI(14) crossing above 60 buys the call, below 40 the put. Sell when it crosses back through 50, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 593,
+    "net_r": 56.97215995157516,
+    "pf": 1.2376613206804703,
+    "win_rate": 0.20236087689713322,
+    "avg_win": 2.4724342510382473,
+    "avg_loss": 0.5068075056511935,
+    "expectancy": 0.09607446872103736,
+    "avg_value": 0.6327291166934377,
+    "worst": -1.0,
+    "best": 19.04081210775536,
+    "max_dd": 31.959709030137702,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N33",
+   "name": "ADX/DMI trend start",
+   "source": "Welles Wilder (1978), New Concepts in Technical Trading Systems",
+   "idea": "Trade direction only when the trend has strength: +DI over -DI with ADX above 25.",
+   "rules": "+DI above -DI with ADX(14) above 25, on the candle that first holds, buys the call (the mirror the put). Sell when the DIs cross back, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 343,
+    "net_r": 29.2206359457562,
+    "pf": 1.2162832667991168,
+    "win_rate": 0.22740524781341107,
+    "avg_win": 2.1067202612452003,
+    "avg_loss": 0.5098246959674317,
+    "expectancy": 0.0851913584424379,
+    "avg_value": 0.6380655880559436,
+    "worst": -1.0,
+    "best": 17.02685644920461,
+    "max_dd": 23.604894394420548,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N34",
+   "name": "Parabolic SAR stop-and-reverse",
+   "source": "Welles Wilder (1978); step 0.02, maximum 0.2",
+   "idea": "Always in the market's direction, with a stop that accelerates as the trend runs.",
+   "rules": "At 10:00 the side the SAR is on; every flip sells the option and buys the other side. 15:30 at the latest.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 817,
+    "net_r": 55.05939285812756,
+    "pf": 1.2055148120367711,
+    "win_rate": 0.28518971848225216,
+    "avg_win": 1.3861330535488343,
+    "avg_loss": 0.45874932982662825,
+    "expectancy": 0.06739215772108637,
+    "avg_value": 0.6636127375036526,
+    "worst": -0.9886441088020032,
+    "best": 43.562056505213626,
+    "max_dd": 21.699552852533664,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N35",
+   "name": "Heikin-Ashi trend candles",
+   "source": "Heikin-Ashi charting; two straight candles with no counter wick",
+   "idea": "Smoothed candles with no wick against them are the cleanest read of a trending stretch.",
+   "rules": "Two Heikin-Ashi candles of one colour with no wick against them buy that way; the first candle of the other colour sells. 15:30 at the latest.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1393,
+    "net_r": 21.89149041430177,
+    "pf": 1.0717520906391733,
+    "win_rate": 0.27207465900933236,
+    "avg_win": 0.8627717172322867,
+    "avg_loss": 0.30088657832025134,
+    "expectancy": 0.015715355645586338,
+    "avg_value": 0.6050364739366789,
+    "worst": -0.910928692925042,
+    "best": 43.27800419810364,
+    "max_dd": 30.75617779027522,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N36",
+   "name": "Larry Williams volatility breakout",
+   "source": "Larry Williams; open +- 0.5 x the previous day's range",
+   "idea": "A day that travels half of yesterday's range from the open is breaking out; the open is the stop.",
+   "rules": "A close above the 09:30 open + 0.5 x the previous session's high-low range buys the call, below the open - 0.5 x range the put. QQQ stop at the 09:30 open. One trade a session, sold by 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "once",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 166,
+    "net_r": 84.66860125127255,
+    "pf": 2.008421010925862,
+    "win_rate": 0.3373493975903614,
+    "avg_win": 3.011252880145043,
+    "avg_loss": 0.7632869094259077,
+    "expectancy": 0.5100518147667021,
+    "avg_value": 0.7496492323386628,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 12.735417898161216,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N37",
+   "name": "Floor pivot breakout (R1 / S1)",
+   "source": "Floor traders' pivot points from the previous session",
+   "idea": "R1 and S1 are where the crowd expects the day to stall; a close beyond them is a range day turning trend.",
+   "rules": "A close above R1 = 2P - L buys the call, below S1 = 2P - H the put, with P = (H + L + C) / 3 of the previous session. Sell on a close back through P, or 15:30. Re-arm between S1 and R1.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 202,
+    "net_r": 85.6196517322847,
+    "pf": 1.7713771356609274,
+    "win_rate": 0.33663366336633666,
+    "avg_win": 2.8914042635439223,
+    "avg_loss": 0.8283271506619552,
+    "expectancy": 0.42385966204101333,
+    "avg_value": 0.7995109190552444,
+    "worst": -1.0,
+    "best": 18.225814378013673,
+    "max_dd": 10.62186327460281,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N38",
+   "name": "Camarilla H4 / L4 breakout",
+   "source": "Nick Scott's Camarilla equation",
+   "idea": "Camarilla's outer levels: beyond H4 or L4 the range trade is off and the breakout is on.",
+   "rules": "A close above H4 = C + 1.1 (H - L) / 2 buys the call, below L4 the put (previous session's H, L, C). Sell on a close back inside H3 / L3 (a quarter of the range), or 15:30. Re-arm inside H4 / L4.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "kind": "camarilla"
+   },
+   "year1": {
+    "trades": 206,
+    "net_r": 87.05111490024187,
+    "pf": 1.8364705804538615,
+    "win_rate": 0.34951456310679613,
+    "avg_win": 2.6544536460309462,
+    "avg_loss": 0.7766384150297482,
+    "expectancy": 0.42257822767107706,
+    "avg_value": 0.787683269736078,
+    "worst": -1.0,
+    "best": 12.53195934273318,
+    "max_dd": 10.71017875306758,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N39",
+   "name": "NR7 opening-range breakout",
+   "source": "Toby Crabel (1990): narrow-range days precede range expansion",
+   "idea": "After the narrowest day of seven, the next day's breakout from its first 15 minutes tends to run.",
+   "rules": "Only on sessions after an NR7 day: N22's rules (an M5 close outside the 09:30-09:45 range, stop at its midpoint, re-arm inside it), from 10:00.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "initial_balance",
+    "nr": 7,
+    "ib": "09:45",
+    "stop": "mid"
+   },
+   "year1": {
+    "trades": 51,
+    "net_r": 30.777331409421826,
+    "pf": 2.474293560482595,
+    "win_rate": 0.3137254901960784,
+    "avg_win": 3.228332324561073,
+    "avg_loss": 0.5964567366730096,
+    "expectancy": 0.6034770864592515,
+    "avg_value": 0.7061165297883878,
+    "worst": -0.9527465022505587,
+    "best": 7.678840432455716,
+    "max_dd": 7.495906633314778,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N40",
+   "name": "Regression-slope t-statistic",
+   "source": "Quant trend test: the t-stat of a 20-candle price regression",
+   "idea": "A trend is a slope that is statistically distinct from zero; a t-stat above 3 is unlikely to be noise.",
+   "rules": "The t-stat of the slope of the last 20 M5 closes on time crossing above 3 buys the call, below -3 the put. Sell when it crosses zero, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 586,
+    "net_r": 43.3648308692705,
+    "pf": 1.171226854873592,
+    "win_rate": 0.23890784982935154,
+    "avg_win": 2.118745354711553,
+    "avg_loss": 0.5678464546868766,
+    "expectancy": 0.07400141786564932,
+    "avg_value": 0.5989172346817345,
+    "worst": -1.0,
+    "best": 30.758732318607453,
+    "max_dd": 34.847665519150276,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N41",
+   "name": "Elder impulse system",
+   "source": "Alexander Elder, Come Into My Trading Room",
+   "idea": "Inertia (EMA13) and power (MACD histogram) agreeing is the impulse; trade it until they agree the other way.",
+   "rules": "EMA13 and the MACD histogram both rising buy the call, both falling the put, on the candle that first holds. The opposite impulse sells it; else 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 1272,
+    "net_r": 85.54291387619577,
+    "pf": 1.2476922011214504,
+    "win_rate": 0.20361635220125787,
+    "avg_win": 1.663716805607543,
+    "avg_loss": 0.3409276789498104,
+    "expectancy": 0.06725071845612875,
+    "avg_value": 0.6121799087963302,
+    "worst": -0.91578035733438,
+    "best": 33.94637893516277,
+    "max_dd": 43.87437769450156,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N42",
+   "name": "Hull moving average turn",
+   "source": "Alan Hull's HMA(21)",
+   "idea": "A moving average with little lag: its turns come early enough to catch the move an option pays for.",
+   "rules": "At 10:00 the side HMA(21) is sloping; every turn sells the option and buys the other side. 15:30 at the latest.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 953,
+    "net_r": 33.58942142301801,
+    "pf": 1.1189396889710492,
+    "win_rate": 0.2654774396642183,
+    "avg_win": 1.2489984003585952,
+    "avg_loss": 0.4034388198110094,
+    "expectancy": 0.03524598260547535,
+    "avg_value": 0.6410351320853128,
+    "worst": -1.0,
+    "best": 43.562056505213626,
+    "max_dd": 29.56008915036046,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N43",
+   "name": "TWAP reclaim with the session trend",
+   "source": "The VWAP reclaim, on a time-weighted average (no volume here)",
+   "idea": "Desks benchmark to the day's average price; a reclaim of it with the average rising is the trend resuming.",
+   "rules": "A close crossing above the session TWAP of M5 closes while it has risen over 30 minutes buys the call (the mirror the put). Sell on a close back through the TWAP, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 460,
+    "net_r": -34.58088247743174,
+    "pf": 0.7591710535999331,
+    "win_rate": 0.09782608695652174,
+    "avg_win": 2.4224482772926725,
+    "avg_loss": 0.34600254206169156,
+    "expectancy": -0.0751758314726777,
+    "avg_value": 0.6123068499758159,
+    "worst": -0.9189158433811078,
+    "best": 10.83319510637677,
+    "max_dd": 41.451279631405974,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N44",
+   "name": "Ichimoku cloud breakout",
+   "source": "Goichi Hosoda's Ichimoku (9, 26, 52) on M5 candles",
+   "idea": "Price above the cloud with Tenkan over Kijun is the full Ichimoku trend; the Kijun is its stop.",
+   "rules": "A close above the cloud with Tenkan above Kijun, on the candle that first holds, buys the call (the mirror the put). Sell on a close through the Kijun, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 572,
+    "net_r": 60.44601729556166,
+    "pf": 1.282431296080017,
+    "win_rate": 0.1958041958041958,
+    "avg_win": 2.450591694432964,
+    "avg_loss": 0.4652614184368051,
+    "expectancy": 0.10567485541182109,
+    "avg_value": 0.6108402040474775,
+    "worst": -1.0,
+    "best": 30.419524190411906,
+    "max_dd": 37.4712657420825,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N45",
+   "name": "Gap fill fade",
+   "source": "The gap-fill trade: opening gaps that fail tend to close",
+   "idea": "A gap the first half hour already trades against often fills; the previous close is the target.",
+   "rules": "At 10:00, after a gap of at least half an implied daily move that the first half hour moved against, buy the option toward the previous close. Sell when QQQ reaches it, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "10:01",
+    "rearm": "once",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 34,
+    "net_r": 8.471717259449017,
+    "pf": 1.5048235246755495,
+    "win_rate": 0.4117647058823529,
+    "avg_win": 1.8038042437860125,
+    "avg_loss": 0.8390771076777576,
+    "expectancy": 0.24916815468967696,
+    "avg_value": 0.8691133789215442,
+    "worst": -1.0,
+    "best": 5.312862799428335,
+    "max_dd": 7.588639906250075,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N46",
+   "name": "Connors RSI(2) pullback in the trend",
+   "source": "Larry Connors & Cesar Alvarez, Short Term Trading Strategies",
+   "idea": "The best-known mean-reversion rule: buy a deep short-term dip in an uptrend, sell the bounce.",
+   "rules": "Above the 200-candle EMA, RSI(2) under 10 buys the call; below it, RSI(2) over 90 buys the put. Sell on a close back through the 5-candle EMA, or 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 506,
+    "net_r": -11.845609671831433,
+    "pf": 0.8750708656355043,
+    "win_rate": 0.5335968379446641,
+    "avg_win": 0.30730749171845106,
+    "avg_loss": 0.40177386625344585,
+    "expectancy": -0.023410295794133267,
+    "avg_value": 0.5979035325780697,
+    "worst": -1.0,
+    "best": 2.2650758857137334,
+    "max_dd": 18.66861855637571,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N47",
+   "name": "Keltner breakouts on trending stretches only",
+   "source": "N21 with Dreiss' Choppiness Index",
+   "idea": "N21 loses most on choppy afternoons; skip breakouts while the Choppiness Index says the tape is ranging.",
+   "rules": "N21's rules, taking a breakout only when the Choppiness Index (14 candles) is under 50.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "chop_max": 50
+   },
+   "year1": {
+    "trades": 358,
+    "net_r": 120.8331548983469,
+    "pf": 1.8948656585264583,
+    "win_rate": 0.29608938547486036,
+    "avg_win": 2.4137974973988046,
+    "avg_loss": 0.5358308723251048,
+    "expectancy": 0.33752277904566175,
+    "avg_value": 0.6607172168225077,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 18.051564699063434,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 1011,
+    "net_r": 184.83708557500276,
+    "pf": 1.4782150739829056,
+    "win_rate": 0.27398615232443124,
+    "avg_win": 2.0626412946201977,
+    "avg_loss": 0.5265865845160654,
+    "expectancy": 0.18282599957962686,
+    "avg_value": 0.9114306804587051,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 29.327310126189417,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 120.8331548983469,
+    "2025": 65.25433872234045,
+    "2026": -1.2504080456845854
+   },
+   "status": "survived, short of goal",
+   "round": 3
+  },
+  {
+   "key": "N48",
+   "name": "Keltner breakouts with a pyramid add at 3 ATR (up to two open)",
+   "source": "N21 plus the trend follower's pyramid: add to a winner, never to a loser",
+   "idea": "When the move stretches to 3 ATRs the trend is proven; a second option adds size only to trades already working.",
+   "rules": "Playbook A: N21 (EMA20 +- 2 x ATR14). Playbook B, the add: the same rule at 3 x ATR14, so it opens only when the move has run further, and closes on the same EMA20 cross. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 509,
+    "net_r": 179.08724775703087,
+    "pf": 1.9268848321354366,
+    "win_rate": 0.3005893909626719,
+    "avg_win": 2.4333423474890274,
+    "avg_loss": 0.5427363241819954,
+    "expectancy": 0.351841351192595,
+    "avg_value": 0.6652442835344312,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 30.58991307794119,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1416,
+    "net_r": 304.755006713093,
+    "pf": 1.560861699577331,
+    "win_rate": 0.2831920903954802,
+    "avg_win": 2.11502310923882,
+    "avg_loss": 0.5353391725041121,
+    "expectancy": 0.21522246236800352,
+    "avg_value": 0.9172856183973787,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 44.1098332073492,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 179.08724775703087,
+    "2025": 110.62708444872644,
+    "2026": 15.040674507335687
+   },
+   "status": "over +200R, every year positive",
+   "round": 3
+  },
+  {
+   "key": "N49",
+   "name": "Z-score momentum with a 45-minute time stop",
+   "source": "N26 plus the time stop: if it has not worked, get out",
+   "idea": "Momentum that is right pays fast; an option still under water 45 minutes in is decaying for nothing.",
+   "rules": "N26's rules (z above 0.65 or below -0.65, every 15 minutes), and an option still worth less than its entry price 45 minutes after entry is sold.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25,
+    "time_stop": 45
+   },
+   "params": {
+    "every": 15,
+    "z_in": 0.65
+   },
+   "year1": {
+    "trades": 336,
+    "net_r": 94.86076356048136,
+    "pf": 1.6970921770624396,
+    "win_rate": 0.24107142857142858,
+    "avg_win": 2.851128686374407,
+    "avg_loss": 0.5336496471993946,
+    "expectancy": 0.2823237010728612,
+    "avg_value": 0.7420775708387849,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 13.299641393296607,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N50",
+   "name": "Keltner plus z-score momentum (up to two open)",
+   "source": "N21 and N26, the two strongest one-position signals of round 2, side by side",
+   "idea": "One measures the move against its recent range, the other against what the options price in; they agree on trend days and disagree on noise.",
+   "rules": "Playbook A: N21 (Keltner 20, 2 x ATR14, out at EMA20). Playbook B: N26 (z-score every 15 minutes, 0.65, out at 0). Options 0.25 expected moves out of the money, sold by 15:30. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 610,
+    "net_r": 220.11213135490806,
+    "pf": 1.8231198279698064,
+    "win_rate": 0.30491803278688523,
+    "avg_win": 2.6210975582461256,
+    "avg_loss": 0.6306887133935645,
+    "expectancy": 0.36083955959820996,
+    "avg_value": 0.7149240431485941,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 20.06248164032951,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1752,
+    "net_r": 328.7949321782539,
+    "pf": 1.427060679155872,
+    "win_rate": 0.2910958904109589,
+    "avg_win": 2.1543079910282046,
+    "avg_loss": 0.6198890042239376,
+    "expectancy": 0.18766834028439147,
+    "avg_value": 1.006366258685858,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 50.18646219327519,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 220.11213135490806,
+    "2025": 106.65129092308493,
+    "2026": 2.031509900260877
+   },
+   "status": "over +200R, every year positive",
+   "round": 3
+  },
+  {
+   "key": "N51",
+   "name": "Z-score momentum with a pyramid add at 1.3 (up to two open)",
+   "source": "N26 plus N48's pyramid rule",
+   "idea": "The add that lifted Keltner: a second option only when the move has stretched twice as far.",
+   "rules": "Playbook A: N26 (z above 0.65 or below -0.65, every 15 minutes, out at 0). Playbook B, the add: the same rule at 1.3, so it opens only when the move has gone twice as far. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 359,
+    "net_r": 149.47314184470184,
+    "pf": 1.7957354821001457,
+    "win_rate": 0.3286908077994429,
+    "avg_win": 2.8586092594649264,
+    "avg_loss": 0.7794305011292925,
+    "expectancy": 0.4163597265869132,
+    "avg_value": 0.8085328462210608,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 17.513047009936017,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1018,
+    "net_r": 225.0221196467976,
+    "pf": 1.4181868577927719,
+    "win_rate": 0.3163064833005894,
+    "avg_win": 2.3699130685183563,
+    "avg_loss": 0.7731176557702775,
+    "expectancy": 0.22104333953516464,
+    "avg_value": 1.1618293086523326,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 48.3509484450195,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 149.47314184470184,
+    "2025": 71.65600947494117,
+    "2026": 3.892968327154577
+   },
+   "status": "over +200R, every year positive",
+   "round": 3
+  },
+  {
+   "key": "N52",
+   "name": "Bollinger breakouts with a pyramid add at 3 standard deviations (up to two open)",
+   "source": "N29 plus N48's pyramid rule",
+   "idea": "Bollinger's 2-sigma break alone fell short in 2024; an add at 3 sigma puts size only on the stretch.",
+   "rules": "Playbook A: N29 (SMA20 +- 2 standard deviations, out at SMA20). Playbook B, the add: the same rule at 3 standard deviations. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 560,
+    "net_r": 129.31263838745122,
+    "pf": 1.5825522509097187,
+    "win_rate": 0.2517857142857143,
+    "avg_win": 2.491409025640488,
+    "avg_loss": 0.5297757380139799,
+    "expectancy": 0.23091542569187717,
+    "avg_value": 0.649426482253195,
+    "worst": -0.997500480272785,
+    "best": 25.036248681143526,
+    "max_dd": 37.13709311215793,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1585,
+    "net_r": 217.9938227988492,
+    "pf": 1.3624790331223622,
+    "win_rate": 0.2605678233438486,
+    "avg_win": 1.9839972813351154,
+    "avg_loss": 0.5131374184236803,
+    "expectancy": 0.13753553488886386,
+    "avg_value": 0.88277439755739,
+    "worst": -1.0,
+    "best": 25.036248681143526,
+    "max_dd": 50.6298635971406,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 129.31263838745122,
+    "2025": 80.27008382056565,
+    "2026": 8.411100590832335
+   },
+   "status": "over +200R, every year positive",
+   "round": 3
+  },
+  {
+   "key": "N53",
+   "name": "Keltner breakouts plus noise-area breakouts (up to two open)",
+   "source": "N21 and N05's noise-area rule (Zarattini, Aziz & Barbon), at round 2's strike and exit",
+   "idea": "Two definitions of an outsized move, one against the last 20 candles, one against the last 14 days at the same clock time.",
+   "rules": "Playbook A: N21 (Keltner 20, 2 x ATR14, out at EMA20). Playbook B: at each half-hour mark from 10:00 to 14:30, a close outside the noise band (14 sessions), out at a half-hour close back inside it. Options 0.25 expected moves out of the money, sold by 15:30. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 538,
+    "net_r": 194.2649548117272,
+    "pf": 1.9422874285736271,
+    "win_rate": 0.2955390334572491,
+    "avg_win": 2.518415822491179,
+    "avg_loss": 0.5439661239165441,
+    "expectancy": 0.3610872766017234,
+    "avg_value": 0.6947046248849115,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 17.53057661708101,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1542,
+    "net_r": 296.91358650819694,
+    "pf": 1.4977181435793496,
+    "win_rate": 0.2704280155642023,
+    "avg_win": 2.1425976998622307,
+    "avg_loss": 0.5302663594083139,
+    "expectancy": 0.19255096401309788,
+    "avg_value": 0.9632985373192989,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 47.86291099603517,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 194.26495481172722,
+    "2025": 90.10331209669775,
+    "2026": 12.545319599772004
+   },
+   "status": "over +200R, every year positive",
+   "round": 3
+  },
+  {
+   "key": "N54",
+   "name": "Keltner breakouts with two pyramid adds, at 3 and 4 ATR (up to three open)",
+   "source": "N48 with one more step",
+   "idea": "If the 3-ATR add pays, a 4-ATR add asks whether the furthest stretch pays more again.",
+   "rules": "N48's two playbooks plus a third: the Keltner rule at 4 x ATR14. Each closes on its own EMA20 cross. Up to three open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 539,
+    "net_r": 223.81731532932753,
+    "pf": 2.086145017126615,
+    "win_rate": 0.30241187384044527,
+    "avg_win": 2.637319576033574,
+    "avg_loss": 0.548047275436556,
+    "expectancy": 0.41524548298576536,
+    "avg_value": 0.6652642476773142,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 34.39124430853991,
+    "max_open": 3
+   },
+   "full": {
+    "trades": 1495,
+    "net_r": 376.620234102059,
+    "pf": 1.6551845290136822,
+    "win_rate": 0.28561872909699,
+    "avg_win": 2.2282225163379197,
+    "avg_loss": 0.5382310677661355,
+    "expectancy": 0.2519198890314776,
+    "avg_value": 0.9250561996058437,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 48.301244424734875,
+    "max_open": 3
+   },
+   "yearly": {
+    "2024": 223.8173153293275,
+    "2025": 137.0791527922143,
+    "2026": 15.723765980517229
+   },
+   "status": "over +200R, every year positive",
+   "round": 3
   }
  ]
 }

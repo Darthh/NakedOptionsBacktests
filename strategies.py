@@ -421,12 +421,23 @@ def ema_cross(d, spec, fast=9, slow=21, every=5):
                 atr=E.on_grid(d, d["atr5"]), exit_long=mk & (side < 0), exit_short=mk & (side > 0))
 
 
-def filtered(d, spec, base, trend_sma=0, vxn_days=0, vxn_high=True, er_min=0.0, **kw):
+def filtered(d, spec, base, trend_sma=0, vxn_days=0, vxn_high=True, er_min=0.0, nr=0, chop_max=0.0, **kw):
     """Another family's signals with session filters: longs only above the `trend_sma`-session mean and shorts
     only below it; only sessions whose prior VXN close is at or above (vxn_high) or below its median of the
-    previous `vxn_days`; only slots where the session's efficiency ratio so far is above er_min."""
+    previous `vxn_days`; only slots where the session's efficiency ratio so far is above er_min; only sessions after
+    the narrowest regular-hours range of the last `nr` (Crabel's NR7 at nr=7); only slots where the Choppiness
+    Index is under chop_max."""
     s = dict(base(d, spec, **kw))
     keep_l = keep_s = np.ones(len(d["days"]), bool)
+    if nr:
+        H, L, _ = _prior_day(d)
+        rng = pd.Series((H - L)[:, 0])
+        narrow = (rng <= rng.rolling(nr).min()).values
+        keep_l, keep_s = keep_l & narrow, keep_s & narrow
+    if chop_max:
+        with np.errstate(invalid="ignore"):
+            calm = choppiness(d) < chop_max
+        s["long"], s["short"] = s["long"] & calm, s["short"] & calm
     if trend_sma:
         t = trend_sign(d, trend_sma)
         keep_l, keep_s = t > 0, t < 0
@@ -440,6 +451,323 @@ def filtered(d, spec, base, trend_sma=0, vxn_days=0, vxn_high=True, er_min=0.0, 
             er = session_er(d) > er_min
         s["long"], s["short"] = s["long"] & er, s["short"] & er
     return s
+
+
+# ---------------------------------------------------------------- signal families added in the third round
+# Popular quant and trading-desk rules, on M5 candles with the overnight history. Each returns the engine's matrices;
+# entries are limited to the spec's window, exits are not.
+
+def _win(d, spec):
+    return (d["J"] >= 0) & E.in_window(spec)[None, :]
+
+
+def _onset(a):
+    """True on the first slot of each run of True (a condition that just became true)."""
+    prev = np.column_stack([np.zeros(len(a), bool), a[:, :-1]])
+    return a & ~prev
+
+
+def _g(d, a):
+    return E.on_grid(d, np.asarray(a, float))
+
+
+def _flip(d, spec, trend, open_entry=True):
+    """Trades for a +1 / -1 trend series on M5 candles: a flip inside the window opens the new side; with open_entry
+    the trend at the window's first slot opens one too. A trade closes on any slot where the trend is against it."""
+    T, prev = _g(d, trend), _g(d, np.r_[np.nan, trend[:-1]])
+    win = _win(d, spec)
+    first = np.zeros(E.SLOTS, bool)
+    first[np.argmax(E.in_window(spec))] = open_entry
+    with np.errstate(invalid="ignore"):
+        long = win & (T == 1) & ((prev == -1) | first[None, :])
+        short = win & (T == -1) & ((prev == 1) | first[None, :])
+        return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]),
+                    exit_long=(d["J"] >= 0) & (T == -1), exit_short=(d["J"] >= 0) & (T == 1))
+
+
+def _prior_day(d):
+    """Previous full session's regular-hours high, low and 16:00 close, per session (column vectors)."""
+    hi, lo = E.on_grid(d, d["h5"]), E.on_grid(d, d["l5"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        H = np.r_[np.nan, np.nanmax(hi, axis=1)[:-1]]
+        L = np.r_[np.nan, np.nanmin(lo, axis=1)[:-1]]
+    return H[:, None], L[:, None], d["P"][:, None]
+
+
+def _rsi(c, n):
+    delta = pd.Series(c).diff()
+    up = delta.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-delta.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return (100 - 100 / (1 + up / dn)).values
+
+
+def donchian(d, spec, n=20, exit_n=10):
+    """Turtle-style channel breakout: a close above the highest high of the prior n candles is a long (below the
+    lowest low a short); out on a close through the opposite exit_n-candle extreme."""
+    h, l = pd.Series(d["h5"]), pd.Series(d["l5"])
+    C, win, J = d["C"], _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (C > _g(d, h.rolling(n).max().shift(1))),
+                    short=win & (C < _g(d, l.rolling(n).min().shift(1))), inside=_empty(d), atr=_g(d, d["atr5"]),
+                    exit_long=(J >= 0) & (C < _g(d, l.rolling(exit_n).min().shift(1))),
+                    exit_short=(J >= 0) & (C > _g(d, h.rolling(exit_n).max().shift(1))))
+
+
+def bollinger(d, spec, n=20, k=2.0):
+    """Bollinger band breakout: a close above SMA(n) + k standard deviations is a long (below the lower band a
+    short); out on a close back through the middle band; re-armed inside the bands."""
+    c = pd.Series(d["c5"])
+    m, sd = c.rolling(n).mean(), c.rolling(n).std()
+    up, dn, mid = _g(d, m + k * sd), _g(d, m - k * sd), _g(d, m)
+    C, win, J = d["C"], _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (C > up), short=win & (C < dn), inside=(J >= 0) & (C <= up) & (C >= dn),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C < mid), exit_short=(J >= 0) & (C > mid))
+
+
+def squeeze(d, spec, n=20, bb_k=2.0, kc_k=1.5, lookback=6, need=3):
+    """TTM Squeeze release (John Carter): Bollinger bands inside the Keltner channel on at least `need` of the last
+    `lookback` candles, then a close outside the Bollinger band trades that way; out at the middle band."""
+    c = pd.Series(d["c5"])
+    m, sd = c.rolling(n).mean(), c.rolling(n).std()
+    a = pd.Series(d["atr5"])
+    on = ((m + bb_k * sd) < (m + kc_k * a)) & ((m - bb_k * sd) > (m - kc_k * a))
+    recent = on.astype(float).rolling(lookback).sum().shift(1) >= need
+    up, dn, mid, rec = _g(d, m + bb_k * sd), _g(d, m - bb_k * sd), _g(d, m), _g(d, recent) > 0.5
+    C, win, J = d["C"], _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & rec & (C > up), short=win & rec & (C < dn), inside=(J >= 0) & (C <= up) & (C >= dn),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C < mid), exit_short=(J >= 0) & (C > mid))
+
+
+def macd(d, spec, fast=12, slow=26, signal=9, zero_line=True):
+    """MACD (Appel): the MACD line crossing its signal line opens that way (with zero_line, longs only above zero
+    and shorts only below); the opposite cross closes it."""
+    c = pd.Series(d["c5"])
+    m = c.ewm(span=fast, adjust=False).mean() - c.ewm(span=slow, adjust=False).mean()
+    sg = m.ewm(span=signal, adjust=False).mean()
+    above = (m > sg).values
+    up, dn = above & ~np.r_[True, above[:-1]], ~above & np.r_[False, above[:-1]]
+    if zero_line:
+        up, dn = up & (m.values > 0), dn & (m.values < 0)
+    win, J = _win(d, spec), d["J"]
+    cross_up, cross_dn = _g(d, above & ~np.r_[True, above[:-1]]) > 0.5, _g(d, ~above & np.r_[False, above[:-1]]) > 0.5
+    return dict(long=win & (_g(d, up) > 0.5), short=win & (_g(d, dn) > 0.5), inside=_empty(d), atr=_g(d, d["atr5"]),
+                exit_long=(J >= 0) & cross_dn, exit_short=(J >= 0) & cross_up)
+
+
+def rsi_shift(d, spec, n=14, up=60, dn=40, mid=50):
+    """RSI range shift (Constance Brown): RSI(n) crossing above `up` opens a long, below `dn` a short; out when it
+    crosses back through `mid`."""
+    r = _g(d, _rsi(d["c5"], n))
+    prev = _g(d, np.r_[np.nan, _rsi(d["c5"], n)[:-1]])
+    win, J = _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (r > up) & (prev <= up), short=win & (r < dn) & (prev >= dn), inside=_empty(d),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (r < mid), exit_short=(J >= 0) & (r > mid))
+
+
+def adx_dmi(d, spec, n=14, adx_min=25):
+    """Wilder's directional movement: +DI above -DI with ADX(n) above adx_min opens a long (the mirror a short) on
+    the candle the condition first holds; out when the DIs cross back."""
+    h, l, c = d["h5"], d["l5"], d["c5"]
+    up, dn = np.r_[0, np.diff(h)], -np.r_[0, np.diff(l)]
+    pdm, mdm = np.where((up > dn) & (up > 0), up, 0.0), np.where((dn > up) & (dn > 0), dn, 0.0)
+    pc = np.r_[np.nan, c[:-1]]
+    tr = np.nanmax(np.vstack([h - l, np.abs(h - pc), np.abs(l - pc)]), axis=0)
+    sm = lambda x: pd.Series(x).ewm(alpha=1 / n, adjust=False).mean().values
+    atr_ = sm(tr)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pdi, mdi = 100 * sm(pdm) / atr_, 100 * sm(mdm) / atr_
+        adx = sm(100 * np.abs(pdi - mdi) / (pdi + mdi))
+    P, M, A, win, J = _g(d, pdi), _g(d, mdi), _g(d, adx), _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        bull, bear = (P > M) & (A > adx_min), (M > P) & (A > adx_min)
+        return dict(long=win & _onset(bull), short=win & _onset(bear), inside=_empty(d), atr=_g(d, d["atr5"]),
+                    exit_long=(J >= 0) & (M > P), exit_short=(J >= 0) & (P > M))
+
+
+def psar(d, spec, step=0.02, max_af=0.2):
+    """Wilder's Parabolic SAR on M5 candles: stop-and-reverse on every flip; at the window's start, the side it is on."""
+    h, l = d["h5"], d["l5"]
+    trend = np.ones(len(h), np.int8)
+    sar, ep, af = l[0], h[0], step
+    for i in range(1, len(h)):  # shortcut: a plain loop over ~150k candles, about a second
+        sar = sar + af * (ep - sar)
+        if trend[i - 1] == 1:
+            sar = min(sar, l[i - 1], l[i - 2] if i > 1 else l[i - 1])
+            if l[i] < sar:
+                trend[i], sar, ep, af = -1, ep, l[i], step
+            else:
+                trend[i] = 1
+                if h[i] > ep:
+                    ep, af = h[i], min(af + step, max_af)
+        else:
+            sar = max(sar, h[i - 1], h[i - 2] if i > 1 else h[i - 1])
+            if h[i] > sar:
+                trend[i], sar, ep, af = 1, ep, h[i], step
+            else:
+                trend[i] = -1
+                if l[i] < ep:
+                    ep, af = l[i], min(af + step, max_af)
+    return _flip(d, spec, trend.astype(float))
+
+
+def heikin_ashi(d, spec, run=2):
+    """Heikin-Ashi trend: `run` straight HA candles of one colour with no wick against them open a trade that way;
+    the first HA candle of the other colour closes it."""
+    o, h, l, c = d["o5"], d["h5"], d["l5"], d["c5"]
+    hc = (o + h + l + c) / 4
+    ho = pd.Series(hc).shift(1).ewm(alpha=0.5, adjust=False).mean().fillna(pd.Series(o)).values
+    hl, hh = np.minimum(l, np.minimum(ho, hc)), np.maximum(h, np.maximum(ho, hc))
+    strong_up = (hc > ho) & (hl >= ho - 1e-9)
+    strong_dn = (hc < ho) & (hh <= ho + 1e-9)
+    su = pd.Series(strong_up.astype(float)).rolling(run).sum().values >= run
+    sd_ = pd.Series(strong_dn.astype(float)).rolling(run).sum().values >= run
+    win, J = _win(d, spec), d["J"]
+    return dict(long=win & _onset(_g(d, su) > 0.5), short=win & _onset(_g(d, sd_) > 0.5), inside=_empty(d),
+                atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (_g(d, hc < ho) > 0.5),
+                exit_short=(J >= 0) & (_g(d, hc > ho) > 0.5))
+
+
+def vol_breakout(d, spec, k=0.5):
+    """Larry Williams' volatility breakout: a close above the 09:30 open + k x the previous session's range is a long,
+    below the open - k x range a short; the QQQ stop is the 09:30 open. One trade a session."""
+    H, L, _ = _prior_day(d)
+    O = d["O"][:, None]
+    C, win = d["C"], _win(d, spec)
+    with np.errstate(invalid="ignore"):
+        long, short = win & (C > O + k * (H - L)), win & (C < O - k * (H - L))
+    stop = np.where(long | short, np.broadcast_to(O, C.shape), np.nan)
+    return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]), stop=stop)
+
+
+def pivots(d, spec, kind="floor"):
+    """Pivot-point breakouts from the previous session. floor: a close above R1 = 2P - L is a long, below S1 = 2P - H
+    a short, out on a close back through the pivot P = (H + L + C) / 3. camarilla: above H4 = C + 1.1 (H - L) / 2 a
+    long, below L4 a short, out back inside H3 / L3 (a quarter of the range). Re-armed inside the levels."""
+    H, L, Cl = _prior_day(d)
+    if kind == "floor":
+        P = (H + L + Cl) / 3
+        hi, lo, xl, xs = 2 * P - L, 2 * P - H, P, P
+    else:
+        r = 1.1 * (H - L)
+        hi, lo, xl, xs = Cl + r / 2, Cl - r / 2, Cl + r / 4, Cl - r / 4
+    C, win, J = d["C"], _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (C > hi), short=win & (C < lo), inside=(J >= 0) & (C <= hi) & (C >= lo),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C < xl), exit_short=(J >= 0) & (C > xs))
+
+
+def regression_t(d, spec, n=20, t_in=3.0):
+    """Trend t-statistic: the t-stat of the slope of the last n M5 closes on time, t = r sqrt((n - 2) / (1 - r^2)).
+    Crossing above t_in opens a long, below -t_in a short; out when it crosses zero."""
+    c = pd.Series(d["c5"])
+    r = c.rolling(n).corr(pd.Series(np.arange(len(c), dtype=float)))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (r * np.sqrt((n - 2) / (1 - r * r))).values
+    T, prev = _g(d, t), _g(d, np.r_[np.nan, t[:-1]])
+    win, J = _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (T > t_in) & (prev <= t_in), short=win & (T < -t_in) & (prev >= -t_in),
+                    inside=_empty(d), atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (T < 0), exit_short=(J >= 0) & (T > 0))
+
+
+def elder_impulse(d, spec, ema=13):
+    """Elder's impulse system: EMA13 and the MACD histogram both rising opens a long, both falling a short; the
+    opposite impulse closes it."""
+    c = pd.Series(d["c5"])
+    e = c.ewm(span=ema, adjust=False).mean()
+    m = c.ewm(span=12, adjust=False).mean() - c.ewm(span=26, adjust=False).mean()
+    hist = m - m.ewm(span=9, adjust=False).mean()
+    green = ((e.diff() > 0) & (hist.diff() > 0)).values
+    red = ((e.diff() < 0) & (hist.diff() < 0)).values
+    G, R, win, J = _g(d, green) > 0.5, _g(d, red) > 0.5, _win(d, spec), d["J"]
+    return dict(long=win & _onset(G), short=win & _onset(R), inside=_empty(d), atr=_g(d, d["atr5"]),
+                exit_long=(J >= 0) & R, exit_short=(J >= 0) & G)
+
+
+def hull_turn(d, spec, n=21):
+    """Hull moving average (Alan Hull): HMA(n) = WMA(2 WMA(n/2) - WMA(n), sqrt n). Its turn up opens a long, its turn
+    down a short (stop-and-reverse)."""
+    def wma(x, k):
+        w = np.arange(1, k + 1, dtype=float)
+        return pd.Series(x).rolling(k).apply(lambda a: a @ w / w.sum(), raw=True).values
+    c = d["c5"]
+    hma = wma(2 * wma(c, n // 2) - wma(c, n), int(np.sqrt(n)))
+    trend = np.sign(np.r_[np.nan, np.diff(hma)])
+    trend = pd.Series(trend).replace(0, np.nan).ffill().values
+    return _flip(d, spec, trend)
+
+
+def twap_reclaim(d, spec, slope_bars=6):
+    """VWAP-style reclaim, on a time-weighted average since 09:30 (the bars carry no volume): a close crossing above
+    the session TWAP while it has risen over the last slope_bars candles opens a long (the mirror a short); out on a
+    close back through the TWAP."""
+    C = d["C"]
+    tw = np.nancumsum(C, axis=1) / np.cumsum(np.isfinite(C), axis=1).clip(min=1)
+    prev_c, prev_t = np.column_stack([np.full(len(C), np.nan), C[:, :-1]]), np.column_stack([tw[:, :1], tw[:, :-1]])
+    slope = tw - np.column_stack([np.full((len(C), slope_bars), np.nan), tw[:, :-slope_bars]])
+    win, J = _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (C > tw) & (prev_c <= prev_t) & (slope > 0),
+                    short=win & (C < tw) & (prev_c >= prev_t) & (slope < 0), inside=_empty(d), atr=_g(d, d["atr5"]),
+                    exit_long=(J >= 0) & (C < tw), exit_short=(J >= 0) & (C > tw))
+
+
+def ichimoku(d, spec, tenkan=9, kijun=26, span_b=52):
+    """Ichimoku on M5 candles: a close above the cloud with Tenkan above Kijun opens a long (the mirror a short) on
+    the candle it first holds; out on a close through the Kijun."""
+    h, l = pd.Series(d["h5"]), pd.Series(d["l5"])
+    mid = lambda k: (h.rolling(k).max() + l.rolling(k).min()) / 2
+    tk, kj = mid(tenkan), mid(kijun)
+    a, b = ((tk + kj) / 2).shift(kijun), mid(span_b).shift(kijun)
+    top, bot = np.fmax(a, b), np.fmin(a, b)
+    C, win, J = d["C"], _win(d, spec), d["J"]
+    TK, KJ, TOP, BOT = _g(d, tk), _g(d, kj), _g(d, top), _g(d, bot)
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & _onset((C > TOP) & (TK > KJ)), short=win & _onset((C < BOT) & (TK < KJ)),
+                    inside=_empty(d), atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C < KJ),
+                    exit_short=(J >= 0) & (C > KJ))
+
+
+def gap_fade(d, spec, min_gap=0.5):
+    """Gap fill: a gap of at least min_gap implied daily moves that the first half hour already trades against is
+    bought toward the previous close at 10:00; out when QQQ reaches that close."""
+    k = _slot("10:00")
+    gap = (d["O"] / d["P"] - 1) / (d["vol"] / np.sqrt(252))
+    m = morning_sign(d)
+    long, short = _empty(d), _empty(d)
+    J, C, P = d["J"], d["C"], d["P"][:, None]
+    with np.errstate(invalid="ignore"):
+        ok = J[:, k] >= 0
+        long[:, k], short[:, k] = ok & (gap < -min_gap) & (m > 0), ok & (gap > min_gap) & (m < 0)
+        return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]),
+                    exit_long=(J >= 0) & (C >= P), exit_short=(J >= 0) & (C <= P))
+
+
+def rsi2_pullback(d, spec, trend=200, n=2, lo=10, hi=90, exit_ema=5):
+    """Connors' RSI(2) pullback: above the 200-candle EMA, an RSI(2) under `lo` buys the dip (a call); below it, an
+    RSI(2) over `hi` sells the rip (a put); out on a close back through the 5-candle EMA."""
+    c = pd.Series(d["c5"])
+    tr, ex = _g(d, c.ewm(span=trend, adjust=False).mean()), _g(d, c.ewm(span=exit_ema, adjust=False).mean())
+    r = _g(d, _rsi(d["c5"], n))
+    C, win, J = d["C"], _win(d, spec), d["J"]
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (C > tr) & (r < lo), short=win & (C < tr) & (r > hi), inside=_empty(d),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C > ex), exit_short=(J >= 0) & (C < ex))
+
+
+def choppiness(d, n=14) -> np.ndarray:
+    """Dreiss' Choppiness Index on M5 candles: 100 log10(sum of n true ranges / (n-candle high - low)) / log10(n);
+    under about 38 trending, over about 62 choppy."""
+    h, l, c = d["h5"], d["l5"], d["c5"]
+    pc = np.r_[np.nan, c[:-1]]
+    tr = pd.Series(np.nanmax(np.vstack([h - l, np.abs(h - pc), np.abs(l - pc)]), axis=0))
+    rng = pd.Series(h).rolling(n).max() - pd.Series(l).rolling(n).min()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return _g(d, 100 * np.log10(tr.rolling(n).sum() / rng) / np.log10(n))
 
 
 # ---------------------------------------------------------------- the strategies, in the order they were written
@@ -742,4 +1070,176 @@ STRATEGIES += [
                      spec=Spec(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")))),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 27
+# ---- round 3: written as one batch before any of them ran (kill line +115R in 2024, goal +200R in total).
+# Popular quant and trading-desk rules, plus the round-2 winners improved with a filter or a position rule. Every one
+# buys the option 0.25 expected moves out of the money, enters from 10:00 to 15:00 and sells by 15:30, round 2's lesson.
+R3 = dict(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")
+
+
+def _s(key, name, source, idea, rules, fn, params=None, **spec):
+    return Strategy(key=key, name=name, source=source, idea=idea, rules=rules, fn=fn, params=params or {},
+                    spec=Spec(**{**R3, **spec}))
+
+
+STRATEGIES += [
+    _s("N28", "Donchian channel breakout (Turtle rules, on 5-minute candles)", "Dennis & Eckhardt's Turtle system",
+       "The original trend-following breakout: buy the new 20-candle high, give it until the 10-candle low.",
+       "A close above the highest high of the prior 20 candles buys the call, below the lowest low the put. Sell on a "
+       "close through the opposite 10-candle extreme, or at 15:30. The next breakout can open at once.",
+       donchian, rearm="always"),
+    _s("N29", "Bollinger band breakout, out at the middle band", "Bollinger (1980s); the band-walk breakout",
+       "A close two standard deviations out is a move the option needs; the middle band says when it is over.",
+       "A close above SMA20 + 2 standard deviations buys the call, below SMA20 - 2 the put. Sell on a close back "
+       "through SMA20, or at 15:30. Re-arm inside the bands.", bollinger),
+    _s("N30", "TTM Squeeze release", "John Carter, Mastering the Trade: Bollinger bands inside the Keltner channel",
+       "Quiet compresses into a move: trade the break out of a squeeze, when the option is cheapest for what comes.",
+       "When Bollinger bands (20, 2) sat inside a Keltner channel (20, 1.5 x ATR14) on at least 3 of the last 6 "
+       "candles, a close outside the Bollinger band buys that way. Sell at a close back through SMA20, or 15:30.",
+       squeeze),
+    _s("N31", "MACD signal-line cross above or below zero", "Gerald Appel's MACD (12, 26, 9)",
+       "The most-used momentum cross, with the zero line as a trend filter.",
+       "MACD crossing above its signal line while above zero buys the call; crossing below while below zero buys "
+       "the put. The opposite cross sells it; else 15:30.", macd, rearm="always"),
+    _s("N32", "RSI range shift: 60 in, 50 out", "Constance Brown's RSI ranges; Wilder's RSI(14)",
+       "In a trend RSI lives above 40 (up) or below 60 (down); a push through 60 or 40 marks the shift.",
+       "RSI(14) crossing above 60 buys the call, below 40 the put. Sell when it crosses back through 50, or 15:30.",
+       rsi_shift, rearm="always"),
+    _s("N33", "ADX/DMI trend start", "Welles Wilder (1978), New Concepts in Technical Trading Systems",
+       "Trade direction only when the trend has strength: +DI over -DI with ADX above 25.",
+       "+DI above -DI with ADX(14) above 25, on the candle that first holds, buys the call (the mirror the put). "
+       "Sell when the DIs cross back, or 15:30.", adx_dmi, rearm="always"),
+    _s("N34", "Parabolic SAR stop-and-reverse", "Welles Wilder (1978); step 0.02, maximum 0.2",
+       "Always in the market's direction, with a stop that accelerates as the trend runs.",
+       "At 10:00 the side the SAR is on; every flip sells the option and buys the other side. 15:30 at the latest.",
+       psar, rearm="always"),
+    _s("N35", "Heikin-Ashi trend candles", "Heikin-Ashi charting; two straight candles with no counter wick",
+       "Smoothed candles with no wick against them are the cleanest read of a trending stretch.",
+       "Two Heikin-Ashi candles of one colour with no wick against them buy that way; the first candle of the other "
+       "colour sells. 15:30 at the latest.", heikin_ashi, rearm="always"),
+    _s("N36", "Larry Williams volatility breakout", "Larry Williams; open +- 0.5 x the previous day's range",
+       "A day that travels half of yesterday's range from the open is breaking out; the open is the stop.",
+       "A close above the 09:30 open + 0.5 x the previous session's high-low range buys the call, below the open - "
+       "0.5 x range the put. QQQ stop at the 09:30 open. One trade a session, sold by 15:30.",
+       vol_breakout, rearm="once"),
+    _s("N37", "Floor pivot breakout (R1 / S1)", "Floor traders' pivot points from the previous session",
+       "R1 and S1 are where the crowd expects the day to stall; a close beyond them is a range day turning trend.",
+       "A close above R1 = 2P - L buys the call, below S1 = 2P - H the put, with P = (H + L + C) / 3 of the previous "
+       "session. Sell on a close back through P, or 15:30. Re-arm between S1 and R1.", pivots),
+    _s("N38", "Camarilla H4 / L4 breakout", "Nick Scott's Camarilla equation",
+       "Camarilla's outer levels: beyond H4 or L4 the range trade is off and the breakout is on.",
+       "A close above H4 = C + 1.1 (H - L) / 2 buys the call, below L4 the put (previous session's H, L, C). Sell on a "
+       "close back inside H3 / L3 (a quarter of the range), or 15:30. Re-arm inside H4 / L4.", pivots,
+       params=dict(kind="camarilla")),
+    _s("N39", "NR7 opening-range breakout", "Toby Crabel (1990): narrow-range days precede range expansion",
+       "After the narrowest day of seven, the next day's breakout from its first 15 minutes tends to run.",
+       "Only on sessions after an NR7 day: N22's rules (an M5 close outside the 09:30-09:45 range, stop at its "
+       "midpoint, re-arm inside it), from 10:00.", filtered, params=dict(base=initial_balance, nr=7, ib="09:45",
+                                                                        stop="mid")),
+    _s("N40", "Regression-slope t-statistic", "Quant trend test: the t-stat of a 20-candle price regression",
+       "A trend is a slope that is statistically distinct from zero; a t-stat above 3 is unlikely to be noise.",
+       "The t-stat of the slope of the last 20 M5 closes on time crossing above 3 buys the call, below -3 the put. "
+       "Sell when it crosses zero, or 15:30.", regression_t, rearm="always"),
+    _s("N41", "Elder impulse system", "Alexander Elder, Come Into My Trading Room",
+       "Inertia (EMA13) and power (MACD histogram) agreeing is the impulse; trade it until they agree the other way.",
+       "EMA13 and the MACD histogram both rising buy the call, both falling the put, on the candle that first holds. "
+       "The opposite impulse sells it; else 15:30.", elder_impulse, rearm="always"),
+    _s("N42", "Hull moving average turn", "Alan Hull's HMA(21)",
+       "A moving average with little lag: its turns come early enough to catch the move an option pays for.",
+       "At 10:00 the side HMA(21) is sloping; every turn sells the option and buys the other side. 15:30 at the "
+       "latest.", hull_turn, rearm="always"),
+    _s("N43", "TWAP reclaim with the session trend", "The VWAP reclaim, on a time-weighted average (no volume here)",
+       "Desks benchmark to the day's average price; a reclaim of it with the average rising is the trend resuming.",
+       "A close crossing above the session TWAP of M5 closes while it has risen over 30 minutes buys the call (the "
+       "mirror the put). Sell on a close back through the TWAP, or 15:30.", twap_reclaim, rearm="always"),
+    _s("N44", "Ichimoku cloud breakout", "Goichi Hosoda's Ichimoku (9, 26, 52) on M5 candles",
+       "Price above the cloud with Tenkan over Kijun is the full Ichimoku trend; the Kijun is its stop.",
+       "A close above the cloud with Tenkan above Kijun, on the candle that first holds, buys the call (the mirror "
+       "the put). Sell on a close through the Kijun, or 15:30.", ichimoku, rearm="always"),
+    _s("N45", "Gap fill fade", "The gap-fill trade: opening gaps that fail tend to close",
+       "A gap the first half hour already trades against often fills; the previous close is the target.",
+       "At 10:00, after a gap of at least half an implied daily move that the first half hour moved against, buy "
+       "the option toward the previous close. Sell when QQQ reaches it, or 15:30.", gap_fade,
+       window_start="10:00", window_end="10:01", rearm="once"),
+    _s("N46", "Connors RSI(2) pullback in the trend", "Larry Connors & Cesar Alvarez, Short Term Trading Strategies",
+       "The best-known mean-reversion rule: buy a deep short-term dip in an uptrend, sell the bounce.",
+       "Above the 200-candle EMA, RSI(2) under 10 buys the call; below it, RSI(2) over 90 buys the put. Sell on a "
+       "close back through the 5-candle EMA, or 15:30.", rsi2_pullback, rearm="always"),
+    _s("N47", "Keltner breakouts on trending stretches only", "N21 with Dreiss' Choppiness Index",
+       "N21 loses most on choppy afternoons; skip breakouts while the Choppiness Index says the tape is ranging.",
+       "N21's rules, taking a breakout only when the Choppiness Index (14 candles) is under 50.", filtered,
+       params=dict(base=keltner, chop_max=50)),
+    Strategy(
+        key="N48", name="Keltner breakouts with a pyramid add at 3 ATR (up to two open)",
+        source="N21 plus the trend follower's pyramid: add to a winner, never to a loser",
+        idea="When the move stretches to 3 ATRs the trend is proven; a second option adds size only to trades "
+             "already working.",
+        rules="Playbook A: N21 (EMA20 +- 2 x ATR14). Playbook B, the add: the same rule at 3 x ATR14, so it opens only "
+              "when the move has run further, and closes on the same EMA20 cross. Up to two open.",
+        fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+        members=(Strategy(key="N48a", name="Keltner 2 ATR", idea="", rules="", fn=keltner, spec=Spec(**R3)),
+                 Strategy(key="N48b", name="pyramid add at 3 ATR", idea="", rules="", fn=keltner,
+                          params=dict(mult=3.0), spec=Spec(**R3)))),
+    _s("N49", "Z-score momentum with a 45-minute time stop", "N26 plus the time stop: if it has not worked, get out",
+       "Momentum that is right pays fast; an option still under water 45 minutes in is decaying for nothing.",
+       "N26's rules (z above 0.65 or below -0.65, every 15 minutes), and an option still worth less than its entry "
+       "price 45 minutes after entry is sold.", zscore_momentum, params=dict(every=15, z_in=0.65),
+       rearm="always", time_stop=45),
+    Strategy(
+        key="N50", name="Keltner plus z-score momentum (up to two open)",
+        source="N21 and N26, the two strongest one-position signals of round 2, side by side",
+        idea="One measures the move against its recent range, the other against what the options price in; they "
+             "agree on trend days and disagree on noise.",
+        rules="Playbook A: N21 (Keltner 20, 2 x ATR14, out at EMA20). Playbook B: N26 (z-score every 15 minutes, "
+              "0.65, out at 0). Options 0.25 expected moves out of the money, sold by 15:30. Up to two open.",
+        fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+        members=(Strategy(key="N50a", name="Keltner", idea="", rules="", fn=keltner, spec=Spec(**R3)),
+                 Strategy(key="N50b", name="z-score momentum", idea="", rules="", fn=zscore_momentum,
+                          params=dict(every=15, z_in=0.65), spec=Spec(**{**R3, "rearm": "always"})))),
+]
+
+# ---- round 3, second batch: N48's pyramid add was the one rule that lifted a signal far past the goal, so it is
+# tried on the other strong signals (written as one batch, after N28-N50 had run)
+def _pyramid(key, name, source, idea, rules, base, add, n=2):
+    return Strategy(key=key, name=name, source=source, idea=idea, rules=rules, fn=None,
+                    spec=Spec(offset=0.25, exit_time="15:30"), members=tuple(base) + tuple(add))
+
+
+_m = lambda key, name, fn, params=None, **spec: Strategy(key=key, name=name, idea="", rules="", fn=fn,
+                                                         params=params or {}, spec=Spec(**{**R3, **spec}))
+
+STRATEGIES += [
+    _pyramid("N51", "Z-score momentum with a pyramid add at 1.3 (up to two open)",
+             "N26 plus N48's pyramid rule",
+             "The add that lifted Keltner: a second option only when the move has stretched twice as far.",
+             "Playbook A: N26 (z above 0.65 or below -0.65, every 15 minutes, out at 0). Playbook B, the add: the "
+             "same rule at 1.3, so it opens only when the move has gone twice as far. Up to two open.",
+             [_m("N51a", "z-score 0.65", zscore_momentum, dict(every=15, z_in=0.65), rearm="always")],
+             [_m("N51b", "pyramid add at 1.3", zscore_momentum, dict(every=15, z_in=1.3), rearm="always")]),
+    _pyramid("N52", "Bollinger breakouts with a pyramid add at 3 standard deviations (up to two open)",
+             "N29 plus N48's pyramid rule",
+             "Bollinger's 2-sigma break alone fell short in 2024; an add at 3 sigma puts size only on the stretch.",
+             "Playbook A: N29 (SMA20 +- 2 standard deviations, out at SMA20). Playbook B, the add: the same rule at 3 "
+             "standard deviations. Up to two open.",
+             [_m("N52a", "Bollinger 2 sigma", bollinger)], [_m("N52b", "pyramid add at 3 sigma", bollinger,
+                                                                dict(k=3.0))]),
+    Strategy(
+        key="N53", name="Keltner breakouts plus noise-area breakouts (up to two open)",
+        source="N21 and N05's noise-area rule (Zarattini, Aziz & Barbon), at round 2's strike and exit",
+        idea="Two definitions of an outsized move, one against the last 20 candles, one against the last 14 days "
+             "at the same clock time.",
+        rules="Playbook A: N21 (Keltner 20, 2 x ATR14, out at EMA20). Playbook B: at each half-hour mark from 10:00 "
+              "to 14:30, a close outside the noise band (14 sessions), out at a half-hour close back inside it. "
+              "Options 0.25 expected moves out of the money, sold by 15:30. Up to two open.",
+        fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+        members=(_m("N53a", "Keltner", keltner), _m("N53b", "noise-area breakouts", half_hour_noise))),
+    _pyramid("N54", "Keltner breakouts with two pyramid adds, at 3 and 4 ATR (up to three open)",
+             "N48 with one more step",
+             "If the 3-ATR add pays, a 4-ATR add asks whether the furthest stretch pays more again.",
+             "N48's two playbooks plus a third: the Keltner rule at 4 x ATR14. Each closes on its own EMA20 cross. Up "
+             "to three open.",
+             [_m("N54a", "Keltner 2 ATR", keltner)],
+             [_m("N54b", "pyramid add at 3 ATR", keltner, dict(mult=3.0)),
+              _m("N54c", "pyramid add at 4 ATR", keltner, dict(mult=4.0))]),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 54
