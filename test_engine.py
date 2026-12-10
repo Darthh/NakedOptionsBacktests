@@ -60,9 +60,33 @@ def test_trades():
         pass
 
 
+def test_round2_signals():
+    """The signal families added in round 2: bounded ratios, the z-score formula, no signal before its data exists."""
+    import strategies as ST
+    d = E.load()
+    er = ST.session_er(d)
+    assert np.nanmin(er) >= 0 and np.nanmax(er) <= 1 + 1e-9, "efficiency ratio in [0, 1]"
+    z, i, k = ST.z_move(d), 500, 20  # slot 20 closes at 11:15, 105 minutes after the open
+    want = np.log(d["C"][i, k] / d["O"][i]) / (d["vol"][i] * np.sqrt(d["tau"][0] - d["tau"][105]))
+    assert np.isclose(z[i, k], want), "z = ln(close / open) / (VXN x sqrt(variance time elapsed))"
+    spec = E.Spec(window_start="09:50", window_end="15:00")
+    ib = ST.initial_balance(d, spec, ib="09:45", stop="mid")
+    assert not (ib["long"] | ib["short"])[:, :3].any(), "no breakout before the range is complete"
+    j = np.argwhere(ib["long"])[0]
+    assert ib["stop"][j[0], j[1]] < d["C"][j[0], j[1]], "a long's stop sits below its entry close"
+    for fn in (ST.keltner, ST.ema_cross, ST.supertrend, ST.zscore_momentum, ST.prior_day_break):
+        s = fn(d, E.Spec(window_start="10:00", window_end="15:00"))
+        assert not (s["long"] & s["short"]).any(), f"{fn.__name__}: long and short at once"
+        on = np.flatnonzero((s["long"] | s["short"]).any(axis=0))
+        # mark-based families check 10:00 to 15:00 inclusive (as N04 does); the others stop before 15:00
+        assert on.min() >= ST._slot("10:00") and on.max() <= ST._slot("15:00"), f"{fn.__name__}: outside the window"
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
     if E.M1_FILE.exists():
         test_trades()
         print("trades ok")
+        test_round2_signals()
+        print("round 2 signals ok")

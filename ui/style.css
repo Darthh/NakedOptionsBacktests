@@ -173,6 +173,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .tag.two { color: var(--warn); background: color-mix(in srgb, var(--warn) 13%, transparent); }
 code { font-family: var(--font-mono); font-size: 12px; background: var(--chip-bg); padding: 1px 5px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .pick { transition: none; } }
+.tag.r2 { color: #b48ead; background: color-mix(in srgb, #b48ead 13%, transparent); }
 .tag.killed { color: var(--down); background: color-mix(in srgb, var(--down) 13%, transparent); }
 .tag.sold { color: var(--price-line); background: color-mix(in srgb, var(--price-line) 13%, transparent); margin-left: 0; }
 .tag.bought { color: var(--fg-line); background: color-mix(in srgb, var(--fg-line) 13%, transparent); margin-left: 0; }

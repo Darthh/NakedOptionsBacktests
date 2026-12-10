@@ -1,13 +1,22 @@
-"""Every strategy tried, in the order it was written, killed ones included: the list is also the trial count.
+"""Every strategy kept, in the order it was written, killed ones included.
 
-All 20 were written down, with their rules, parameters and option structure, before the first one ran. Each
-gets one run on 2024; under +25R it is killed and never run on 2025-2026, and no parameter is tuned to rescue it.
+Round 1 (N01-N20): written down, with their rules, parameters and option structure, before the first one ran. Each
+gets one run on 2024; under the kill line (+25R then, +100R since round 2) it is killed and never run on
+2025-2026, and no parameter is tuned to rescue it.
+
+Round 2 (N21-N27): picked from a logged search of 77 variants (search.py, results/search.jsonl). N21-N24 are the
+best of four families over +140R. Asked next for +140R with every year positive, two near misses were modified
+(14 more variants) into N25-N26; N23's and N24's 2019-2023 results had been seen by then, but the change was chosen
+on 2024-2026 alone. The bar then rose to +180R; N27 is the searched variant (ZP4) that clears it with every year
+positive and shares no playbook with N21 or N25. No new variant was run for it. The search looked at January 2024 - November 2026, so 2025-2026 are not out of sample for round
+2; holdout.py runs 2019-2023 on the picks once.
 
 The signal families come from OptionsBacktests (github.com/Darthh/OptionsBacktests) and NasdaqBacktests
 (github.com/Darthh/NasdaqBacktests); what changes here is the trade: one option bought or sold naked, not a spread.
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Callable
@@ -56,8 +65,10 @@ def _slot(hhmm: str) -> int:
     return (E._minute(hhmm) - E.FIRST_SLOT) // 5
 
 
-def noise_breakout(d, spec, ema=16, ema_slope_bars=3, breakout=8, er_period=20, er_min=0.40, lookback=14):
-    """NasdaqBacktests' entry, rule for rule: trend (EMA), breakout, efficiency ratio and the noise band."""
+def noise_breakout(d, spec, ema=16, ema_slope_bars=3, breakout=8, er_period=20, er_min=0.40, lookback=14,
+                   ema_exit=False):
+    """NasdaqBacktests' entry, rule for rule: trend (EMA), breakout, efficiency ratio and the noise band. With
+    ema_exit, an M5 close back through the EMA closes the trade."""
     c = pd.Series(d["c5"])
     ema_s = c.ewm(span=ema, adjust=False).mean().values
     ema_prev = np.r_[np.full(ema_slope_bars, np.nan), ema_s[:-ema_slope_bars]]
@@ -73,7 +84,10 @@ def noise_breakout(d, spec, ema=16, ema_slope_bars=3, breakout=8, er_period=20, 
         long = ok & (close > upper) & (close > g(hh)) & (close > g(ema_s)) & (g(ema_s) > g(ema_prev))
         short = ok & (close < lower) & (close < g(ll)) & (close < g(ema_s)) & (g(ema_s) < g(ema_prev))
         inside = (J >= 0) & (close >= lower) & (close <= upper)
-    return dict(long=long, short=short, inside=inside, atr=atr)
+        out = dict(long=long, short=short, inside=inside, atr=atr)
+        if ema_exit:
+            out.update(exit_long=(J >= 0) & (close < g(ema_s)), exit_short=(J >= 0) & (close > g(ema_s)))
+    return out
 
 
 HALF_HOURS = (E.FIRST_SLOT + 5 * np.arange(E.SLOTS)) % 30 == 0
@@ -134,10 +148,12 @@ def first_half_hour(d, spec):
     return dict(long=long, short=short, inside=_empty(d), atr=E.on_grid(d, d["atr5"]))
 
 
-def reverse_general(d, spec, every=30, lookback=14, band_mult=1.0, morning="10:00", first="10:30", last="15:00"):
+def reverse_general(d, spec, every=30, lookback=14, band_mult=1.0, morning="10:00", first="10:30", last="15:00",
+                    anchor="open"):
     """OptionsBacktests' stop-and-reverse: at `morning`, the first half hour's direction; at marks `every` minutes
     apart from `first` to `last`, a close outside the noise band (`lookback` sessions, x band_mult) against the
-    open trade closes it, and 5 minutes later a position opens that way (or opens one when flat)."""
+    open trade closes it, and 5 minutes later a position opens that way (or opens one when flat). anchor="close"
+    measures the morning from the prior session's close instead of the 09:30 open (Gao et al.'s definition)."""
     J, close = d["J"], d["C"]
     km = _slot(morning)
     upper, lower = _band(d, lookback, band_mult)
@@ -148,7 +164,7 @@ def reverse_general(d, spec, every=30, lookback=14, band_mult=1.0, morning="10:0
         up = (J >= 0) & marks[None, :] & (close > upper)
         down = (J >= 0) & marks[None, :] & (close < lower)
         go = (J[:, km] >= 0) & np.isfinite(close[:, km])
-        drift = close[:, km] / d["O"] - 1
+        drift = close[:, km] / (d["O"] if anchor == "open" else d["P"]) - 1
         long[:, km], short[:, km] = go & (drift > 0), go & (drift < 0)
         long[:, 1:] |= up[:, :-1]  # 5 minutes after the break
         short[:, 1:] |= down[:, :-1]
@@ -236,6 +252,194 @@ def timed_entry(d, spec, at="10:00", inside_band=False, calm_days=0, q_min=0.0, 
     long = _empty(d)
     long[:, k] = ok
     return dict(long=long, short=_empty(d), inside=_empty(d), atr=E.on_grid(d, d["atr5"]))
+
+
+# ---------------------------------------------------------------- signal families added in the second round
+
+SLOT_MIN = E.FIRST_SLOT + 5 * np.arange(E.SLOTS)  # minute of day at each slot's close
+
+
+def _marks(every=30, first="10:00", last="15:00"):
+    return ((SLOT_MIN - 570) % every == 0) & (SLOT_MIN >= E._minute(first)) & (SLOT_MIN <= E._minute(last))
+
+
+def z_move(d) -> np.ndarray:
+    """Standardised move since the open: ln(close / 09:30 open) over VXN's expected move to that time on the
+    business variance clock. |z| = 1 is a one-standard-deviation morning by the options' own pricing."""
+    elapsed = d["tau"][0] - d["tau"][SLOT_MIN - 570]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.log(d["C"] / d["O"][:, None]) / (d["vol"][:, None] * np.sqrt(elapsed)[None, :])
+
+
+def session_er(d) -> np.ndarray:
+    """Kaufman's efficiency ratio of the session so far: |close - 09:30 open| over the path length of the M5
+    closes since the open (1 = a straight line, 0 = back where it started)."""
+    C = d["C"]
+    path = pd.DataFrame(np.column_stack([d["O"], C])).ffill(axis=1).values  # a missing candle adds no step
+    steps = np.abs(np.diff(path, axis=1))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.abs(C - d["O"][:, None]) / np.nancumsum(steps, axis=1)
+
+
+def zscore_momentum(d, spec, every=30, z_in=1.0, z_out=0.0, first="10:00", last="15:00", er_min=0.0):
+    """Long when the standardised move since the open is above z_in at a mark (every `every` minutes), short below
+    -z_in; out when it falls back through z_out. Optional: the session's efficiency ratio above er_min."""
+    z, J = z_move(d), d["J"]
+    mk = _marks(every, first, last)[None, :] & (J >= 0)
+    er = session_er(d) if er_min else np.ones_like(z)
+    with np.errstate(invalid="ignore"):
+        long, short = mk & (z > z_in) & (er > er_min), mk & (z < -z_in) & (er > er_min)
+        return dict(long=long, short=short, inside=mk & (np.abs(z) <= z_in), atr=E.on_grid(d, d["atr5"]),
+                    exit_long=mk & (z < z_out), exit_short=mk & (z > -z_out))
+
+
+def initial_balance(d, spec, ib="10:30", stop="mid", every=5):
+    """Initial-balance breakout (Market Profile): the high and low of the M5 candles from 09:30 to `ib`; after it,
+    a close above the high (below the low) at a mark `every` minutes apart is a long (short). The QQQ stop sits at
+    the balance's midpoint (stop="mid"), its other end ("far") or nowhere ("none"). Re-arms back inside it."""
+    k = _slot(ib)
+    with warnings.catch_warnings():  # a session with no candles before `ib` gets NaN levels and no trades
+        warnings.simplefilter("ignore", RuntimeWarning)
+        H = np.nanmax(E.on_grid(d, d["h5"])[:, :k + 1], axis=1)[:, None]
+        L = np.nanmin(E.on_grid(d, d["l5"])[:, :k + 1], axis=1)[:, None]
+    J, C = d["J"], d["C"]
+    mk = ((SLOT_MIN - 570) % every == 0)[None, :] & (np.arange(E.SLOTS) > k)[None, :] & (J >= 0) &         E.in_window(spec)[None, :]
+    with np.errstate(invalid="ignore"):
+        long, short = mk & (C > H), mk & (C < L)
+        out = dict(long=long, short=short, inside=(J >= 0) & (C <= H) & (C >= L), atr=E.on_grid(d, d["atr5"]))
+    if stop != "none":
+        mid = (H + L) / 2
+        lvl_long, lvl_short = (mid, mid) if stop == "mid" else (L, H)
+        out["stop"] = np.where(long, lvl_long, np.where(short, lvl_short, np.nan))
+    return out
+
+
+def supertrend(d, spec, period=10, mult=3.0, open_entry=True):
+    """Supertrend on M5 candles (overnight included): a band mult x ATR(period) around the candle's midpoint that
+    only tightens, flipping the trend when a close crosses it. Each flip inside the window opens the new side and
+    closes the old one; with open_entry, the trend at the window's first slot opens a trade too."""
+    h, l, c = d["h5"], d["l5"], d["c5"]
+    a = E.atr(d, period)
+    mid = (h + l) / 2
+    up_b, dn_b = mid - mult * a, mid + mult * a
+    trend = np.ones(len(c), np.int8)
+    lo_band, hi_band = up_b.copy(), dn_b.copy()
+    for i in range(1, len(c)):  # shortcut: a plain loop over ~150k candles, well under a second
+        if not np.isfinite(a[i]):
+            continue
+        lo_band[i] = max(up_b[i], lo_band[i - 1]) if c[i - 1] > lo_band[i - 1] else up_b[i]
+        hi_band[i] = min(dn_b[i], hi_band[i - 1]) if c[i - 1] < hi_band[i - 1] else dn_b[i]
+        t = trend[i - 1]
+        trend[i] = 1 if (t == -1 and c[i] > hi_band[i - 1]) else -1 if (t == 1 and c[i] < lo_band[i - 1]) else t
+    T = E.on_grid(d, trend.astype(float))
+    prev = E.on_grid(d, np.r_[np.nan, trend[:-1]])  # the candle before each slot's
+    win = E.in_window(spec)[None, :]
+    first = np.zeros_like(win)
+    first[0, np.argmax(win[0])] = open_entry
+    with np.errstate(invalid="ignore"):
+        flip_up, flip_dn = (T == 1) & (prev == -1), (T == -1) & (prev == 1)
+        long = win & (flip_up | (first & (T == 1)))
+        short = win & (flip_dn | (first & (T == -1)))
+    return dict(long=long, short=short, inside=_empty(d), atr=E.on_grid(d, d["atr5"]),
+                exit_long=flip_dn, exit_short=flip_up)
+
+
+def trend_er_break(d, spec, every=30, er_min=0.3, lookback=14, band_mult=1.0, band_exit=False):
+    """A half-hour close outside the noise band on a session whose efficiency ratio so far is above er_min: a
+    trend day by both distance and straightness."""
+    hb = half_hour_noise(d, spec, lookback=lookback, band_exit=band_exit)
+    upper, lower = _band(d, lookback, band_mult)
+    er = session_er(d)
+    mk = _marks(every, "10:00", "15:00")[None, :] & (d["J"] >= 0)
+    with np.errstate(invalid="ignore"):
+        hb["long"] = mk & (d["C"] > upper) & (er > er_min) & E.in_window(spec)[None, :]
+        hb["short"] = mk & (d["C"] < lower) & (er > er_min) & E.in_window(spec)[None, :]
+    return hb
+
+
+def last_half_hour(d, spec, at="15:30", need_first=True):
+    """Gao, Han, Li & Zhou (2018): the first half hour's return (prior close to 10:00) and the 15:00-15:30 return
+    both predict the last half hour. Trade at `at` when they agree (or the 15:00-15:30 sign alone)."""
+    k, k0, kf = _slot(at), _slot("15:00"), _slot("10:00")
+    a = np.sign(d["C"][:, kf] / d["P"] - 1)
+    b = np.sign(d["C"][:, k] / d["C"][:, k0] - 1)
+    long, short = _empty(d), _empty(d)
+    with np.errstate(invalid="ignore"):
+        ok = d["J"][:, k] >= 0
+        long[:, k] = ok & (b > 0) & ((a > 0) | (not need_first))
+        short[:, k] = ok & (b < 0) & ((a < 0) | (not need_first))
+    return dict(long=long, short=short, inside=_empty(d), atr=E.on_grid(d, d["atr5"]))
+
+
+def prior_day_break(d, spec, every=5):
+    """A close above the previous full session's high (below its low) at a mark `every` minutes apart; re-arms
+    after a close back inside the previous day's range."""
+    hi, lo = E.on_grid(d, d["h5"]), E.on_grid(d, d["l5"])
+    with np.errstate(invalid="ignore"):
+        H = np.r_[np.nan, np.nanmax(hi, axis=1)[:-1]][:, None]
+        L = np.r_[np.nan, np.nanmin(lo, axis=1)[:-1]][:, None]
+    J, C = d["J"], d["C"]
+    mk = ((SLOT_MIN - 570) % every == 0)[None, :] & (J >= 0) & E.in_window(spec)[None, :]
+    with np.errstate(invalid="ignore"):
+        return dict(long=mk & (C > H), short=mk & (C < L), inside=(J >= 0) & (C <= H) & (C >= L),
+                    atr=E.on_grid(d, d["atr5"]))
+
+
+def keltner(d, spec, ema=20, mult=2.0, mid_exit=True):
+    """Keltner channel on M5 candles: EMA(ema) +- mult x ATR14. A close above the upper line is a long (below the
+    lower a short); with mid_exit, a close back through the EMA closes it. Re-arms inside the channel."""
+    c = pd.Series(d["c5"])
+    e = c.ewm(span=ema, adjust=False).mean().values
+    g = lambda a: E.on_grid(d, a)
+    up, dn, mid = g(e + mult * d["atr5"]), g(e - mult * d["atr5"]), g(e)
+    C, J = d["C"], d["J"]
+    with np.errstate(invalid="ignore"):
+        win = (J >= 0) & E.in_window(spec)[None, :]
+        out = dict(long=win & (C > up), short=win & (C < dn), inside=(J >= 0) & (C <= up) & (C >= dn),
+                   atr=g(d["atr5"]))
+        if mid_exit:
+            out.update(exit_long=(J >= 0) & (C < mid), exit_short=(J >= 0) & (C > mid))
+    return out
+
+
+def ema_cross(d, spec, fast=9, slow=21, every=5):
+    """EMA(fast) crossing EMA(slow) on M5 candles, checked at marks `every` minutes apart: a cross up opens a
+    long and closes a short, and the reverse. The first mark in the window opens the side the EMAs are on."""
+    c = pd.Series(d["c5"])
+    diff = E.on_grid(d, (c.ewm(span=fast, adjust=False).mean() - c.ewm(span=slow, adjust=False).mean()).values)
+    mk = ((SLOT_MIN - 570) % every == 0)[None, :] & (d["J"] >= 0)
+    side = np.sign(np.where(mk, diff, np.nan))
+    side = pd.DataFrame(side).ffill(axis=1).values
+    prev = np.column_stack([np.full(len(side), np.nan), side[:, :-1]])
+    win = E.in_window(spec)
+    first = np.zeros(E.SLOTS, bool)
+    first[np.argmax(win & ((SLOT_MIN - 570) % every == 0))] = True
+    with np.errstate(invalid="ignore"):
+        flip_up = mk & (side > 0) & ((prev < 0) | first[None, :])
+        flip_dn = mk & (side < 0) & ((prev > 0) | first[None, :])
+    return dict(long=flip_up & win[None, :], short=flip_dn & win[None, :], inside=_empty(d),
+                atr=E.on_grid(d, d["atr5"]), exit_long=mk & (side < 0), exit_short=mk & (side > 0))
+
+
+def filtered(d, spec, base, trend_sma=0, vxn_days=0, vxn_high=True, er_min=0.0, **kw):
+    """Another family's signals with session filters: longs only above the `trend_sma`-session mean and shorts
+    only below it; only sessions whose prior VXN close is at or above (vxn_high) or below its median of the
+    previous `vxn_days`; only slots where the session's efficiency ratio so far is above er_min."""
+    s = dict(base(d, spec, **kw))
+    keep_l = keep_s = np.ones(len(d["days"]), bool)
+    if trend_sma:
+        t = trend_sign(d, trend_sma)
+        keep_l, keep_s = t > 0, t < 0
+    if vxn_days:
+        v = pd.Series(d["vol"])
+        hi = (v >= v.rolling(vxn_days).median().shift(1)).values
+        keep_l, keep_s = keep_l & (hi == vxn_high), keep_s & (hi == vxn_high)
+    s["long"], s["short"] = s["long"] & keep_l[:, None], s["short"] & keep_s[:, None]
+    if er_min:
+        with np.errstate(invalid="ignore"):
+            er = session_er(d) > er_min
+        s["long"], s["short"] = s["long"] & er, s["short"] & er
+    return s
 
 
 # ---------------------------------------------------------------- the strategies, in the order they were written
@@ -431,4 +635,111 @@ STRATEGIES: list[Strategy] = [
                   exit_time="16:00")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 20
+# ---- round 2: the four best of 63 searched variants, one per signal family (search.py)
+STRATEGIES += [
+    Strategy(
+        key="N21", name="Keltner channel breakouts, out at the EMA",
+        source="Keltner channel (EMA20 +- 2 x ATR14) on M5 candles; search.py KC1w",
+        idea="A close two ATRs past its 20-candle mean is a move the option needs; leaving on the first close back "
+             "through the mean cuts losers early and lets the trend days run to 15:30.",
+        rules="From 10:00 to 15:00, an M5 close above EMA20 + 2 x ATR14 buys the call 0.25 expected moves out of the "
+              "money; a close below EMA20 - 2 x ATR14 buys the put. Sell at an M5 close back through EMA20, or at "
+              "15:30. Re-arm after a close back inside the channel. One at a time.",
+        fn=keltner, spec=Spec(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")),
+    Strategy(
+        key="N22", name="15-minute opening-range breakouts, stop at the midpoint",
+        source="Opening-range breakout (Crabel; Zarattini & Aziz 2023) with Market Profile's balance; search.py OR15w",
+        idea="The first 15 minutes set the day's balance; a close outside it is the day choosing a side, and the "
+             "range's midpoint says when that choice failed.",
+        rules="The high and low of 09:30-09:45. From 09:50 to 15:00, an M5 close above the high buys the call 0.25 "
+              "expected moves out of the money, below the low the put. Sell if QQQ crosses the range's midpoint, or "
+              "at 15:30. Re-arm after a close back inside the range. One at a time.",
+        fn=initial_balance, params=dict(ib="09:45", stop="mid"),
+        spec=Spec(window_start="09:50", window_end="15:00", offset=0.25, exit_time="15:30")),
+    Strategy(
+        key="N23", name="Standardised-move momentum, every 15 minutes",
+        source="A z-score of the move since the open against VXN's own expected move; search.py Z12",
+        idea="The noise band measures a big move against the last 14 days; this measures it against what the "
+             "options themselves price in, on the same business clock the option model uses.",
+        rules="Every 15 minutes from 10:00 to 15:00, z = ln(close / 09:30 open) / (VXN x sqrt(variance time since "
+              "09:30)). Above 0.6 buy the call 0.25 expected moves out of the money, below -0.6 the put. Sell when z "
+              "is back through 0 at a 15-minute mark, or at 15:30. The next signal can open at once.",
+        fn=zscore_momentum, params=dict(every=15, z_in=0.6),
+        spec=Spec(window_start="10:00", window_end="15:00", rearm="always", offset=0.25, exit_time="15:30")),
+    Strategy(
+        key="N24", name="NasdaqBacktests' five conditions plus an EMA cross (up to two open)",
+        source="NasdaqBacktests' entry (ER20 > 0.30 here) and an EMA9/EMA21 cross; search.py FP2",
+        idea="NasdaqBacktests' entry is picky and alone stays under +90R; an EMA cross trades the trend days it "
+             "waits through. Both cut a loser on a close back through their own average.",
+        rules="Playbook A: NasdaqBacktests' five conditions (close beyond the noise band and the prior 8-candle "
+              "high or low, EMA16 on that side and sloping with it, ER20 above 0.30) from 10:00 to 15:00; sell at an "
+              "M5 close back through EMA16; re-arm inside the band. Playbook B: EMA9 crossing EMA21 on M5 candles "
+              "from 10:00 to 15:00 (at 10:00, the side they are on), reversing on the next cross. Options 0.25 "
+              "expected moves out of the money, sold at 15:30. Up to two open.",
+        fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+        members=(
+            Strategy(key="N24a", name="five conditions, EMA exit", idea="", rules="", fn=noise_breakout,
+                     params=dict(ema_exit=True, er_min=0.30),
+                     spec=Spec(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")),
+            Strategy(key="N24b", name="EMA9/21 cross", idea="", rules="", fn=ema_cross,
+                     spec=Spec(window_start="10:00", window_end="15:00", rearm="always", offset=0.25,
+                               exit_time="15:30")))),
+]
+
+# ---- round 2, follow-up: near misses modified to stay positive in every year (search.py batches goal, goal2)
+STRATEGIES += [
+    Strategy(
+        key="N25", name="NasdaqBacktests' five conditions plus noise-area breakouts (up to two open)",
+        source="NasdaqBacktests' entry (ER20 > 0.20 here) and Zarattini, Aziz & Barbon's noise area; search.py FP3",
+        idea="N24 lost money in 2026 through its EMA-cross playbook. Pair the five conditions instead with N05's "
+             "noise-area breakouts, which were positive in every year, and loosen ER20 so the entry trades more.",
+        rules="Playbook A: NasdaqBacktests' five conditions (close beyond the noise band and the prior 8-candle high "
+              "or low, EMA16 on that side and sloping with it, ER20 above 0.20) from 10:00 to 15:00; sell at an M5 "
+              "close back through EMA16; re-arm inside the band. Playbook B: at each half-hour mark from 10:00 to "
+              "14:30, the close outside the noise band (14 sessions) buys that way; sell at a half-hour close back "
+              "inside it; re-arm inside it. Options 0.25 expected moves out of the money, sold at 15:30. Up to two "
+              "open.",
+        fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+        members=(
+            Strategy(key="N25a", name="five conditions, EMA exit", idea="", rules="", fn=noise_breakout,
+                     params=dict(ema_exit=True, er_min=0.20),
+                     spec=Spec(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")),
+            Strategy(key="N25b", name="noise-area breakouts", idea="", rules="", fn=half_hour_noise,
+                     spec=Spec(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")))),
+    Strategy(
+        key="N26", name="Standardised-move momentum, threshold 0.65",
+        source="N23 with a higher threshold; search.py Z21",
+        idea="N23 lost 3.5R in 2026 on its weakest signals; a slightly higher threshold drops some of them.",
+        rules="N23's rules with 0.65 in place of 0.6: every 15 minutes from 10:00 to 15:00, z above 0.65 buys the "
+              "call 0.25 expected moves out of the money, below -0.65 the put; sell when z is back through 0 at a "
+              "15-minute mark, or at 15:30.",
+        fn=zscore_momentum, params=dict(every=15, z_in=0.65),
+        spec=Spec(window_start="10:00", window_end="15:00", rearm="always", offset=0.25, exit_time="15:30")),
+]
+
+# ---- round 2, the bar raised to +180R: the searched variant that clears it every year (search.py batch goal2, ZP4)
+STRATEGIES += [
+    Strategy(
+        key="N27", name="Z-score momentum plus a trend-filtered 15-minute opening range (up to two open)",
+        source="search.py ZP4: N26's z-score (threshold 0.7) and N22's opening range with a 20-session trend filter",
+        idea="The z-score and the opening range each fell short of +180R alone and lost money in 2026 in some "
+             "shapes. Run side by side, with the opening range taken only in the daily trend's direction, they "
+             "trade different moments of the same trend days.",
+        rules="Playbook A: every 15 minutes from 10:00 to 15:00, z = ln(close / 09:30 open) / (VXN x sqrt(variance "
+              "time since 09:30)); above 0.7 buy the call, below -0.7 the put; sell when z is back through 0 at a "
+              "15-minute mark; the next signal can open at once. Playbook B: the high and low of 09:30-09:45; from "
+              "10:00 to 15:00 an M5 close above the high buys the call if the prior close is above its 20-session "
+              "mean, a close below the low buys the put if it is below; sell if QQQ crosses the range's midpoint; "
+              "re-arm inside the range. Options 0.25 expected moves out of the money, sold at 15:30. Up to two open.",
+        fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+        members=(
+            Strategy(key="N27a", name="z-score momentum", idea="", rules="", fn=zscore_momentum,
+                     params=dict(every=15, z_in=0.7),
+                     spec=Spec(window_start="10:00", window_end="15:00", rearm="always", offset=0.25,
+                               exit_time="15:30")),
+            Strategy(key="N27b", name="opening range with the trend", idea="", rules="", fn=filtered,
+                     params=dict(base=initial_balance, trend_sma=20, ib="09:45", stop="mid"),
+                     spec=Spec(window_start="10:00", window_end="15:00", offset=0.25, exit_time="15:30")))),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 27

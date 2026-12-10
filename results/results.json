@@ -1,7 +1,8 @@
 {
  "meta": {
-  "kill_r": 25.0,
+  "kill_r": 100.0,
   "goal_r": 160.0,
+  "target_r": 180.0,
   "goal_years": [
    2024,
    2025,
@@ -15,11 +16,15 @@
    "2024-01-01",
    "2026-11-30"
   ],
-  "tried": 20,
+  "tried": 27,
+  "searched": 77,
+  "round1": 20,
   "top": [
+   "N27",
+   "N25",
+   "N21",
    "N04",
-   "N03",
-   "N05"
+   "N24"
   ],
   "data_from": "2024-01-01",
   "data_to": "2026-11-30",
@@ -71,26 +76,7 @@
     "max_dd": 15.889110945991675,
     "max_open": 1
    },
-   "full": {
-    "trades": 713,
-    "net_r": 65.79795641736504,
-    "pf": 1.1711721280266068,
-    "win_rate": 0.3744740532959327,
-    "avg_win": 1.686121330010888,
-    "avg_loss": 0.8618754230841751,
-    "expectancy": 0.09228324883220904,
-    "avg_value": 1.6920361556806605,
-    "worst": -1.0,
-    "best": 11.070152280971238,
-    "max_dd": 37.29097658026716,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 52.18862432512575,
-    "2025": 32.035633367627575,
-    "2026": -18.42630127538829
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N02",
@@ -121,26 +107,7 @@
     "max_dd": 17.20738532223966,
     "max_open": 1
    },
-   "full": {
-    "trades": 713,
-    "net_r": 67.64266473619142,
-    "pf": 1.148643238753319,
-    "win_rate": 0.2664796633941094,
-    "avg_win": 2.75110463189497,
-    "avg_loss": 0.8701093983247663,
-    "expectancy": 0.09487049752621518,
-    "avg_value": 0.8987776533510872,
-    "worst": -1.0,
-    "best": 19.484396974566266,
-    "max_dd": 75.68861060338833,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 87.79147286084343,
-    "2025": 17.54911043702845,
-    "2026": -37.697918561680446
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N03",
@@ -175,26 +142,7 @@
     "max_dd": 13.891282962688763,
     "max_open": 1
    },
-   "full": {
-    "trades": 751,
-    "net_r": 95.07328292548156,
-    "pf": 1.224045108220161,
-    "win_rate": 0.3235685752330226,
-    "avg_win": 2.1375396215398865,
-    "avg_loss": 0.8353323722612419,
-    "expectancy": 0.12659558312314456,
-    "avg_value": 1.2232534033711362,
-    "worst": -1.0,
-    "best": 14.711472319257908,
-    "max_dd": 44.64618414902307,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 86.41476269927402,
-    "2025": 34.079654045706576,
-    "2026": -25.421133819499023
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N04",
@@ -241,7 +189,8 @@
     "2025": 57.00936928449119,
     "2026": -25.434106374836304
    },
-   "status": "survived, short of goal"
+   "status": "over +180R",
+   "round": 1
   },
   {
    "key": "N05",
@@ -268,26 +217,7 @@
     "max_dd": 11.334195115460766,
     "max_open": 1
    },
-   "full": {
-    "trades": 497,
-    "net_r": 74.39466607052339,
-    "pf": 1.3868751591768926,
-    "win_rate": 0.2676056338028169,
-    "avg_win": 2.0051953191041156,
-    "avg_loss": 0.5282865696986923,
-    "expectancy": 0.1496874568823408,
-    "avg_value": 1.4279248660005923,
-    "worst": -1.0,
-    "best": 21.96005036340102,
-    "max_dd": 20.59977423098679,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 42.2168622406598,
-    "2025": 30.931517615673357,
-    "2026": 1.2462862141902218
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N06",
@@ -315,26 +245,7 @@
     "max_dd": 8.179441774132215,
     "max_open": 1
    },
-   "full": {
-    "trades": 406,
-    "net_r": 71.4097108379576,
-    "pf": 1.5195423495623088,
-    "win_rate": 0.312807881773399,
-    "avg_win": 1.6445436599977556,
-    "avg_loss": 0.4926427741281626,
-    "expectancy": 0.17588598728560986,
-    "avg_value": 1.4638795270403397,
-    "worst": -1.0,
-    "best": 13.676528608558211,
-    "max_dd": 13.40560090789215,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 44.26690164199783,
-    "2025": 17.66526826601639,
-    "2026": 9.477540929943375
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N07",
@@ -363,26 +274,7 @@
     "max_dd": 13.954262196601334,
     "max_open": 1
    },
-   "full": {
-    "trades": 713,
-    "net_r": 55.77074904189429,
-    "pf": 1.2262412810412893,
-    "win_rate": 0.2131837307152875,
-    "avg_win": 1.9886894540143323,
-    "avg_loss": 0.4394118502108453,
-    "expectancy": 0.07821984437853337,
-    "avg_value": 1.815924593533375,
-    "worst": -1.0,
-    "best": 18.766960890096083,
-    "max_dd": 24.200539678326315,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 28.671117584312555,
-    "2025": 20.93369296159174,
-    "2026": 6.165938495989981
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N08",
@@ -530,26 +422,7 @@
     "max_dd": 45.849085138588926,
     "max_open": 1
    },
-   "full": {
-    "trades": 713,
-    "net_r": -106.21676941201703,
-    "pf": 0.8264606682282514,
-    "win_rate": 0.1276297335203366,
-    "avg_win": 5.5587349304869615,
-    "avg_loss": 0.9840219422609815,
-    "expectancy": -0.1489716261038107,
-    "avg_value": 0.4876970938159174,
-    "worst": -1.0,
-    "best": 40.29291538300069,
-    "max_dd": 222.4000818023306,
-    "max_open": 1
-   },
-   "yearly": {
-    "2024": 58.01137618166923,
-    "2025": -63.68202863075569,
-    "2026": -100.54611696293058
-   },
-   "status": "survived, short of goal"
+   "status": "killed"
   },
   {
    "key": "N13",
@@ -830,6 +703,317 @@
     "max_open": 1
    },
    "status": "killed"
+  },
+  {
+   "key": "N21",
+   "name": "Keltner channel breakouts, out at the EMA",
+   "source": "Keltner channel (EMA20 +- 2 x ATR14) on M5 candles; search.py KC1w",
+   "idea": "A close two ATRs past its 20-candle mean is a move the option needs; leaving on the first close back through the mean cuts losers early and lets the trend days run to 15:30.",
+   "rules": "From 10:00 to 15:00, an M5 close above EMA20 + 2 x ATR14 buys the call 0.25 expected moves out of the money; a close below EMA20 - 2 x ATR14 buys the put. Sell at an M5 close back through EMA20, or at 15:30. Re-arm after a close back inside the channel. One at a time.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 366,
+    "net_r": 125.62427514509545,
+    "pf": 1.903768216274746,
+    "win_rate": 0.2923497267759563,
+    "avg_win": 2.473129165707241,
+    "avg_loss": 0.5366816431875648,
+    "expectancy": 0.3432357244401515,
+    "avg_value": 0.6613700997054015,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 17.9528272171641,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 1045,
+    "net_r": 186.5909479364496,
+    "pf": 1.4662805090627173,
+    "win_rate": 0.2727272727272727,
+    "avg_win": 2.0588064052259933,
+    "avg_loss": 0.5265379967802084,
+    "expectancy": 0.1785559310396647,
+    "avg_value": 0.9143382582692327,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 31.361706743124955,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 125.62427514509547,
+    "2025": 60.44178901061074,
+    "2026": 0.5248837807433746
+   },
+   "status": "over +180R, every year positive",
+   "round": 2
+  },
+  {
+   "key": "N22",
+   "name": "15-minute opening-range breakouts, stop at the midpoint",
+   "source": "Opening-range breakout (Crabel; Zarattini & Aziz 2023) with Market Profile's balance; search.py OR15w",
+   "idea": "The first 15 minutes set the day's balance; a close outside it is the day choosing a side, and the range's midpoint says when that choice failed.",
+   "rules": "The high and low of 09:30-09:45. From 09:50 to 15:00, an M5 close above the high buys the call 0.25 expected moves out of the money, below the low the put. Sell if QQQ crosses the range's midpoint, or at 15:30. Re-arm after a close back inside the range. One at a time.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "09:50",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "ib": "09:45",
+    "stop": "mid"
+   },
+   "year1": {
+    "trades": 506,
+    "net_r": 72.04380027227111,
+    "pf": 1.3056191143307907,
+    "win_rate": 0.22332015810276679,
+    "avg_win": 2.7236679273435076,
+    "avg_loss": 0.5998236018258146,
+    "expectancy": 0.14237905192148442,
+    "avg_value": 0.7602756607073015,
+    "worst": -1.0,
+    "best": 19.04081210775536,
+    "max_dd": 19.7626844406389,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N23",
+   "name": "Standardised-move momentum, every 15 minutes",
+   "source": "A z-score of the move since the open against VXN's own expected move; search.py Z12",
+   "idea": "The noise band measures a big move against the last 14 days; this measures it against what the options themselves price in, on the same business clock the option model uses.",
+   "rules": "Every 15 minutes from 10:00 to 15:00, z = ln(close / 09:30 open) / (VXN x sqrt(variance time since 09:30)). Above 0.6 buy the call 0.25 expected moves out of the money, below -0.6 the put. Sell when z is back through 0 at a 15-minute mark, or at 15:30. The next signal can open at once.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "every": 15,
+    "z_in": 0.6
+   },
+   "year1": {
+    "trades": 255,
+    "net_r": 100.28357413172505,
+    "pf": 1.746000224898656,
+    "win_rate": 0.32941176470588235,
+    "avg_win": 2.794189489998058,
+    "avg_loss": 0.78613066098311,
+    "expectancy": 0.39326891816362763,
+    "avg_value": 0.7994706044721308,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 11.163919425052706,
+    "max_open": 1
+   },
+   "full": {
+    "trades": 751,
+    "net_r": 144.66684988523377,
+    "pf": 1.3682082855010542,
+    "win_rate": 0.3169107856191744,
+    "avg_win": 2.258659304278263,
+    "avg_loss": 0.7658753694600247,
+    "expectancy": 0.1926322901268093,
+    "avg_value": 1.1447134228616187,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 32.284403863497914,
+    "max_open": 1
+   },
+   "yearly": {
+    "2024": 100.28357413172505,
+    "2025": 47.87091667860405,
+    "2026": -3.487640925095315
+   },
+   "status": "survived, short of goal",
+   "round": 2
+  },
+  {
+   "key": "N24",
+   "name": "NasdaqBacktests' five conditions plus an EMA cross (up to two open)",
+   "source": "NasdaqBacktests' entry (ER20 > 0.30 here) and an EMA9/EMA21 cross; search.py FP2",
+   "idea": "NasdaqBacktests' entry is picky and alone stays under +90R; an EMA cross trades the trend days it waits through. Both cut a loser on a close back through their own average.",
+   "rules": "Playbook A: NasdaqBacktests' five conditions (close beyond the noise band and the prior 8-candle high or low, EMA16 on that side and sloping with it, ER20 above 0.30) from 10:00 to 15:00; sell at an M5 close back through EMA16; re-arm inside the band. Playbook B: EMA9 crossing EMA21 on M5 candles from 10:00 to 15:00 (at 10:00, the side they are on), reversing on the next cross. Options 0.25 expected moves out of the money, sold at 15:30. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 653,
+    "net_r": 142.72829224241502,
+    "pf": 1.5731491977597294,
+    "win_rate": 0.24808575803981622,
+    "avg_win": 2.4182281879409895,
+    "avg_loss": 0.5071785625336562,
+    "expectancy": 0.2185731887326417,
+    "avg_value": 0.7202184002878184,
+    "worst": -1.0,
+    "best": 26.095145690909533,
+    "max_dd": 23.519948968960627,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1831,
+    "net_r": 199.14954390103102,
+    "pf": 1.2824803550579413,
+    "win_rate": 0.2430365920262152,
+    "avg_win": 2.031803836526738,
+    "avg_loss": 0.5086602910197456,
+    "expectancy": 0.10876545270400384,
+    "avg_value": 1.0067877704265284,
+    "worst": -1.0,
+    "best": 26.095145690909533,
+    "max_dd": 44.53382086945581,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 142.728292242415,
+    "2025": 65.02055786022031,
+    "2026": -8.599306201604248
+   },
+   "status": "over +180R",
+   "round": 2
+  },
+  {
+   "key": "N25",
+   "name": "NasdaqBacktests' five conditions plus noise-area breakouts (up to two open)",
+   "source": "NasdaqBacktests' entry (ER20 > 0.20 here) and Zarattini, Aziz & Barbon's noise area; search.py FP3",
+   "idea": "N24 lost money in 2026 through its EMA-cross playbook. Pair the five conditions instead with N05's noise-area breakouts, which were positive in every year, and loosen ER20 so the entry trades more.",
+   "rules": "Playbook A: NasdaqBacktests' five conditions (close beyond the noise band and the prior 8-candle high or low, EMA16 on that side and sloping with it, ER20 above 0.20) from 10:00 to 15:00; sell at an M5 close back through EMA16; re-arm inside the band. Playbook B: at each half-hour mark from 10:00 to 14:30, the close outside the noise band (14 sessions) buys that way; sell at a half-hour close back inside it; re-arm inside it. Options 0.25 expected moves out of the money, sold at 15:30. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 345,
+    "net_r": 120.57052764213518,
+    "pf": 1.9507317068291237,
+    "win_rate": 0.30144927536231886,
+    "avg_win": 2.3787422552381634,
+    "avg_loss": 0.5262185348657006,
+    "expectancy": 0.3494797902670585,
+    "avg_value": 0.7690028419711354,
+    "worst": -0.9807748096091151,
+    "best": 12.53195934273318,
+    "max_dd": 15.42688813705373,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 971,
+    "net_r": 195.46804107566743,
+    "pf": 1.5496626062765986,
+    "win_rate": 0.2760041194644696,
+    "avg_win": 2.05627846538064,
+    "avg_loss": 0.5058528985012007,
+    "expectancy": 0.20130591253930735,
+    "avg_value": 1.0635697129434047,
+    "worst": -1.0,
+    "best": 25.92574382771471,
+    "max_dd": 42.75366537381768,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 120.57052764213518,
+    "2025": 46.15386026069591,
+    "2026": 28.743653172836325
+   },
+   "status": "over +180R, every year positive",
+   "round": 2
+  },
+  {
+   "key": "N26",
+   "name": "Standardised-move momentum, threshold 0.65",
+   "source": "N23 with a higher threshold; search.py Z21",
+   "idea": "N23 lost 3.5R in 2026 on its weakest signals; a slightly higher threshold drops some of them.",
+   "rules": "N23's rules with 0.65 in place of 0.6: every 15 minutes from 10:00 to 15:00, z above 0.65 buys the call 0.25 expected moves out of the money, below -0.65 the put; sell when z is back through 0 at a 15-minute mark, or at 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "rearm": "always",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "every": 15,
+    "z_in": 0.65
+   },
+   "year1": {
+    "trades": 244,
+    "net_r": 94.48785620981259,
+    "pf": 1.735821005897305,
+    "win_rate": 0.3237704918032787,
+    "avg_win": 2.8215104443430965,
+    "avg_loss": 0.7782513266260122,
+    "expectancy": 0.3872453123352975,
+    "avg_value": 0.7952549583133832,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 11.591422634491101,
+    "max_open": 1
+   },
+   "status": "killed"
+  },
+  {
+   "key": "N27",
+   "name": "Z-score momentum plus a trend-filtered 15-minute opening range (up to two open)",
+   "source": "search.py ZP4: N26's z-score (threshold 0.7) and N22's opening range with a 20-session trend filter",
+   "idea": "The z-score and the opening range each fell short of +180R alone and lost money in 2026 in some shapes. Run side by side, with the opening range taken only in the daily trend's direction, they trade different moments of the same trend days.",
+   "rules": "Playbook A: every 15 minutes from 10:00 to 15:00, z = ln(close / 09:30 open) / (VXN x sqrt(variance time since 09:30)); above 0.7 buy the call, below -0.7 the put; sell when z is back through 0 at a 15-minute mark; the next signal can open at once. Playbook B: the high and low of 09:30-09:45; from 10:00 to 15:00 an M5 close above the high buys the call if the prior close is above its 20-session mean, a close below the low buys the put if it is below; sell if QQQ crosses the range's midpoint; re-arm inside the range. Options 0.25 expected moves out of the money, sold at 15:30. Up to two open.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 477,
+    "net_r": 119.23820016719944,
+    "pf": 1.4898428574940434,
+    "win_rate": 0.2620545073375262,
+    "avg_win": 2.901276246318767,
+    "avg_loss": 0.6915378710870637,
+    "expectancy": 0.24997526240503026,
+    "avg_value": 0.7510819987934,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 32.962100890518045,
+    "max_open": 2
+   },
+   "full": {
+    "trades": 1302,
+    "net_r": 219.5735737223431,
+    "pf": 1.3375699505294174,
+    "win_rate": 0.2849462365591398,
+    "avg_win": 2.3450865950543043,
+    "avg_loss": 0.6986611740524209,
+    "expectancy": 0.16864329778981804,
+    "avg_value": 1.0698934031527183,
+    "worst": -1.0,
+    "best": 20.397969946059344,
+    "max_dd": 52.15674245358488,
+    "max_open": 2
+   },
+   "yearly": {
+    "2024": 119.23820016719944,
+    "2025": 63.815319985295915,
+    "2026": 36.52005356984775
+   },
+   "status": "over +180R, every year positive",
+   "round": 2
   }
  ]
 }

@@ -1,9 +1,10 @@
-"""Stress and luck tests for the top 3 strategies; writes results/verify.json (entries are replaced by key, so
-`python verify.py N03` updates one). Run after run.py; with no keys, the top 3 in results.json.
+"""Stress and luck tests for the top 5 strategies; writes results/verify.json (entries are replaced by key, so
+`python verify.py N03` updates one). Run after run.py; with no keys, the top 5 in results.json.
 
   stress  : costs, volatility level, the smile and each wing, opening volatility, the strike, exit time
   luck    : 200 random-direction controls on the same entries, a weekly block bootstrap of the expectancy,
-            the deflated Sharpe ratio (Bailey & Lopez de Prado) counting every strategy tried
+            the deflated Sharpe ratio (Bailey & Lopez de Prado) counting every variant tried: round 1's 20 and
+            round 2's searched variants (search.py)
 """
 from __future__ import annotations
 
@@ -118,19 +119,21 @@ def verify(s, sr_all: np.ndarray, n_tried: int) -> dict:
                          p95=round(float(np.percentile(rand, 95)), 2), values=[round(float(x), 2) for x in rand])
     out["bootstrap"] = dict(full=weekly_bootstrap(df), out_of_sample=weekly_bootstrap(df[df["year"] >= 2025]))
     r_full = session_r(res, *FULL)
-    out["deflated_sharpe"] = {str(n): round(deflated_sharpe(r_full, sr_all, n), 3) for n in (n_tried, 100)}
+    out["deflated_sharpe"] = {str(n): round(deflated_sharpe(r_full, sr_all, n), 3) for n in (n_tried, 200)}
     out["sharpe_per_session"] = round(float(r_full.mean() / r_full.std()), 4)
     return out
 
 
 def main(keys: list[str]) -> None:
     keys = keys or json.loads(RESULTS.read_text())["meta"]["top"]
-    # trial Sharpes: every strategy tried, on the one year all of them saw
+    # trial Sharpes: every strategy kept, on the one year all of them saw (the searched variants' spread is taken
+    # to be the same: shortcut, re-run the search log's variants here if the deflated Sharpe ever decides a pick)
     sr_all = np.array([(lambda x: x.mean() / x.std())(session_r(E.run(t, start=YEAR1[0], end=YEAR1[1],
                                                                        keep_paths=False), *YEAR1)) for t in STRATEGIES])
     done = {o["key"]: o for o in json.loads(OUT.read_text())} if OUT.exists() else {}
     for s in (t for t in STRATEGIES if t.key in keys):
-        o = done[s.key] = verify(s, sr_all, len(STRATEGIES))
+        meta = json.loads(RESULTS.read_text())["meta"]
+        o = done[s.key] = verify(s, sr_all, meta["round1"] + meta["searched"])
         print(json.dumps({k: v for k, v in o.items() if k not in ("stress", "random")} | dict(
             random={k: v for k, v in o["random"].items() if k != "values"}), indent=1))
         for r in o["stress"]:

@@ -1,20 +1,23 @@
 """Build the dashboard data (results/dashboard.json) and the README charts (docs/assets/*.png).
 Run after run.py, verify.py and realcheck.py:  python report.py
 
-Re-runs the top 3 strategies for their trades; everything else comes from results.json, verify.json,
-realcheck.json and data/sources.json.
+Re-runs the top 5 strategies for their trades; everything else comes from results.json, verify.json,
+realcheck.json, holdout.json, search.jsonl and data/sources.json.
 """
 from __future__ import annotations
 
 import json
 import re
+import textwrap
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
 
 import engine as E
-from run import FULL, GOAL_R, KILL_R, OUT as RESULTS
+from holdout import OUT as HOLDOUT
+from run import FULL, GOAL_R, KILL_R, OUT as RESULTS, TARGET_R
+from search import logged
 from strategies import STRATEGIES
 from verify import OUT as VERIFY
 
@@ -27,7 +30,7 @@ YEARS = ["2024", "2025", "2026"]
 BG, PANEL, BORDER, GRID = "#000000", "#161616", "#2b2b2b", "#262626"
 TEXT, SOFT = "#f2f2f2", "#9a9a9a"
 ACCENT, BLUE, ORANGE, UP, DOWN, WARN = "#22c3ab", "#4fc3e8", "#ff9f0a", "#30cc5a", "#f63538", "#dca94c"
-PALETTE = [ACCENT, BLUE, ORANGE, "#b48ead", "#d0d0d0", "#e0af68", "#f7768e", "#9ece6a", "#7aa2f7"]
+PALETTE = [ACCENT, BLUE, ORANGE, "#b48ead", "#e0af68", "#d0d0d0", "#f7768e", "#9ece6a", "#7aa2f7"]
 PERIODS = {"2024": ("2024-01-01", "2024-12-31"), "2025": ("2025-01-01", "2025-12-31"),
            "2026": ("2026-01-01", FULL[1]), "full": FULL}
 
@@ -66,6 +69,12 @@ def strategy_block(s, ver: dict | None) -> tuple[dict, pd.DataFrame]:
                  positions=2 if s.members else 1, offset=sp.offset, exit_time=sp.exit_time,
                  periods={k: E.stats(res, *v) for k, v in PERIODS.items()}, yearly=E.yearly(res),
                  trades=trades, verify=ver)
+    if ver:  # verify.json rounds to 2 decimals; use the exact total so +199.15 does not show as +199.2 here only
+        exact = block["periods"]["full"]["net_r"]
+        ver["base"]["net_r"] = exact
+        for r in ver["stress"]:
+            if "(base)" in r["label"]:
+                r["net_r"] = exact
     return block, df
 
 
@@ -74,6 +83,8 @@ def main() -> None:
     meta, rows = res["meta"], res["strategies"]
     ver = {o["key"]: o for o in json.loads(VERIFY.read_text())} if VERIFY.exists() else {}
     real = json.loads(REAL.read_text()) if REAL.exists() else None
+    hold = json.loads(HOLDOUT.read_text()) if HOLDOUT.exists() else None
+    search = list(logged().values())
     sources = json.loads((ROOT / "data" / "sources.json").read_text())
     by = {s.key: s for s in STRATEGIES}
     blocks, frames = [], {}
@@ -83,21 +94,23 @@ def main() -> None:
         frames[k] = df
         print(f"{k}: {len(df)} trades", flush=True)
     board = [dict(key=r["key"], name=r["name"], kind=r["kind"], source=r["source"], idea=r["idea"], rules=r["rules"],
-                  status=r["status"], year1=r["year1"], full=r.get("full"), yearly=r.get("yearly"))
+                  status=r["status"], year1=r["year1"], full=r.get("full"), yearly=r.get("yearly"),
+                  round=1 if int(r["key"][1:]) <= meta["round1"] else 2)
              for r in rows]
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
-                         goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
+                         target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
+                         round1=meta["round1"], searched=meta["searched"],
                          data_from=meta["data_from"], data_to=meta["data_to"], sessions_not_traded=skipped,
                          defaults=meta["defaults"],
                          model=dict(atm_m=E.ATM_M, smile_call=E.SMILE_CALL, smile_put=E.SMILE_PUT,
                                     cap_call=E.SMILE_ZMAX_CALL, cap_put=E.SMILE_ZMAX_PUT, call_z0=E.CALL_Z0,
                                     sticky=E.STICKY, rv_k=E.RV_K, rv_beta=E.RV_BETA)),
-               board=board, strategies=blocks, realcheck=real)
+               board=board, strategies=blocks, realcheck=real, holdout=hold, search=search)
     DASH.write_text(json.dumps(r2(out), separators=(",", ":"), default=str))
     print(f"{DASH.name}: {DASH.stat().st_size / 1e6:.2f} MB")
     scoreboard(rows)
-    charts(blocks, frames, real)
+    charts(blocks, frames, real, hold)
 
 
 # ---------------------------------------------------------------- charts
@@ -134,8 +147,8 @@ def _legend(ax, loc="upper left"):
 
 
 def scoreboard(rows):
-    plt, fig, ax = _fig(11, 6.8)
-    _style(ax, f"All 20 naked 0DTE strategies: 2024 decides (+{KILL_R:.0f}R or killed), then Jan 2024 - Nov 2026")
+    plt, fig, ax = _fig(11, 7.6)
+    _style(ax, f"All {len(rows)} naked 0DTE strategies: 2024 decides (+{KILL_R:.0f}R or killed), then Jan 2024 - Nov 2026")
     y = np.arange(len(rows))[::-1]
     alive = [r["status"] != "killed" for r in rows]
     ax.barh(y, [r["year1"]["net_r"] for r in rows], 0.62, color=[ACCENT if a else "#5a2a2a" for a in alive],
@@ -145,30 +158,31 @@ def scoreboard(rows):
                label="Jan 2024 - Nov 2026 net R (survivors only)")
     ax.axvline(KILL_R, color=DOWN, ls="--", lw=1)
     ax.text(KILL_R + 2, y[0] + 0.45, f"kill line +{KILL_R:.0f}R", color=DOWN, fontsize=8)
-    ax.axvline(GOAL_R, color=SOFT, ls=":", lw=1)
-    ax.text(GOAL_R + 2, y[0] + 0.45, f"goal +{GOAL_R:.0f}R", color=SOFT, fontsize=8)
+    ax.axvline(TARGET_R, color=WARN, ls="--", lw=1)
+    ax.text(TARGET_R - 2, y[0] + 0.45, f"bar +{TARGET_R:.0f}R", color=WARN, fontsize=8, ha="right")
     ax.axvline(0, color=SOFT, lw=0.8)
     sold = [r["kind"].startswith("sold") for r in rows]
-    ax.set_yticks(y, [f"{r['key']} {'[sold] ' if s else ''}{short(r['name'])[:60]}" for r, s in zip(rows, sold)],
-                  fontsize=8)
+    tag = lambda r, s: "[sold] " if s else "[round 2] " if int(r["key"][1:]) > 20 else ""
+    ax.set_yticks(y, [f"{r['key']} {tag(r, s)}{textwrap.shorten(short(r['name']), 58, placeholder='...')}"
+                      for r, s in zip(rows, sold)], fontsize=8)
     ax.set_xlabel("net R (bought: 1R = the premium paid; sold: 1R = the loss at the option stop)")
     _legend(ax, "lower right")
     _save(plt, fig, "scoreboard.png")
 
 
-def charts(blocks, frames, real) -> None:
-    # 1. equity curves of the top 3
-    plt, fig, ax = _fig(11, 5)
-    _style(ax, "Cumulative R from January 2024: the top 3 by net R")
+def charts(blocks, frames, real, hold) -> None:
+    # 1. equity curves of the top 5
+    plt, fig, ax = _fig(11, 5.4)
+    _style(ax, "Cumulative R from January 2024: the top 5")
     for b, col in zip(blocks, PALETTE):
         df = frames[b["key"]]
         tag = "one position" if b["positions"] == 1 else "up to 2 open"
         ax.step(df["exit_t"], df["r"].cumsum(), where="post", color=col, lw=2.0,
                 label=f"{b['key']} {b['short']} ({tag}): {df['r'].sum():+.1f}R")
-    ax.axhline(GOAL_R, color=SOFT, ls=":", lw=1)
-    ax.text(pd.Timestamp("2024-01-15"), GOAL_R + 4, f"goal +{GOAL_R:.0f}R, every year positive", color=SOFT, fontsize=8)
+    ax.axhline(TARGET_R, color=WARN, ls="--", lw=1)
+    ax.text(pd.Timestamp("2024-01-15"), TARGET_R + 4, f"bar +{TARGET_R:.0f}R, every year positive", color=WARN, fontsize=8)
     ax.plot([pd.Timestamp("2024-12-31")], [KILL_R], marker="D", color=DOWN, ms=6)
-    ax.text(pd.Timestamp("2024-10-20"), KILL_R - 14, f"kill line +{KILL_R:.0f}R", color=DOWN, fontsize=8)
+    ax.text(pd.Timestamp("2025-01-12"), KILL_R - 9, f"kill line +{KILL_R:.0f}R in 2024", color=DOWN, fontsize=8)
     for y in (2025, 2026):
         ax.axvline(pd.Timestamp(f"{y}-01-01"), color=BORDER, lw=1)
     ax.axhline(0, color=SOFT, lw=0.6)
@@ -178,7 +192,7 @@ def charts(blocks, frames, real) -> None:
 
     # 2. net R by year
     plt, fig, ax = _fig(11, 4.2)
-    _style(ax, "Net R by year: 2024 the kill test, 2025 and 2026 (to 30 Nov) out of sample")
+    _style(ax, "Net R by year: 2024 the kill test, then 2025 and 2026 (to 30 Nov)")
     w = 0.8 / len(blocks)
     for i, (b, col) in enumerate(zip(blocks, PALETTE)):
         ax.bar(np.arange(3) + (i - (len(blocks) - 1) / 2) * w, [b["yearly"].get(int(y), 0.0) for y in YEARS],
@@ -189,26 +203,53 @@ def charts(blocks, frames, real) -> None:
     _legend(ax, "upper right")
     _save(plt, fig, "yearly.png")
 
+    # 2b. the 2019-2023 hold-out
+    if hold:
+        hy = sorted({y for h in hold["strategies"] for y in h["yearly"]})
+        plt, fig, ax = _fig(11, 4.2)
+        _style(ax, "Hold-out: the top 5 on 2019-2023, sessions no test or search saw before the picks were fixed")
+        hs = {h["key"]: h for h in hold["strategies"]}
+        w = 0.8 / len(blocks)
+        for i, (b, col) in enumerate(zip(blocks, PALETTE)):
+            h = hs[b["key"]]
+            ax.bar(np.arange(len(hy)) + (i - (len(blocks) - 1) / 2) * w, [h["yearly"].get(y, 0.0) for y in hy],
+                   w * 0.92, color=col, label=f"{b['key']}: {h['net_r']:+.1f}R")
+        ax.axhline(0, color=SOFT, lw=0.8)
+        ax.set_xticks(np.arange(len(hy)), hy)
+        ax.set_ylabel("net R")
+        _legend(ax, "upper left")
+        _save(plt, fig, "holdout.png")
+
     checked = [b for b in blocks if b["verify"]]
     if not checked:
         return
-    # 3. stress tests
-    plt, fig, axes = _fig(13, 6.6, 1, len(checked))
-    for ax, b in zip(np.atleast_1d(axes), checked):
-        rows = [r for r in b["verify"]["stress"] if "(base)" not in r["label"] or r["family"] == "costs"]
-        labels = [f"{r['family']}: {r['label'][:40]}".replace("$", r"\$") for r in rows]  # $ would start mathtext
-        vals = [r["net_r"] for r in rows]
-        _style(ax, f"{b['key']}: net R under stress")
-        ax.barh(range(len(rows)), vals, color=[UP if v >= GOAL_R else (ACCENT if v > 0 else DOWN) for v in vals],
-                height=0.7)
-        ax.set_yticks(range(len(rows)), labels, fontsize=7)
-        ax.invert_yaxis()
-        ax.axvline(GOAL_R, color=SOFT, ls=":", lw=1)
-        ax.axvline(0, color=SOFT, lw=0.8)
+    # 3. stress tests: one row per test, one column per strategy (stress_rows lists them in the same order for all)
+    keep = [i for i, r in enumerate(checked[0]["verify"]["stress"]) if "(base)" not in r["label"] or r["family"] == "costs"]
+    grid = np.array([[b["verify"]["stress"][i]["net_r"] for b in checked] for i in keep])
+    plt, fig, ax = _fig(11, 7.4)
+    _style(ax, f"Net R under each stress test (green: still over +{TARGET_R:.0f}R; red: a loss)")
+    from matplotlib.colors import ListedColormap
+    ax.imshow(np.where(grid >= TARGET_R, 2, np.where(grid > 0, 1, 0)), aspect="auto", vmin=0, vmax=2,
+              cmap=ListedColormap(["#5a2a2a", "#1f4f49", "#1e6b3a"]))
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            ax.text(j, i, f"{grid[i, j]:+.0f}", ha="center", va="center", color=TEXT, fontsize=8)
+    rows = [checked[0]["verify"]["stress"][i] for i in keep]
+    base_off = checked[0]["offset"]
+
+    def label(r):
+        if r["family"] == "strike":
+            d = float(r["label"].split(" ")[0]) - base_off
+            return f"strike: {abs(d):g} expected moves {'further out' if d > 0 else 'nearer the money'}"
+        return f"{r['family']}: " + re.sub(r"\s*\(.*", "", r["label"])
+    ax.set_yticks(range(len(rows)), [label(r).replace("$", r"\$") for r in rows], fontsize=7.5)  # $ starts mathtext
+    ax.set_xticks(range(len(checked)), [b["key"] for b in checked])
+    ax.xaxis.tick_top()
+    ax.grid(False)
     _save(plt, fig, "stress.png")
 
     # 4. coin-flip controls
-    plt, fig, axes = _fig(13, 3.8, 1, len(checked))
+    plt, fig, axes = _fig(18, 3.6, 1, len(checked))
     for ax, b in zip(np.atleast_1d(axes), checked):
         rnd, base = b["verify"]["random"], b["verify"]["base"]["net_r"]
         _style(ax, f"{b['key']}: 200 coin-flip directions")
