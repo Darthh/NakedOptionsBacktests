@@ -102,7 +102,7 @@ def main() -> None:
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
-                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"], round5=meta["round5"], round6=meta["round6"], round7=meta["round7"],
+                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"], round5=meta["round5"], round6=meta["round6"], round7=meta["round7"], round8=meta["round8"],
                          rounds=meta["rounds"], trials=meta["trials"],
                          searched=meta["searched"],
                          data_from=meta["data_from"], data_to=meta["data_to"], sessions_not_traded=skipped,
@@ -152,7 +152,7 @@ def _legend(ax, loc="upper left"):
 
 def scoreboard(rows):
     plt, fig, ax = _fig(11, 1.6 + 0.2 * len(rows))
-    _style(ax, f"All {len(rows)} naked 0DTE strategies, R per option slot: 2024 decides (+{KILL_R:.0f}R or killed), "
+    _style(ax, f"All {len(rows)} naked 0DTE strategies, R per option slot: 2024 decides (+{KILL_R:g}R or killed), "
                 "then Jan 2024 - Nov 2026")
     y = np.arange(len(rows))[::-1]
     alive = [r["status"] != "killed" for r in rows]
@@ -163,9 +163,9 @@ def scoreboard(rows):
     ax.scatter([f for _, f in full], [yy for yy, _ in full], marker="D", s=46, color=ORANGE, zorder=3,
                label="Jan 2024 - Nov 2026 R per option slot (survivors only)")
     ax.axvline(KILL_R, color=DOWN, ls="--", lw=1)
-    ax.text(KILL_R - 2, y[0] + 0.45, f"kill line +{KILL_R:.0f}R", color=DOWN, fontsize=8, ha="right")
+    ax.text(KILL_R - 2, y[0] + 0.45, f"kill line +{KILL_R:g}R", color=DOWN, fontsize=8, ha="right")
     ax.axvline(TARGET_R, color=WARN, ls="--", lw=1)
-    ax.text(TARGET_R + 2, y[0] + 0.45, f"goal +{TARGET_R:.0f}R", color=WARN, fontsize=8)
+    ax.text(TARGET_R + 2, y[0] + 0.45, f"goal +{TARGET_R:g}R", color=WARN, fontsize=8)
     ax.axvline(0, color=SOFT, lw=0.8)
     sold = [r["kind"].startswith("sold") for r in rows]
     tag = lambda r, s: "[sold] " if s else f"[round {round_of(r['key'])}] " if round_of(r["key"]) > 1 else ""
@@ -186,9 +186,9 @@ def charts(blocks, frames, real, hold) -> None:
         ax.step(df["exit_t"], df["r"].cumsum(), where="post", color=col, lw=2.0,
                 label=f"{b['key']} {b['short']} ({tag}): {df['r'].sum():+.1f}R")
     ax.axhline(TARGET_R, color=WARN, ls="--", lw=1)
-    ax.text(pd.Timestamp("2024-01-15"), TARGET_R + 4, f"goal +{TARGET_R:.0f}R", color=WARN, fontsize=8)
+    ax.text(pd.Timestamp("2024-01-15"), TARGET_R + 4, f"goal +{TARGET_R:g}R", color=WARN, fontsize=8)
     ax.plot([pd.Timestamp("2024-12-31")], [KILL_R], marker="D", color=DOWN, ms=6)
-    ax.text(pd.Timestamp("2025-01-12"), KILL_R - 9, f"kill line +{KILL_R:.0f}R in 2024", color=DOWN, fontsize=8)
+    ax.text(pd.Timestamp("2025-01-12"), KILL_R - 9, f"kill line +{KILL_R:g}R in 2024", color=DOWN, fontsize=8)
     for y in (2025, 2026):
         ax.axvline(pd.Timestamp(f"{y}-01-01"), color=BORDER, lw=1)
     ax.axhline(0, color=SOFT, lw=0.6)
@@ -233,7 +233,7 @@ def charts(blocks, frames, real, hold) -> None:
     keep = [i for i, r in enumerate(checked[0]["verify"]["stress"]) if "(base)" not in r["label"] or r["family"] == "costs"]
     grid = np.array([[b["verify"]["stress"][i]["net_r"] for b in checked] for i in keep])
     plt, fig, ax = _fig(11, 7.4)
-    _style(ax, f"Net R under each stress test (green: still over +{TARGET_R:.0f}R; red: a loss)")
+    _style(ax, f"Net R under each stress test (green: still over +{TARGET_R:g}R; red: a loss)")
     from matplotlib.colors import ListedColormap
     ax.imshow(np.where(grid >= TARGET_R, 2, np.where(grid > 0, 1, 0)), aspect="auto", vmin=0, vmax=2,
               cmap=ListedColormap(["#5a2a2a", "#1f4f49", "#1e6b3a"]))

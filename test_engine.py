@@ -110,6 +110,21 @@ def test_position_cap():
     assert {key(t) for t in capped["trades"]} <= {key(t) for t in free["trades"]}, "the cap only skips trades"
 
 
+def test_sided():
+    """Round 8's per-side rules only remove entries: None drops a side, () keeps it, a gate keeps a subset."""
+    import strategies as ST
+    d = E.load()
+    sp = E.Spec(**ST.R3)
+    base = ST.keltner(d, sp, ema=30)
+    puts = ST.sided(d, sp, ST.keltner, ema=30, calls=None)
+    day = ST.sided(d, sp, ST.keltner, ema=30, calls=(("day", 0.0),))
+    z = ST.z_move(d)
+    assert not puts["long"].any() and (puts["short"] == base["short"]).all()
+    assert (day["short"] == base["short"]).all() and not (day["long"] & ~base["long"]).any()
+    with np.errstate(invalid="ignore"):
+        assert (z[day["long"]] > 0).all() and day["long"].sum() < base["long"].sum()
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -122,3 +137,5 @@ if __name__ == "__main__":
         print("time stop ok")
         test_position_cap()
         print("position cap ok")
+        test_sided()
+        print("per-side rules ok")

@@ -1,7 +1,7 @@
 """Run every strategy under the kill rule and write results/results.json.
 
-  Year 1 (2024): each strategy gets one run. Under KILL_R (+92R a slot; +25R for round 1, +100R late in round 2,
-                 +115R in rounds 3-4, +260R in round 5, +115R a slot in round 6) it is killed on the spot: 2025-2026 are never run for it.
+  Year 1 (2024): each strategy gets one run. Under KILL_R (+119.6R a slot; +25R for round 1, +100R late in round 2,
+                 +115R in rounds 3-4, +260R in round 5, +115R a slot in round 6, +92R in round 7) it is killed on the spot: 2025-2026 are never run for it.
   Survivors    : run on January 2024 to November 2026 (2025 and 2026 are out of sample for N01-N20, not for the
                  round-2 picks N21-N24, which search.py chose on the whole window). The goal, as in
                  OptionsBacktests: at least +160R over the whole period with each of 2024, 2025 and 2026 positive.
@@ -11,10 +11,13 @@
                  +115R a slot, goal +200R a slot.
                  Round 7, the user's: both lines 20% lower (+92R and +160R a slot), and each of 2024, 2025 and 2026
                  must end positive: a survivor with one losing year is killed, whatever its total.
+                 Round 8, the user's: both lines 30% higher (+119.6R and +208R a slot); the every-year rule stays.
   The top 5    : the survivors over the goal, then the rest, each by net R per option slot;
                  verify.py, holdout.py and report.py go deeper on them.
 
-python run.py            all strategies
+python run.py            new strategies and earlier survivors; strategies already killed keep their rows (the user's rule
+                         since round 8: killed ones are not re-tested)
+python run.py --all      every strategy
 python run.py N03 N04    only these (results.json keeps the others' last rows)
 """
 from __future__ import annotations
@@ -27,9 +30,10 @@ from pathlib import Path
 import engine as E
 from strategies import STRATEGIES
 
-KILL_R, GOAL_R, TARGET_R = 92.0, 160.0, 160.0  # round 7: round 6's +115R / +200R a slot, both 20% lower
-# history, in total R: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R; per slot from round 6
-ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6 = 20, 27, 54, 74, 94, 125  # last key of each round; round 7 after
+KILL_R, GOAL_R, TARGET_R = 119.6, 208.0, 208.0  # round 8: round 7's +92R / +160R a slot, both 30% higher
+# history, in total R: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R; per slot from round 6:
+# kill +115R -> +92R -> +119.6R, goal +200R -> +160R -> +208R
+ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7 = 20, 27, 54, 74, 94, 125, 140  # last key of each; round 8 after
 GOAL_YEARS = (2024, 2025, 2026)  # each must end positive, or the strategy is killed (round 7)
 YEAR1 = ("2024-01-01", "2024-12-31")
 FULL = ("2024-01-01", "2026-11-30")
@@ -50,7 +54,7 @@ def kind(s) -> str:
 
 def round_of(key: str) -> int:
     n = int(key[1:])
-    return 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6))
+    return 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7))
 
 
 def per_slot(st: dict) -> float:
@@ -79,6 +83,8 @@ def evaluate(s) -> dict:
 
 def main(keys: list[str]) -> None:
     old = {r["key"]: r for r in json.loads(OUT.read_text())["strategies"]} if OUT.exists() else {}
+    if not keys:  # new strategies and earlier survivors only
+        keys = [s.key for s in STRATEGIES if s.key not in old or not old[s.key]["status"].startswith("killed")]
     rows = []
     for s in STRATEGIES:
         if keys and s.key not in keys:
@@ -103,7 +109,8 @@ def main(keys: list[str]) -> None:
     meta = dict(kill_r=KILL_R, goal_r=GOAL_R, target_r=TARGET_R, goal_years=GOAL_YEARS, year1=YEAR1, full=FULL,
                 tried=len(STRATEGIES), searched=len(logged()), round1=ROUND1, round2=ROUND2,
                 round3=ROUND3 - ROUND2, round4=ROUND4 - ROUND3, round5=ROUND5 - ROUND4, round6=ROUND6 - ROUND5,
-                round7=len(STRATEGIES) - ROUND6, rounds=[ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6],
+                round7=ROUND7 - ROUND6, round8=len(STRATEGIES) - ROUND7,
+                rounds=[ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7],
                 metric="per slot",
                 trials=ROUND1 + len(logged()) + len(STRATEGIES) - ROUND2,
                 top=[r["key"] for r in alive[:TOP]], data_from=FULL[0],
@@ -114,4 +121,4 @@ def main(keys: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([s.key for s in STRATEGIES] if sys.argv[1:] == ["--all"] else sys.argv[1:])

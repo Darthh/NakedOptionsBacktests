@@ -1,8 +1,8 @@
 {
  "meta": {
-  "kill_r": 92.0,
-  "goal_r": 160.0,
-  "target_r": 160.0,
+  "kill_r": 119.6,
+  "goal_r": 208.0,
+  "target_r": 208.0,
   "goal_years": [
    2024,
    2025,
@@ -16,7 +16,7 @@
    "2024-01-01",
    "2026-11-30"
   ],
-  "tried": 140,
+  "tried": 160,
   "searched": 77,
   "round1": 20,
   "round2": 27,
@@ -25,22 +25,24 @@
   "round5": 20,
   "round6": 31,
   "round7": 15,
+  "round8": 20,
   "rounds": [
    20,
    27,
    54,
    74,
    94,
-   125
+   125,
+   140
   ],
   "metric": "per slot",
-  "trials": 210,
+  "trials": 230,
   "top": [
-   "N139",
-   "N129",
-   "N115",
-   "N126",
-   "N140"
+   "N149",
+   "N145",
+   "N148",
+   "N142",
+   "N146"
   ],
   "data_from": "2024-01-01",
   "data_to": "2026-11-30",
@@ -770,7 +772,7 @@
     "2025": 60.44178901061074,
     "2026": 0.5248837807433746
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "survived, short of goal",
    "round": 2
   },
   {
@@ -838,28 +840,7 @@
     "max_open": 1
    },
    "year1_slot": 100.28357413172505,
-   "full": {
-    "trades": 751,
-    "net_r": 144.66684988523377,
-    "pf": 1.3682082855010542,
-    "win_rate": 0.3169107856191744,
-    "avg_win": 2.258659304278263,
-    "avg_loss": 0.7658753694600247,
-    "expectancy": 0.1926322901268093,
-    "avg_value": 1.1447134228616187,
-    "worst": -1.0,
-    "best": 20.397969946059344,
-    "max_dd": 32.284403863497914,
-    "max_open": 1
-   },
-   "full_slot": 144.66684988523377,
-   "yearly": {
-    "2024": 100.28357413172505,
-    "2025": 47.87091667860405,
-    "2026": -3.487640925095315
-   },
-   "status": "killed, 2026 negative",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N24",
@@ -951,28 +932,7 @@
     "max_open": 1
    },
    "year1_slot": 94.48785620981259,
-   "full": {
-    "trades": 707,
-    "net_r": 142.20398424180428,
-    "pf": 1.3846123609548677,
-    "win_rate": 0.31824611032531824,
-    "avg_win": 2.275276666377673,
-    "avg_loss": 0.767081464093718,
-    "expectancy": 0.20113717714540916,
-    "avg_value": 1.1423906723143917,
-    "worst": -1.0,
-    "best": 20.397969946059344,
-    "max_dd": 30.934976733476347,
-    "max_open": 1
-   },
-   "full_slot": 142.20398424180428,
-   "yearly": {
-    "2024": 94.48785620981259,
-    "2025": 46.20950191247419,
-    "2026": 1.5066261195175032
-   },
-   "status": "survived, short of goal",
-   "round": 2
+   "status": "killed"
   },
   {
    "key": "N27",
@@ -1711,28 +1671,7 @@
     "max_open": 1
    },
    "year1_slot": 94.86076356048136,
-   "full": {
-    "trades": 1046,
-    "net_r": 141.84601574343563,
-    "pf": 1.3481889179815432,
-    "win_rate": 0.2208413001912046,
-    "avg_win": 2.377611924329415,
-    "avg_loss": 0.49985563040080905,
-    "expectancy": 0.13560804564381992,
-    "avg_value": 1.0606896483029138,
-    "worst": -1.0,
-    "best": 20.822317977995926,
-    "max_dd": 34.98350365085081,
-    "max_open": 1
-   },
-   "full_slot": 141.84601574343563,
-   "yearly": {
-    "2024": 94.86076356048136,
-    "2025": 41.697757921328176,
-    "2026": 5.287494261626064
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N50",
@@ -1761,28 +1700,7 @@
     "max_open": 2
    },
    "year1_slot": 110.05606567745403,
-   "full": {
-    "trades": 1752,
-    "net_r": 328.7949321782539,
-    "pf": 1.427060679155872,
-    "win_rate": 0.2910958904109589,
-    "avg_win": 2.1543079910282046,
-    "avg_loss": 0.6198890042239376,
-    "expectancy": 0.18766834028439147,
-    "avg_value": 1.006366258685858,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 50.18646219327519,
-    "max_open": 2
-   },
-   "full_slot": 164.39746608912694,
-   "yearly": {
-    "2024": 220.11213135490806,
-    "2025": 106.65129092308493,
-    "2026": 2.031509900260877
-   },
-   "status": "over +160R a slot, every year positive",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N51",
@@ -1869,28 +1787,7 @@
     "max_open": 2
    },
    "year1_slot": 97.1324774058636,
-   "full": {
-    "trades": 1542,
-    "net_r": 296.91358650819694,
-    "pf": 1.4977181435793496,
-    "win_rate": 0.2704280155642023,
-    "avg_win": 2.1425976998622307,
-    "avg_loss": 0.5302663594083139,
-    "expectancy": 0.19255096401309788,
-    "avg_value": 0.9632985373192989,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 47.86291099603517,
-    "max_open": 2
-   },
-   "full_slot": 148.45679325409847,
-   "yearly": {
-    "2024": 194.26495481172722,
-    "2025": 90.10331209669775,
-    "2026": 12.545319599772004
-   },
-   "status": "survived, short of goal",
-   "round": 3
+   "status": "killed"
   },
   {
    "key": "N54",
@@ -1977,28 +1874,7 @@
     "max_open": 3
    },
    "year1_slot": 96.25093700717993,
-   "full": {
-    "trades": 2249,
-    "net_r": 439.1175707500013,
-    "pf": 1.4544399591969324,
-    "win_rate": 0.28546020453534904,
-    "avg_win": 2.1890973376596987,
-    "avg_loss": 0.6012961543419573,
-    "expectancy": 0.19525014261894233,
-    "avg_value": 1.0195982880714247,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 64.73523998004197,
-    "max_open": 3
-   },
-   "full_slot": 146.37252358333376,
-   "yearly": {
-    "2024": 288.7528110215398,
-    "2025": 136.31281400917194,
-    "2026": 14.051945719289504
-   },
-   "status": "survived, short of goal",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N57",
@@ -2346,28 +2222,7 @@
     "max_open": 4
    },
    "year1_slot": 94.81604365555751,
-   "full": {
-    "trades": 3691,
-    "net_r": 567.0977911410449,
-    "pf": 1.3747704140294597,
-    "win_rate": 0.2728257924681658,
-    "avg_win": 2.0658242154768485,
-    "avg_loss": 0.5637806236379066,
-    "expectancy": 0.15364340047170005,
-    "avg_value": 0.9660852446860766,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 104.97721321284666,
-    "max_open": 4
-   },
-   "full_slot": 141.77444778526123,
-   "yearly": {
-    "2024": 379.26417462223003,
-    "2025": 183.17668769202007,
-    "2026": 4.656928826794802
-   },
-   "status": "survived, short of goal",
-   "round": 4
+   "status": "killed"
   },
   {
    "key": "N69",
@@ -2915,7 +2770,7 @@
     "2025": 40.8916246074988,
     "2026": 13.597124085682978
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "survived, short of goal",
    "round": 5
   },
   {
@@ -3032,28 +2887,7 @@
     "max_open": 4
    },
    "year1_slot": 99.190383791931,
-   "full": {
-    "trades": 2824,
-    "net_r": 600.9928817928716,
-    "pf": 1.4505834833890643,
-    "win_rate": 0.29107648725212465,
-    "avg_win": 2.3537751350569707,
-    "avg_loss": 0.6662389007112679,
-    "expectancy": 0.2128161762722633,
-    "avg_value": 0.991571454582936,
-    "worst": -1.0,
-    "best": 30.419524190411906,
-    "max_dd": 105.83450115466917,
-    "max_open": 4
-   },
-   "full_slot": 150.2482204482179,
-   "yearly": {
-    "2024": 396.76153516772405,
-    "2025": 210.8885206701076,
-    "2026": -6.657174044960014
-   },
-   "status": "killed, 2026 negative",
-   "round": 5
+   "status": "killed"
   },
   {
    "key": "N91",
@@ -3169,28 +3003,7 @@
     "max_open": 4
    },
    "year1_slot": 94.1106913857476,
-   "full": {
-    "trades": 2248,
-    "net_r": 600.6612895207278,
-    "pf": 1.6609087839588925,
-    "win_rate": 0.2682384341637011,
-    "avg_win": 2.5033212726380363,
-    "avg_loss": 0.5524871962796403,
-    "expectancy": 0.26719808252701416,
-    "avg_value": 0.7978723998531878,
-    "worst": -1.0,
-    "best": 46.28412852656844,
-    "max_dd": 78.15288162958211,
-    "max_open": 4
-   },
-   "full_slot": 150.16532238018195,
-   "yearly": {
-    "2024": 376.44276554299034,
-    "2025": 211.88434920715866,
-    "2026": 12.33417477057876
-   },
-   "status": "survived, short of goal",
-   "round": 5
+   "status": "killed"
   },
   {
    "key": "N95",
@@ -3220,28 +3033,7 @@
     "max_open": 1
    },
    "year1_slot": 115.51907908877851,
-   "full": {
-    "trades": 1093,
-    "net_r": 130.81819279126728,
-    "pf": 1.2818496946355324,
-    "win_rate": 0.2845379688929552,
-    "avg_win": 1.9130542763432605,
-    "avg_loss": 0.5935315692474255,
-    "expectancy": 0.11968727611277885,
-    "avg_value": 1.0046357732387263,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 32.09087525241182,
-    "max_open": 1
-   },
-   "full_slot": 130.81819279126728,
-   "yearly": {
-    "2024": 115.51907908877851,
-    "2025": 28.159415929548967,
-    "2026": -12.860302227060215
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N96",
@@ -3301,28 +3093,7 @@
     "max_open": 2
    },
    "year1_slot": 106.83365268399473,
-   "full": {
-    "trades": 2757,
-    "net_r": 273.34047138169524,
-    "pf": 1.2347451953760613,
-    "win_rate": 0.2640551323902793,
-    "avg_win": 1.9749367553011732,
-    "avg_loss": 0.5738854048681906,
-    "expectancy": 0.09914416807460835,
-    "avg_value": 0.953698750585312,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 89.26359606183144,
-    "max_open": 2
-   },
-   "full_slot": 136.67023569084762,
-   "yearly": {
-    "2024": 213.6673053679894,
-    "2025": 100.3223725610683,
-    "2026": -40.649206547362496
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N98",
@@ -3403,28 +3174,7 @@
     "max_open": 1
    },
    "year1_slot": 115.72790444856517,
-   "full": {
-    "trades": 1067,
-    "net_r": 130.75121716232664,
-    "pf": 1.2874864213654271,
-    "win_rate": 0.2867853795688847,
-    "avg_win": 1.9135932682297596,
-    "avg_loss": 0.5976456280104859,
-    "expectancy": 0.12254097203592,
-    "avg_value": 1.0042863185869995,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 32.49557844761402,
-    "max_open": 1
-   },
-   "full_slot": 130.75121716232664,
-   "yearly": {
-    "2024": 115.72790444856516,
-    "2025": 29.598015983735802,
-    "2026": -14.574703269974341
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N100",
@@ -3454,28 +3204,7 @@
     "max_open": 1
    },
    "year1_slot": 92.57695999862028,
-   "full": {
-    "trades": 1577,
-    "net_r": 135.48115824713722,
-    "pf": 1.2260460244373221,
-    "win_rate": 0.25428027901078,
-    "avg_win": 1.8325018776959536,
-    "avg_loss": 0.5096531417593029,
-    "expectancy": 0.08591069007427851,
-    "avg_value": 0.8956463682511564,
-    "worst": -1.0,
-    "best": 25.036248681143526,
-    "max_dd": 58.73890702700285,
-    "max_open": 1
-   },
-   "full_slot": 135.48115824713722,
-   "yearly": {
-    "2024": 92.57695999862028,
-    "2025": 52.025874667932605,
-    "2026": -9.12167641941566
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N101",
@@ -3505,28 +3234,7 @@
     "max_open": 1
    },
    "year1_slot": 106.70705739439933,
-   "full": {
-    "trades": 1069,
-    "net_r": 144.55766278125188,
-    "pf": 1.311159253902401,
-    "win_rate": 0.28344246959775493,
-    "avg_win": 2.0103478620891617,
-    "avg_loss": 0.6064983543495615,
-    "expectancy": 0.13522699979537126,
-    "avg_value": 0.9971256692626694,
-    "worst": -1.0,
-    "best": 24.44390177894422,
-    "max_dd": 29.49281042837785,
-    "max_open": 1
-   },
-   "full_slot": 144.55766278125188,
-   "yearly": {
-    "2024": 106.70705739439933,
-    "2025": 35.41652710705009,
-    "2026": 2.4340782798024407
-   },
-   "status": "survived, short of goal",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N102",
@@ -3556,28 +3264,7 @@
     "max_open": 2
    },
    "year1_slot": 116.13292303648204,
-   "full": {
-    "trades": 2232,
-    "net_r": 329.3319163139457,
-    "pf": 1.3417259266213917,
-    "win_rate": 0.28046594982078854,
-    "avg_win": 2.0655959341895564,
-    "avg_loss": 0.6000816553478935,
-    "expectancy": 0.14755014171771763,
-    "avg_value": 0.9784812222845385,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 55.55427092602605,
-    "max_open": 2
-   },
-   "full_slot": 164.66595815697286,
-   "yearly": {
-    "2024": 232.26584607296405,
-    "2025": 101.20513644836129,
-    "2026": -4.139066207379671
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N103",
@@ -3637,28 +3324,7 @@
     "max_open": 2
    },
    "year1_slot": 107.84614410258594,
-   "full": {
-    "trades": 1874,
-    "net_r": 258.17545621597577,
-    "pf": 1.3171436715560179,
-    "win_rate": 0.2892209178228389,
-    "avg_win": 1.9783028036106416,
-    "avg_loss": 0.6111596571629069,
-    "expectancy": 0.13776705240980563,
-    "avg_value": 1.0015199404297814,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 59.62720450566604,
-    "max_open": 2
-   },
-   "full_slot": 129.08772810798789,
-   "yearly": {
-    "2024": 215.69228820517188,
-    "2025": 51.41891948595795,
-    "2026": -8.935751475154035
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N105",
@@ -3761,7 +3427,7 @@
     "2025": 76.97260826391516,
     "2026": 4.033256004717753
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "survived, short of goal",
    "round": 6
   },
   {
@@ -3795,28 +3461,7 @@
     "max_open": 1
    },
    "year1_slot": 105.23385488780181,
-   "full": {
-    "trades": 525,
-    "net_r": 189.34891841386658,
-    "pf": 2.0197261916949842,
-    "win_rate": 0.29523809523809524,
-    "avg_win": 2.419580376824076,
-    "avg_loss": 0.5018541621455814,
-    "expectancy": 0.360664606502603,
-    "avg_value": 0.949059175814498,
-    "worst": -0.96652057171966,
-    "best": 43.0729679359957,
-    "max_dd": 14.864631343607698,
-    "max_open": 1
-   },
-   "full_slot": 189.34891841386658,
-   "yearly": {
-    "2024": 105.23385488780181,
-    "2025": 60.22010965015923,
-    "2026": 23.894953875905518
-   },
-   "status": "over +160R a slot, every year positive",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N108",
@@ -3902,7 +3547,7 @@
     "2025": 94.7588205216984,
     "2026": 3.2259363095984757
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "survived, short of goal",
    "round": 6
   },
   {
@@ -3933,28 +3578,7 @@
     "max_open": 2
    },
    "year1_slot": 110.2741304464746,
-   "full": {
-    "trades": 2735,
-    "net_r": 283.59421631244334,
-    "pf": 1.2465832023248042,
-    "win_rate": 0.2639853747714808,
-    "avg_win": 1.985719744113965,
-    "avg_loss": 0.571334048155906,
-    "expectancy": 0.1036907555072919,
-    "avg_value": 0.9465262128022697,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 86.31621176169074,
-    "max_open": 2
-   },
-   "full_slot": 141.79710815622167,
-   "yearly": {
-    "2024": 220.5482608929492,
-    "2025": 101.48814641848469,
-    "2026": -38.442190998990526
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N111",
@@ -3984,28 +3608,7 @@
     "max_open": 3
    },
    "year1_slot": 110.4748524969087,
-   "full": {
-    "trades": 3702,
-    "net_r": 491.9097519719391,
-    "pf": 1.312369928209756,
-    "win_rate": 0.2709346299297677,
-    "avg_win": 2.060494938171997,
-    "avg_loss": 0.5834630126026581,
-    "expectancy": 0.1328767563403401,
-    "avg_value": 0.9578037485364651,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 100.91940991222623,
-    "max_open": 3
-   },
-   "full_slot": 163.9699173239797,
-   "yearly": {
-    "2024": 331.4245574907261,
-    "2025": 181.33338017192494,
-    "2026": -20.848185690711865
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N112",
@@ -4065,28 +3668,7 @@
     "max_open": 2
    },
    "year1_slot": 96.09986707439296,
-   "full": {
-    "trades": 2751,
-    "net_r": 253.03756451178702,
-    "pf": 1.2134559515841346,
-    "win_rate": 0.26608505997818976,
-    "avg_win": 1.9651226689373296,
-    "avg_loss": 0.5871383007183448,
-    "expectancy": 0.09198021247247802,
-    "avg_value": 0.9711958064879278,
-    "worst": -1.0,
-    "best": 25.036248681143526,
-    "max_dd": 103.5774308566701,
-    "max_open": 2
-   },
-   "full_slot": 126.51878225589351,
-   "yearly": {
-    "2024": 192.19973414878592,
-    "2025": 90.05801470164914,
-    "2026": -29.22018433864808
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N114",
@@ -4116,28 +3698,7 @@
     "max_open": 3
    },
    "year1_slot": 104.58473581745882,
-   "full": {
-    "trades": 3829,
-    "net_r": 440.42655338053663,
-    "pf": 1.2694036912517226,
-    "win_rate": 0.2682162444502481,
-    "avg_win": 2.020688017184725,
-    "avg_loss": 0.5834475518444596,
-    "expectancy": 0.1150239105198581,
-    "avg_value": 0.9690067979367026,
-    "worst": -1.0,
-    "best": 43.0729679359957,
-    "max_dd": 116.62169367302073,
-    "max_open": 3
-   },
-   "full_slot": 146.80885112684555,
-   "yearly": {
-    "2024": 313.7542074523764,
-    "2025": 164.9395651587724,
-    "2026": -38.26721923061222
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N115",
@@ -4189,7 +3750,7 @@
     "2025": 76.92886655060829,
     "2026": 2.7041012832419895
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "over +208R a slot, every year positive",
    "round": 6
   },
   {
@@ -4222,28 +3783,7 @@
     "max_open": 1
    },
    "year1_slot": 109.68319580402246,
-   "full": {
-    "trades": 1124,
-    "net_r": 178.76545345944726,
-    "pf": 1.3375302802762057,
-    "win_rate": 0.25533807829181493,
-    "avg_win": 2.4682695235299406,
-    "avg_loss": 0.6327692948550127,
-    "expectancy": 0.15904399773972175,
-    "avg_value": 0.9575602568924506,
-    "worst": -1.0,
-    "best": 30.419524190411906,
-    "max_dd": 37.393560477673816,
-    "max_open": 1
-   },
-   "full_slot": 178.76545345944726,
-   "yearly": {
-    "2024": 109.68319580402245,
-    "2025": 72.09677612562824,
-    "2026": -3.014518470203448
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N117",
@@ -4275,28 +3815,7 @@
     "max_open": 1
    },
    "year1_slot": 103.67723177836896,
-   "full": {
-    "trades": 1108,
-    "net_r": 165.9839836565269,
-    "pf": 1.3090920420634893,
-    "win_rate": 0.25902527075812276,
-    "avg_win": 2.4494390983010614,
-    "avg_loss": 0.6540865256466232,
-    "expectancy": 0.14980503940119758,
-    "avg_value": 0.967626133722425,
-    "worst": -1.0,
-    "best": 21.101600384539278,
-    "max_dd": 44.16076854762804,
-    "max_open": 1
-   },
-   "full_slot": 165.9839836565269,
-   "yearly": {
-    "2024": 103.67723177836898,
-    "2025": 78.14457897748028,
-    "2026": -15.837827099322366
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N118",
@@ -4329,28 +3848,7 @@
     "max_open": 1
    },
    "year1_slot": 112.67859316986588,
-   "full": {
-    "trades": 869,
-    "net_r": 167.91615309581073,
-    "pf": 1.4175546949037314,
-    "win_rate": 0.2715765247410817,
-    "avg_win": 2.415499359707438,
-    "avg_loss": 0.6352949380649994,
-    "expectancy": 0.1932291750239479,
-    "avg_value": 0.9357408193744723,
-    "worst": -1.0,
-    "best": 24.44390177894422,
-    "max_dd": 30.939557534880947,
-    "max_open": 1
-   },
-   "full_slot": 167.91615309581073,
-   "yearly": {
-    "2024": 112.67859316986586,
-    "2025": 63.83103017874828,
-    "2026": -8.593470252803394
-   },
-   "status": "killed, 2026 negative",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N119",
@@ -4435,28 +3933,7 @@
     "max_open": 1
    },
    "year1_slot": 95.19402549622302,
-   "full": {
-    "trades": 1058,
-    "net_r": 149.1058254571442,
-    "pf": 1.3189907609932623,
-    "win_rate": 0.2627599243856333,
-    "avg_win": 2.2177544751600204,
-    "avg_loss": 0.5992691264581301,
-    "expectancy": 0.14093178209559942,
-    "avg_value": 0.9958764673705298,
-    "worst": -1.0,
-    "best": 25.05583030863547,
-    "max_dd": 31.148937136935203,
-    "max_open": 1
-   },
-   "full_slot": 149.1058254571442,
-   "yearly": {
-    "2024": 95.19402549622302,
-    "2025": 45.17801541452018,
-    "2026": 8.733784546400997
-   },
-   "status": "survived, short of goal",
-   "round": 6
+   "status": "killed"
   },
   {
    "key": "N121",
@@ -4560,7 +4037,7 @@
     "2025": 65.13570016315738,
     "2026": 12.934229670358372
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "survived, short of goal",
    "round": 6
   },
   {
@@ -4769,7 +4246,7 @@
     "2025": 64.99103423472651,
     "2026": 13.202356459064195
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "over +208R a slot, every year positive",
    "round": 7
   },
   {
@@ -4804,28 +4281,7 @@
     "max_open": 1
    },
    "year1_slot": 101.81309867194909,
-   "full": {
-    "trades": 881,
-    "net_r": 170.76485856993165,
-    "pf": 1.4754327859735383,
-    "win_rate": 0.2792281498297389,
-    "avg_win": 2.154238077162523,
-    "avg_loss": 0.5656341864756678,
-    "expectancy": 0.19383071347324818,
-    "avg_value": 0.987859853450002,
-    "worst": -1.0,
-    "best": 25.05583030863547,
-    "max_dd": 30.179541451436677,
-    "max_open": 1
-   },
-   "full_slot": 170.76485856993165,
-   "yearly": {
-    "2024": 101.8130986719491,
-    "2025": 58.8070739872392,
-    "2026": 10.144685910743338
-   },
-   "status": "over +160R a slot, every year positive",
-   "round": 7
+   "status": "killed"
   },
   {
    "key": "N128",
@@ -4859,28 +4315,7 @@
     "max_open": 1
    },
    "year1_slot": 99.94183296401121,
-   "full": {
-    "trades": 870,
-    "net_r": 175.81167538791524,
-    "pf": 1.4565643913426285,
-    "win_rate": 0.271264367816092,
-    "avg_win": 2.3766397765436524,
-    "avg_loss": 0.6073743089532913,
-    "expectancy": 0.20208238550335086,
-    "avg_value": 1.0107471047505887,
-    "worst": -1.0,
-    "best": 25.92574382771471,
-    "max_dd": 32.35722743789486,
-    "max_open": 1
-   },
-   "full_slot": 175.81167538791524,
-   "yearly": {
-    "2024": 99.94183296401121,
-    "2025": 61.536424861203656,
-    "2026": 14.333417562700385
-   },
-   "status": "over +160R a slot, every year positive",
-   "round": 7
+   "status": "killed"
   },
   {
    "key": "N129",
@@ -4930,7 +4365,7 @@
     "2025": 75.07645325858459,
     "2026": 14.924509973414494
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "over +208R a slot, every year positive",
    "round": 7
   },
   {
@@ -4995,28 +4430,7 @@
     "max_open": 1
    },
    "year1_slot": 104.15538598039878,
-   "full": {
-    "trades": 963,
-    "net_r": 168.5525609312732,
-    "pf": 1.4211159982777397,
-    "win_rate": 0.26064382139148495,
-    "avg_win": 2.266154011313908,
-    "avg_loss": 0.5621518200962328,
-    "expectancy": 0.1750286198663273,
-    "avg_value": 0.9865056808005223,
-    "worst": -0.9663107540385435,
-    "best": 43.0729679359957,
-    "max_dd": 29.834239350659033,
-    "max_open": 1
-   },
-   "full_slot": 168.5525609312732,
-   "yearly": {
-    "2024": 104.15538598039876,
-    "2025": 72.76815608959538,
-    "2026": -8.370981138720936
-   },
-   "status": "killed, 2026 negative",
-   "round": 7
+   "status": "killed"
   },
   {
    "key": "N132",
@@ -5069,7 +4483,7 @@
     "2025": 51.95866625779151,
     "2026": 2.415439482942359
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "survived, short of goal",
    "round": 7
   },
   {
@@ -5327,28 +4741,7 @@
     "max_open": 1
    },
    "year1_slot": 104.28491643464542,
-   "full": {
-    "trades": 555,
-    "net_r": 224.36540063167962,
-    "pf": 2.065753759332619,
-    "win_rate": 0.2918918918918919,
-    "avg_win": 2.6844946897645956,
-    "avg_loss": 0.5356812700004704,
-    "expectancy": 0.40426198312014344,
-    "avg_value": 0.9484006247388008,
-    "worst": -0.96652057171966,
-    "best": 43.0729679359957,
-    "max_dd": 13.384921531558348,
-    "max_open": 1
-   },
-   "full_slot": 224.36540063167962,
-   "yearly": {
-    "2024": 104.28491643464542,
-    "2025": 84.15857151167435,
-    "2026": 35.92191268535987
-   },
-   "status": "over +160R a slot, every year positive",
-   "round": 7
+   "status": "killed"
   },
   {
    "key": "N140",
@@ -5402,8 +4795,1035 @@
     "2025": 72.80532242136474,
     "2026": 9.9556203976994
    },
-   "status": "over +160R a slot, every year positive",
+   "status": "over +208R a slot, every year positive",
    "round": 7
+  },
+  {
+   "key": "N141",
+   "name": "Keltner EMA30: puts always, calls with the day",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "Puts paid every year; calls paid in 2024 and lost after. Keep the puts and take a call only on an up day.",
+   "rules": "Puts on every break of the lower line; a call on a break of the upper line only while the move since the open is up.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "day",
+      0.0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 382,
+    "net_r": 138.1614277250148,
+    "pf": 1.8693422400280761,
+    "win_rate": 0.2801047120418848,
+    "avg_win": 2.776521702293583,
+    "avg_loss": 0.5779141615287221,
+    "expectancy": 0.36167913017019576,
+    "avg_value": 0.6700389374969776,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 12.823168513147792,
+    "max_open": 1
+   },
+   "year1_slot": 138.1614277250148,
+   "full": {
+    "trades": 1087,
+    "net_r": 224.5017307233923,
+    "pf": 1.4965802798073178,
+    "win_rate": 0.27138914443422263,
+    "avg_win": 2.2935500768741135,
+    "avg_loss": 0.5708277044879686,
+    "expectancy": 0.20653333093228363,
+    "avg_value": 0.9287196064431874,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 30.801804669079786,
+    "max_open": 1
+   },
+   "full_slot": 224.5017307233923,
+   "yearly": {
+    "2024": 138.1614277250148,
+    "2025": 76.52839092968662,
+    "2026": 9.811912068690868
+   },
+   "status": "over +208R a slot, every year positive",
+   "round": 8
+  },
+  {
+   "key": "N142",
+   "name": "Keltner EMA30: puts always, calls on clear up days",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "A stricter bar for calls: the day must already be up half a standard deviation.",
+   "rules": "Puts on every break of the lower line; a call only while the standardised move since the open is above +0.5.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "day",
+      0.5
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 349,
+    "net_r": 136.98080904024863,
+    "pf": 1.985153508660236,
+    "win_rate": 0.3008595988538682,
+    "avg_win": 2.6288185768576753,
+    "avg_loss": 0.5698571374172426,
+    "expectancy": 0.3924951548431193,
+    "avg_value": 0.6822185656857641,
+    "worst": -0.9836478340880336,
+    "best": 43.0729679359957,
+    "max_dd": 11.699837232128445,
+    "max_open": 1
+   },
+   "year1_slot": 136.98080904024863,
+   "full": {
+    "trades": 1002,
+    "net_r": 228.42196329056742,
+    "pf": 1.5591745290150578,
+    "win_rate": 0.282435129740519,
+    "avg_win": 2.250602387699943,
+    "avg_loss": 0.568148139678048,
+    "expectancy": 0.2279660312281112,
+    "avg_value": 0.9460771479536298,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 24.149344148404197,
+    "max_open": 1
+   },
+   "full_slot": 228.42196329056742,
+   "yearly": {
+    "2024": 136.9808090402486,
+    "2025": 75.96592513296434,
+    "2026": 15.47522911735444
+   },
+   "status": "over +208R a slot, every year positive",
+   "round": 8
+  },
+  {
+   "key": "N143",
+   "name": "Keltner EMA30: puts always, calls above the 50-session average",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "Calls in an uptrend only (Faber's 10-month rule on a shorter clock).",
+   "rules": "Puts on every break of the lower line; a call only when the prior close is above the mean of the 50 closes before it.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "trend",
+      50
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 358,
+    "net_r": 118.27753724038874,
+    "pf": 1.7920284313369754,
+    "win_rate": 0.2709497206703911,
+    "avg_win": 2.7588917648403397,
+    "avg_loss": 0.5721646128318938,
+    "expectancy": 0.33038418223572275,
+    "avg_value": 0.6446228275846891,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 19.26964424032529,
+    "max_open": 1
+   },
+   "year1_slot": 118.27753724038874,
+   "status": "killed"
+  },
+  {
+   "key": "N144",
+   "name": "Keltner EMA30: puts always, calls when VXN is calm",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "Calm markets drift up; calls bought in fear meet mean reversion.",
+   "rules": "Puts on every break of the lower line; a call only on sessions whose prior VXN close is below its median of the 20 sessions before.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "calm",
+      20
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 296,
+    "net_r": 117.94198896010268,
+    "pf": 1.96698991251696,
+    "win_rate": 0.2635135135135135,
+    "avg_win": 3.075771254426286,
+    "avg_loss": 0.559487013234622,
+    "expectancy": 0.3984526654057523,
+    "avg_value": 0.6626914963919932,
+    "worst": -0.9551569937979126,
+    "best": 43.0729679359957,
+    "max_dd": 14.687057689563105,
+    "max_open": 1
+   },
+   "year1_slot": 117.94198896010268,
+   "status": "killed"
+  },
+  {
+   "key": "N145",
+   "name": "Keltner EMA30: calls at 2.5 ATR, puts at 2 ATR",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "A threshold per side: a call must break a wider band than a put.",
+   "rules": "A close above EMA30 + 2.5 x ATR14 buys the call, below EMA30 - 2 x ATR14 the put; sell on a close back through EMA30, or 15:30. Re-arm inside the 2-ATR band.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "ema": 30
+   },
+   "year1": {
+    "trades": 343,
+    "net_r": 136.10655828960114,
+    "pf": 1.9501551399571464,
+    "win_rate": 0.2886297376093295,
+    "avg_win": 2.821749764834884,
+    "avg_loss": 0.5870765099551325,
+    "expectancy": 0.3968121232932978,
+    "avg_value": 0.6738698860216116,
+    "worst": -0.997500480272785,
+    "best": 43.0729679359957,
+    "max_dd": 15.344462640855554,
+    "max_open": 1
+   },
+   "year1_slot": 136.10655828960114,
+   "full": {
+    "trades": 970,
+    "net_r": 235.68513198869422,
+    "pf": 1.587118383671584,
+    "win_rate": 0.27422680412371137,
+    "avg_win": 2.395158138565357,
+    "avg_loss": 0.5702087114626287,
+    "expectancy": 0.2429743628749425,
+    "avg_value": 0.922230931331412,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 23.1711525936918,
+    "max_open": 1
+   },
+   "full_slot": 235.68513198869422,
+   "yearly": {
+    "2024": 136.10655828960114,
+    "2025": 83.3461223396658,
+    "2026": 16.23245135942725
+   },
+   "status": "over +208R a slot, every year positive",
+   "round": 8
+  },
+  {
+   "key": "N146",
+   "name": "Keltner EMA30: puts always, calls with the day and out of chop",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "N141 with N140's filter on the calls too.",
+   "rules": "Puts on every break of the lower line; a call only while the day is up and the 14-candle Choppiness Index is under 50.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "day",
+      0.0
+     ],
+     [
+      "chop",
+      50.0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 375,
+    "net_r": 130.70179477837425,
+    "pf": 1.8390896126448661,
+    "win_rate": 0.28,
+    "avg_win": 2.7282665528902914,
+    "avg_loss": 0.5769118269448381,
+    "expectancy": 0.348538119408998,
+    "avg_value": 0.6691360967364443,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 12.463059363385668,
+    "max_open": 1
+   },
+   "year1_slot": 130.70179477837425,
+   "full": {
+    "trades": 1052,
+    "net_r": 226.70016263088957,
+    "pf": 1.5207569075242289,
+    "win_rate": 0.27566539923954375,
+    "avg_win": 2.282856392675663,
+    "avg_loss": 0.5712968389042684,
+    "expectancy": 0.21549445117004712,
+    "avg_value": 0.9253169955147287,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 30.17197236716717,
+    "max_open": 1
+   },
+   "full_slot": 226.70016263088957,
+   "yearly": {
+    "2024": 130.70179477837425,
+    "2025": 81.17581570320047,
+    "2026": 14.822552149314877
+   },
+   "status": "over +208R a slot, every year positive",
+   "round": 8
+  },
+  {
+   "key": "N147",
+   "name": "Keltner EMA30 with the day and out of chop",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "N126's and N140's filters together, both sides.",
+   "rules": "N115's rules; each entry needs the day moving its way and the Choppiness Index under 50.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "day",
+      0.0
+     ],
+     [
+      "chop",
+      50.0
+     ]
+    ],
+    "puts": [
+     [
+      "day",
+      0.0
+     ],
+     [
+      "chop",
+      50.0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 354,
+    "net_r": 124.06707052676295,
+    "pf": 1.853328357398685,
+    "win_rate": 0.288135593220339,
+    "avg_win": 2.6417550647643564,
+    "avg_loss": 0.5769521669809576,
+    "expectancy": 0.3504719506405733,
+    "avg_value": 0.6691427221629601,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 13.299475478910965,
+    "max_open": 1
+   },
+   "year1_slot": 124.06707052676295,
+   "full": {
+    "trades": 977,
+    "net_r": 204.48196515599568,
+    "pf": 1.5093855819450324,
+    "win_rate": 0.27942681678607983,
+    "avg_win": 2.219452793178813,
+    "avg_loss": 0.5702111468491765,
+    "expectancy": 0.20929576781575812,
+    "avg_value": 0.9346513288010668,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 33.460778566409516,
+    "max_open": 1
+   },
+   "full_slot": 204.48196515599568,
+   "yearly": {
+    "2024": 124.06707052676295,
+    "2025": 60.58492716558126,
+    "2026": 19.82996746365149
+   },
+   "status": "survived, short of goal",
+   "round": 8
+  },
+  {
+   "key": "N148",
+   "name": "One slot: three speeds, each with the day and out of chop",
+   "source": "N129 with N140's filter",
+   "idea": "N129, the best per slot with every year positive in round 7, with the choppiness filter on every channel.",
+   "rules": "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option; each entry needs the day moving its way and the Choppiness Index under 50. A signal that finds every slot taken is skipped; at the same minute the playbook listed first wins. Options 0.25 expected moves out of the money, sold by 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25,
+    "max_open": 1
+   },
+   "params": {},
+   "year1": {
+    "trades": 370,
+    "net_r": 127.62690998478026,
+    "pf": 1.837030703178471,
+    "win_rate": 0.28378378378378377,
+    "avg_win": 2.6676446737319486,
+    "avg_loss": 0.5753803047436766,
+    "expectancy": 0.3449375945534601,
+    "avg_value": 0.6782523740778204,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 13.40046184291745,
+    "max_open": 1
+   },
+   "year1_slot": 127.62690998478026,
+   "full": {
+    "trades": 1021,
+    "net_r": 232.67108693383994,
+    "pf": 1.5547179526735835,
+    "win_rate": 0.2781586679725759,
+    "avg_win": 2.296166997898375,
+    "avg_loss": 0.5691185080994552,
+    "expectancy": 0.22788549161002933,
+    "avg_value": 0.943586879191167,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 27.61257072409458,
+    "max_open": 1
+   },
+   "full_slot": 232.67108693383994,
+   "yearly": {
+    "2024": 127.62690998478024,
+    "2025": 77.98935174327184,
+    "2026": 27.054825205787893
+   },
+   "status": "over +208R a slot, every year positive",
+   "round": 8
+  },
+  {
+   "key": "N149",
+   "name": "One slot: three speeds, puts always, calls with the day",
+   "source": "N129 with N141's side rule",
+   "idea": "N129 filtered both sides by the day; filter only the calls.",
+   "rules": "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option: puts on every break, calls only while the day is up. A signal that finds every slot taken is skipped; at the same minute the playbook listed first wins. Options 0.25 expected moves out of the money, sold by 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25,
+    "max_open": 1
+   },
+   "params": {},
+   "year1": {
+    "trades": 412,
+    "net_r": 138.99511354892329,
+    "pf": 1.796517007686716,
+    "win_rate": 0.27184466019417475,
+    "avg_win": 2.7990959733149268,
+    "avg_loss": 0.581678784874495,
+    "expectancy": 0.3373667804585517,
+    "avg_value": 0.6778376563279283,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 14.730947047798807,
+    "max_open": 1
+   },
+   "year1_slot": 138.99511354892329,
+   "full": {
+    "trades": 1168,
+    "net_r": 238.49124094874696,
+    "pf": 1.4851378642742774,
+    "win_rate": 0.2696917808219178,
+    "avg_win": 2.31773339519887,
+    "avg_loss": 0.576312753269516,
+    "expectancy": 0.2041877062917354,
+    "avg_value": 0.939148711731483,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 29.996499960165096,
+    "max_open": 1
+   },
+   "full_slot": 238.49124094874696,
+   "yearly": {
+    "2024": 138.99511354892326,
+    "2025": 91.46232060875334,
+    "2026": 8.033806791070361
+   },
+   "status": "over +208R a slot, every year positive",
+   "round": 8
+  },
+  {
+   "key": "N150",
+   "name": "One slot: three speeds, puts only",
+   "source": "N139 on N129's three channels",
+   "idea": "N139 (puts only) failed the new 2024 line by trading too little; three channels give it more breaks.",
+   "rules": "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option and buy puts only. A signal that finds every slot taken is skipped; at the same minute the playbook listed first wins. Options 0.25 expected moves out of the money, sold by 15:30.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25,
+    "max_open": 1
+   },
+   "params": {},
+   "year1": {
+    "trades": 215,
+    "net_r": 103.24896000994454,
+    "pf": 2.2056212824883157,
+    "win_rate": 0.2744186046511628,
+    "avg_win": 3.201501517965854,
+    "avg_loss": 0.5489719842951337,
+    "expectancy": 0.48022772097648625,
+    "avg_value": 0.7074499065912156,
+    "worst": -0.9551569937979126,
+    "best": 43.0729679359957,
+    "max_dd": 10.503148355417483,
+    "max_open": 1
+   },
+   "year1_slot": 103.24896000994454,
+   "status": "killed"
+  },
+  {
+   "key": "N151",
+   "name": "Keltner EMA30 when options are cheap",
+   "source": "Variance risk premium",
+   "idea": "The variance risk premium (Bollerslev, Tauchen & Zhou 2009; Carr & Wu 2009): implied volatility usually sits above realised. Buy options only when it sits less so.",
+   "rules": "N115's rules, only on sessions whose VXN over 20-session realised volatility is below its median of the 60 sessions before.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "vrp",
+      60
+     ]
+    ],
+    "puts": [
+     [
+      "vrp",
+      60
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 237,
+    "net_r": 28.92104198046467,
+    "pf": 1.2867708874009316,
+    "win_rate": 0.26582278481012656,
+    "avg_win": 2.0598687679139953,
+    "avg_loss": 0.5796016689546958,
+    "expectancy": 0.12202971299774122,
+    "avg_value": 0.6712058603107016,
+    "worst": -1.0,
+    "best": 11.74668496012207,
+    "max_dd": 13.555293634736017,
+    "max_open": 1
+   },
+   "year1_slot": 28.92104198046467,
+   "status": "killed"
+  },
+  {
+   "key": "N152",
+   "name": "Keltner EMA30 at a low IV rank",
+   "source": "IV rank",
+   "idea": "Options desks' IV rank: buy premium when implied volatility is low in its one-year range.",
+   "rules": "N115's rules, only on sessions whose VXN sits in the lower half of its range over the last 252 sessions.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "ivrank",
+      252
+     ]
+    ],
+    "puts": [
+     [
+      "ivrank",
+      252
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 347,
+    "net_r": 110.71359149716724,
+    "pf": 1.7682801661326564,
+    "win_rate": 0.276657060518732,
+    "avg_win": 2.6543681669869095,
+    "avg_loss": 0.5741265041178328,
+    "expectancy": 0.3190593414903955,
+    "avg_value": 0.6288656985571786,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 17.434178189887888,
+    "max_open": 1
+   },
+   "year1_slot": 110.71359149716724,
+   "status": "killed"
+  },
+  {
+   "key": "N153",
+   "name": "Keltner EMA30 with VXN's last move",
+   "source": "VIX direction",
+   "idea": "Volatility falls as stocks rise: a falling VXN favours calls, a rising one puts.",
+   "rules": "N115's rules; a call only on sessions whose prior VXN close fell, a put only when it rose.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "vxn",
+      0
+     ]
+    ],
+    "puts": [
+     [
+      "vxn",
+      0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 200,
+    "net_r": 88.53405296258788,
+    "pf": 2.0445806686333143,
+    "win_rate": 0.295,
+    "avg_win": 2.937112626497772,
+    "avg_loss": 0.6011034893672389,
+    "expectancy": 0.4426702648129394,
+    "avg_value": 0.6777321631796852,
+    "worst": -0.9551569937979126,
+    "best": 18.225814378013673,
+    "max_dd": 9.617928606921076,
+    "max_open": 1
+   },
+   "year1_slot": 88.53405296258788,
+   "status": "killed"
+  },
+  {
+   "key": "N154",
+   "name": "Keltner EMA30 with the opening drive",
+   "source": "Opening drive",
+   "idea": "The first half hour predicts the rest of the day (Gao, Han, Li & Zhou 2018).",
+   "rules": "N115's rules; a call only when the 10:00 close is above the 09:30 open, a put only when below.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "drive",
+      0
+     ]
+    ],
+    "puts": [
+     [
+      "drive",
+      0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 254,
+    "net_r": 96.79256462709891,
+    "pf": 1.9829915709795685,
+    "win_rate": 0.29133858267716534,
+    "avg_win": 2.6386473514441797,
+    "avg_loss": 0.547040774332058,
+    "expectancy": 0.3810730890830666,
+    "avg_value": 0.709874633427163,
+    "worst": -0.9260332720013756,
+    "best": 43.0729679359957,
+    "max_dd": 10.831870317433754,
+    "max_open": 1
+   },
+   "year1_slot": 96.79256462709891,
+   "status": "killed"
+  },
+  {
+   "key": "N155",
+   "name": "Keltner EMA30 outside yesterday's range",
+   "source": "Prior-day range",
+   "idea": "A break that also clears the prior day's range is a range expansion, not noise.",
+   "rules": "N115's rules; a call only on a close above the previous session's high, a put only below its low.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "range",
+      0
+     ]
+    ],
+    "puts": [
+     [
+      "range",
+      0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 220,
+    "net_r": 66.06025083025477,
+    "pf": 1.6908896360467838,
+    "win_rate": 0.29545454545454547,
+    "avg_win": 2.4873302179061763,
+    "avg_loss": 0.6168787957009463,
+    "expectancy": 0.300273867410249,
+    "avg_value": 0.6847744403556044,
+    "worst": -0.9836478340880336,
+    "best": 18.225814378013673,
+    "max_dd": 12.046309879027966,
+    "max_open": 1
+   },
+   "year1_slot": 66.06025083025477,
+   "status": "killed"
+  },
+  {
+   "key": "N156",
+   "name": "Keltner EMA30 with the overnight gap",
+   "source": "Gap and go",
+   "idea": "Gap and go: trade in the direction the market opened.",
+   "rules": "N115's rules; a call only after an open above the prior close, a put only after one below.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "gap",
+      0
+     ]
+    ],
+    "puts": [
+     [
+      "gap",
+      0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 206,
+    "net_r": 68.40988164076897,
+    "pf": 1.8510542890849695,
+    "win_rate": 0.32524271844660196,
+    "avg_win": 2.2207819952652197,
+    "avg_loss": 0.5782914535395739,
+    "expectancy": 0.3320868040814028,
+    "avg_value": 0.6760056767512008,
+    "worst": -0.9542032087715934,
+    "best": 18.225814378013673,
+    "max_dd": 11.703399816507769,
+    "max_open": 1
+   },
+   "year1_slot": 68.40988164076897,
+   "status": "killed"
+  },
+  {
+   "key": "N157",
+   "name": "Keltner EMA30: puts always, calls at the turn of the month",
+   "source": "Turn of the month",
+   "idea": "The turn-of-the-month effect (Ariel 1987; Lakonishok & Smidt 1988): most of the market's gains come around month ends.",
+   "rules": "Puts on every break of the lower line; a call only on the last session of a month or the first three of the next.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "tom",
+      0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 242,
+    "net_r": 111.87005552852943,
+    "pf": 2.1676336036368875,
+    "win_rate": 0.2809917355371901,
+    "avg_win": 3.0541068761671517,
+    "avg_loss": 0.55062765546458,
+    "expectancy": 0.46227295672946045,
+    "avg_value": 0.6998940273278867,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 11.517275042046066,
+    "max_open": 1
+   },
+   "year1_slot": 111.87005552852943,
+   "status": "killed"
+  },
+  {
+   "key": "N158",
+   "name": "Keltner EMA30 with the day, sold by 15:00",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "N126 with N132's earlier exit, which kept every year positive.",
+   "rules": "N126's rules, entries to 14:55 and every option sold by 15:00.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "window_end": "14:55",
+    "exit_time": "15:00",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "day",
+      0.0
+     ]
+    ],
+    "puts": [
+     [
+      "day",
+      0.0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 373,
+    "net_r": 120.0907779799845,
+    "pf": 1.820783100836703,
+    "win_rate": 0.29222520107238603,
+    "avg_win": 2.444066217605639,
+    "avg_loss": 0.5542137868902659,
+    "expectancy": 0.3219591902948646,
+    "avg_value": 0.673626985589442,
+    "worst": -1.0,
+    "best": 29.289721703521842,
+    "max_dd": 14.95358102585682,
+    "max_open": 1
+   },
+   "year1_slot": 120.0907779799845,
+   "full": {
+    "trades": 1041,
+    "net_r": 172.1130327141878,
+    "pf": 1.4250415950822977,
+    "win_rate": 0.2814601344860711,
+    "avg_win": 1.9694376906572226,
+    "avg_loss": 0.5413532227919499,
+    "expectancy": 0.16533432537385956,
+    "avg_value": 0.9426084404139913,
+    "worst": -1.0,
+    "best": 29.289721703521842,
+    "max_dd": 34.062893756953684,
+    "max_open": 1
+   },
+   "full_slot": 172.1130327141878,
+   "yearly": {
+    "2024": 120.0907779799845,
+    "2025": 43.86534251393347,
+    "2026": 8.156912220269835
+   },
+   "status": "survived, short of goal",
+   "round": 8
+  },
+  {
+   "key": "N159",
+   "name": "Keltner EMA30, monthly-expiration days skipped",
+   "source": "Expiration pinning",
+   "idea": "Pinning: on monthly expiration days, hedging of large open interest holds the price near strikes (Ni, Pearson & Poteshman 2005).",
+   "rules": "N115's rules, no entries on the third Friday of the month.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "opex",
+      0
+     ]
+    ],
+    "puts": [
+     [
+      "opex",
+      0
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 377,
+    "net_r": 128.31287311525926,
+    "pf": 1.820242030319898,
+    "win_rate": 0.2838196286472148,
+    "avg_win": 2.6611758326307835,
+    "avg_loss": 0.5793812628749426,
+    "expectancy": 0.3403524485815896,
+    "avg_value": 0.6649637204544405,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 22.314980290255818,
+    "max_open": 1
+   },
+   "year1_slot": 128.31287311525926,
+   "full": {
+    "trades": 1080,
+    "net_r": 206.01186345075823,
+    "pf": 1.4571469884185615,
+    "win_rate": 0.275,
+    "avg_win": 2.210972195888283,
+    "avg_loss": 0.5755387978647022,
+    "expectancy": 0.19075172541736873,
+    "avg_value": 0.9159011950401363,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 30.029880926179317,
+    "max_open": 1
+   },
+   "full_slot": 206.01186345075823,
+   "yearly": {
+    "2024": 128.31287311525926,
+    "2025": 77.75924079971004,
+    "2026": -0.060250464211108024
+   },
+   "status": "killed, 2026 negative",
+   "round": 8
+  },
+  {
+   "key": "N160",
+   "name": "Keltner EMA30: puts always, calls with the day above the 50-session average",
+   "source": "Round 7's N115 (Keltner on EMA30), each side on its own rules",
+   "idea": "Two conditions for a call: an up day in an uptrend.",
+   "rules": "Puts on every break of the lower line; a call only while the day is up and the prior close is above its 50-session mean.",
+   "kind": "bought single",
+   "spec": {
+    "window_start": "10:00",
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {
+    "base": "keltner",
+    "ema": 30,
+    "calls": [
+     [
+      "day",
+      0.0
+     ],
+     [
+      "trend",
+      50
+     ]
+    ]
+   },
+   "year1": {
+    "trades": 348,
+    "net_r": 119.6888535604043,
+    "pf": 1.8202400017935925,
+    "win_rate": 0.27011494252873564,
+    "avg_win": 2.8256187413630705,
+    "avg_loss": 0.5744854650697807,
+    "expectancy": 0.3439334872425411,
+    "avg_value": 0.6474673879960271,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 15.750790926495512,
+    "max_open": 1
+   },
+   "year1_slot": 119.6888535604043,
+   "full": {
+    "trades": 939,
+    "net_r": 194.16902133659053,
+    "pf": 1.5028229961450366,
+    "win_rate": 0.2673056443024494,
+    "avg_win": 2.3120590440456317,
+    "avg_loss": 0.5612758702309055,
+    "expectancy": 0.2067827703265075,
+    "avg_value": 0.8796684230140022,
+    "worst": -1.0,
+    "best": 43.0729679359957,
+    "max_dd": 30.801804669079786,
+    "max_open": 1
+   },
+   "full_slot": 194.16902133659053,
+   "yearly": {
+    "2024": 119.68885356040428,
+    "2025": 49.871617502872624,
+    "2026": 24.60855027331366
+   },
+   "status": "survived, short of goal",
+   "round": 8
   }
  ]
 }

@@ -1680,4 +1680,163 @@ STRATEGIES += [
         fn=filtered, params=dict(base=keltner, chop_max=50.0)),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 140
+
+# ---------------------------------------------------------------- round 8
+# The user's rules: kill +119.6R a slot in 2024 and goal +208R a slot (round 7's, 30% higher), every year positive.
+# N141-N160 were written as one batch before any of them ran, after round 7's results and its top 5's results by side
+# and year were known: on Keltner EMA30, calls made +32.7R in 2024 and lost 9.7R in 2025 and 33.9R in 2026, while
+# puts made money every year. So most give calls and puts their own rules: puts on every break, calls only when a
+# condition holds. Others try popular options-quant filters: the variance risk premium, IV rank, the turn of the
+# month, the overnight gap, the opening drive and monthly-expiration pinning.
+
+def realised_vol(d, n=20) -> np.ndarray:
+    """Per session: the annualised standard deviation of the last n daily log returns, from prior closes only."""
+    return (np.log(pd.Series(d["P"])).diff().rolling(n).std() * np.sqrt(252)).values
+
+
+def _gate(d, name, arg, side):
+    """One condition for one side (+1 calls, -1 puts); True where an entry is allowed. Session-level conditions use
+    only what is known before the session opens, except the opening drive, known from 10:00."""
+    col = lambda a: np.asarray(a, bool)[:, None]
+    v = pd.Series(d["vol"])  # VXN's prior close
+    with np.errstate(invalid="ignore"):
+        if name == "day":     # the move since the open is with the side, beyond arg standard deviations
+            z = z_move(d)
+            return z > arg if side > 0 else z < -arg
+        if name == "trend":   # prior close above (calls) / below (puts) the mean of the arg closes before it
+            t = trend_sign(d, arg)
+            return col(t > 0 if side > 0 else t < 0)
+        if name == "calm":    # VXN below the median of the arg sessions before it
+            return col(v < v.rolling(arg).median().shift(1))
+        if name == "chop":    # Choppiness Index under arg
+            return choppiness(d) < arg
+        if name == "ivrank":  # IV rank: VXN in the lower half of its range over the last arg sessions
+            lo, hi = v.rolling(arg).min(), v.rolling(arg).max()
+            return col((v - lo) / (hi - lo) < 0.5)
+        if name == "vrp":     # options cheap: VXN over 20-session realised vol below its median of the arg before
+            ratio = v / realised_vol(d)
+            return col(ratio < ratio.rolling(arg).median().shift(1))
+        if name == "vxn":     # VXN fell into the session (calls) / rose into it (puts)
+            return col(v < v.shift(1) if side > 0 else v > v.shift(1))
+        if name == "drive":   # the 10:00 close above (calls) / below (puts) the 09:30 open
+            m = morning_sign(d)
+            return col(m > 0 if side > 0 else m < 0)
+        if name == "range":   # beyond the previous session's high (calls) / low (puts)
+            H, L, _ = _prior_day(d)
+            return d["C"] > H if side > 0 else d["C"] < L
+        if name == "gap":     # opened above (calls) / below (puts) the prior close
+            return col(d["O"] > d["P"] if side > 0 else d["O"] < d["P"])
+        if name == "tom":     # the turn of the month: its last session and its first three
+            m = pd.Series(d["days"].to_period("M"))
+            return col((m.groupby(m).cumcount() < 3) | (m.groupby(m).cumcount(ascending=False) == 0))
+        if name == "opex":    # not a monthly expiration day (the third Friday)
+            days = d["days"]
+            return col(~((days.weekday == 4) & (days.day >= 15) & (days.day <= 21)))
+    raise ValueError(name)
+
+
+def sided(d, spec, base, calls=(), puts=(), **kw):
+    """Another family's signals with calls and puts on their own rules: `calls` and `puts` are each a tuple of
+    (condition, argument) pairs that must all hold for that side (see _gate), or None to drop the side."""
+    s = dict(base(d, spec, **kw))
+    for key, side, rules in (("long", 1, calls), ("short", -1, puts)):
+        if rules is None:
+            s[key] = np.zeros_like(s[key])
+        for name, arg in rules or ():
+            s[key] = s[key] & _gate(d, name, arg, side)
+    return s
+
+
+def keltner_wide_calls(d, spec, ema=30, call_mult=2.5, put_mult=2.0):
+    """Keltner with a wider band for calls: a long needs a close above EMA + call_mult x ATR14, a short a close below
+    EMA - put_mult x ATR14; out at an M5 close back through the EMA. Re-arms inside the narrower band."""
+    wide, narrow = keltner(d, spec, ema, call_mult), keltner(d, spec, ema, put_mult)
+    return dict(narrow, long=wide["long"])
+
+
+_K8 = "Round 7's N115 (Keltner on EMA30), each side on its own rules"
+_r8 = lambda key, name, idea, rules, source=_K8, fn=sided, params=None, **spec: _s(
+    key, name, source, idea, rules, fn, {"base": keltner, "ema": 30, **(params or {})}, **spec)
+DAY, CHOP = ("day", 0.0), ("chop", 50.0)
+KS8 = lambda key, ema, calls=(), puts=(): _m(key, f"Keltner 2 ATR (EMA{ema})", sided,
+                                             dict(base=keltner, ema=ema, calls=calls, puts=puts))
+_PUTS = "Puts on every break of the lower line"
+
+STRATEGIES += [
+    _r8("N141", "Keltner EMA30: puts always, calls with the day",
+        "Puts paid every year; calls paid in 2024 and lost after. Keep the puts and take a call only on an up day.",
+        f"{_PUTS}; a call on a break of the upper line only while the move since the open is up.",
+        params=dict(calls=(DAY,))),
+    _r8("N142", "Keltner EMA30: puts always, calls on clear up days",
+        "A stricter bar for calls: the day must already be up half a standard deviation.",
+        f"{_PUTS}; a call only while the standardised move since the open is above +0.5.",
+        params=dict(calls=(("day", 0.5),))),
+    _r8("N143", "Keltner EMA30: puts always, calls above the 50-session average",
+        "Calls in an uptrend only (Faber's 10-month rule on a shorter clock).",
+        f"{_PUTS}; a call only when the prior close is above the mean of the 50 closes before it.",
+        params=dict(calls=(("trend", 50),))),
+    _r8("N144", "Keltner EMA30: puts always, calls when VXN is calm",
+        "Calm markets drift up; calls bought in fear meet mean reversion.",
+        f"{_PUTS}; a call only on sessions whose prior VXN close is below its median of the 20 sessions before.",
+        params=dict(calls=(("calm", 20),))),
+    _s("N145", "Keltner EMA30: calls at 2.5 ATR, puts at 2 ATR", _K8,
+       "A threshold per side: a call must break a wider band than a put.",
+       "A close above EMA30 + 2.5 x ATR14 buys the call, below EMA30 - 2 x ATR14 the put; sell on a close back "
+       "through EMA30, or 15:30. Re-arm inside the 2-ATR band.", keltner_wide_calls, dict(ema=30)),
+    _r8("N146", "Keltner EMA30: puts always, calls with the day and out of chop",
+        "N141 with N140's filter on the calls too.",
+        f"{_PUTS}; a call only while the day is up and the 14-candle Choppiness Index is under 50.",
+        params=dict(calls=(DAY, CHOP))),
+    _r8("N147", "Keltner EMA30 with the day and out of chop", "N126's and N140's filters together, both sides.",
+        "N115's rules; each entry needs the day moving its way and the Choppiness Index under 50.",
+        params=dict(calls=(DAY, CHOP), puts=(DAY, CHOP))),
+    _cap("N148", "One slot: three speeds, each with the day and out of chop", "N129 with N140's filter",
+         "N129, the best per slot with every year positive in round 7, with the choppiness filter on every channel.",
+         "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option; each entry needs the day moving its way and the "
+         "Choppiness Index under 50. " + CAP_RULE, 1,
+         *(KS8(f"N148{c}", e, (DAY, CHOP), (DAY, CHOP)) for c, e in zip("abc", (30, 40, 20)))),
+    _cap("N149", "One slot: three speeds, puts always, calls with the day", "N129 with N141's side rule",
+         "N129 filtered both sides by the day; filter only the calls.",
+         "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option: puts on every break, calls only while the day "
+         "is up. " + CAP_RULE, 1, *(KS8(f"N149{c}", e, (DAY,)) for c, e in zip("abc", (30, 40, 20)))),
+    _cap("N150", "One slot: three speeds, puts only", "N139 on N129's three channels",
+         "N139 (puts only) failed the new 2024 line by trading too little; three channels give it more breaks.",
+         "Keltner 2 ATR on EMA30, EMA40 and EMA20 share one option and buy puts only. " + CAP_RULE, 1,
+         *(KS8(f"N150{c}", e, None) for c, e in zip("abc", (30, 40, 20)))),
+    _r8("N151", "Keltner EMA30 when options are cheap", "The variance risk premium (Bollerslev, Tauchen & Zhou 2009; "
+        "Carr & Wu 2009): implied volatility usually sits above realised. Buy options only when it sits less so.",
+        "N115's rules, only on sessions whose VXN over 20-session realised volatility is below its median of the 60 "
+        "sessions before.", source="Variance risk premium", params=dict(calls=(("vrp", 60),), puts=(("vrp", 60),))),
+    _r8("N152", "Keltner EMA30 at a low IV rank", "Options desks' IV rank: buy premium when implied volatility is low "
+        "in its one-year range.", "N115's rules, only on sessions whose VXN sits in the lower half of its range over "
+        "the last 252 sessions.", source="IV rank", params=dict(calls=(("ivrank", 252),), puts=(("ivrank", 252),))),
+    _r8("N153", "Keltner EMA30 with VXN's last move", "Volatility falls as stocks rise: a falling VXN favours calls, "
+        "a rising one puts.", "N115's rules; a call only on sessions whose prior VXN close fell, a put only when it "
+        "rose.", source="VIX direction", params=dict(calls=(("vxn", 0),), puts=(("vxn", 0),))),
+    _r8("N154", "Keltner EMA30 with the opening drive", "The first half hour predicts the rest of the day (Gao, Han, "
+        "Li & Zhou 2018).", "N115's rules; a call only when the 10:00 close is above the 09:30 open, a put only when "
+        "below.", source="Opening drive", params=dict(calls=(("drive", 0),), puts=(("drive", 0),))),
+    _r8("N155", "Keltner EMA30 outside yesterday's range", "A break that also clears the prior day's range is a "
+        "range expansion, not noise.", "N115's rules; a call only on a close above the previous session's high, a "
+        "put only below its low.", source="Prior-day range", params=dict(calls=(("range", 0),), puts=(("range", 0),))),
+    _r8("N156", "Keltner EMA30 with the overnight gap", "Gap and go: trade in the direction the market opened.",
+        "N115's rules; a call only after an open above the prior close, a put only after one below.",
+        source="Gap and go", params=dict(calls=(("gap", 0),), puts=(("gap", 0),))),
+    _r8("N157", "Keltner EMA30: puts always, calls at the turn of the month", "The turn-of-the-month effect (Ariel "
+        "1987; Lakonishok & Smidt 1988): most of the market's gains come around month ends.",
+        f"{_PUTS}; a call only on the last session of a month or the first three of the next.",
+        source="Turn of the month", params=dict(calls=(("tom", 0),))),
+    _r8("N158", "Keltner EMA30 with the day, sold by 15:00", "N126 with N132's earlier exit, which kept every year "
+        "positive.", "N126's rules, entries to 14:55 and every option sold by 15:00.",
+        params=dict(calls=(DAY,), puts=(DAY,)), window_end="14:55", exit_time="15:00"),
+    _r8("N159", "Keltner EMA30, monthly-expiration days skipped", "Pinning: on monthly expiration days, hedging of "
+        "large open interest holds the price near strikes (Ni, Pearson & Poteshman 2005).",
+        "N115's rules, no entries on the third Friday of the month.", source="Expiration pinning",
+        params=dict(calls=(("opex", 0),), puts=(("opex", 0),))),
+    _r8("N160", "Keltner EMA30: puts always, calls with the day above the 50-session average",
+        "Two conditions for a call: an up day in an uptrend.",
+        f"{_PUTS}; a call only while the day is up and the prior close is above its 50-session mean.",
+        params=dict(calls=(DAY, ("trend", 50)))),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 160
