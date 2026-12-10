@@ -102,7 +102,7 @@ def main() -> None:
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
-                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"], round5=meta["round5"], round6=meta["round6"],
+                         round1=meta["round1"], round2=meta["round2"], round3=meta["round3"], round4=meta["round4"], round5=meta["round5"], round6=meta["round6"], round7=meta["round7"],
                          rounds=meta["rounds"], trials=meta["trials"],
                          searched=meta["searched"],
                          data_from=meta["data_from"], data_to=meta["data_to"], sessions_not_traded=skipped,
@@ -209,11 +209,11 @@ def charts(blocks, frames, real, hold) -> None:
     _legend(ax, "upper right")
     _save(plt, fig, "yearly.png")
 
-    # 2b. the 2019-2023 hold-out
+    # 2b. the 2020-2023 hold-out
     if hold:
         hy = sorted({y for h in hold["strategies"] for y in h["yearly"]})
         plt, fig, ax = _fig(11, 4.2)
-        _style(ax, "Hold-out: the top 5 on 2019-2023, sessions no test or search saw before the picks were fixed")
+        _style(ax, "Hold-out: the top 5 on 2020-2023, sessions no test or search saw before the picks were fixed")
         hs = {h["key"]: h for h in hold["strategies"]}
         w = 0.8 / len(blocks)
         for i, (b, col) in enumerate(zip(blocks, PALETTE)):

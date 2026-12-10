@@ -35,7 +35,7 @@ def _r(x, n=2):
 
 
 def signal_results() -> list[dict]:
-    """The eight signals' backtest on the full window and the 2019-2023 hold-out, whatever the kill line says."""
+    """The eight signals' backtest on the full window and the 2020-2023 hold-out, whatever the kill line says."""
     by = {s.key: s for s in STRATEGIES}
     rows = []
     for key in SIGNALS:

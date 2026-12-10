@@ -1,15 +1,17 @@
 """Run every strategy under the kill rule and write results/results.json.
 
-  Year 1 (2024): each strategy gets one run. Under KILL_R (+260R; +25R for round 1, +100R late in round 2,
-                 +115R in rounds 3-4) it is killed on the spot: 2025-2026 are never run for it.
+  Year 1 (2024): each strategy gets one run. Under KILL_R (+92R a slot; +25R for round 1, +100R late in round 2,
+                 +115R in rounds 3-4, +260R in round 5, +115R a slot in round 6) it is killed on the spot: 2025-2026 are never run for it.
   Survivors    : run on January 2024 to November 2026 (2025 and 2026 are out of sample for N01-N20, not for the
                  round-2 picks N21-N24, which search.py chose on the whole window). The goal, as in
                  OptionsBacktests: at least +160R over the whole period with each of 2024, 2025 and 2026 positive.
                  Round 2's bar was +140R, then +140R every year, then +180R every year; round 3's goal +200R.
                  Round 4's: +300R, then +320R. Round 5's goal, the user's: at least +560R over the whole period
-                 (every year positive ranks first, but is not required).
-  The top 5    : the survivors over the goal with every year positive, then the rest over the goal, then the
-                 others, each by net R;
+                 (every year positive ranks first, but is not required). Round 6 judged R per option slot: kill
+                 +115R a slot, goal +200R a slot.
+                 Round 7, the user's: both lines 20% lower (+92R and +160R a slot), and each of 2024, 2025 and 2026
+                 must end positive: a survivor with one losing year is killed, whatever its total.
+  The top 5    : the survivors over the goal, then the rest, each by net R per option slot;
                  verify.py, holdout.py and report.py go deeper on them.
 
 python run.py            all strategies
@@ -25,10 +27,10 @@ from pathlib import Path
 import engine as E
 from strategies import STRATEGIES
 
-KILL_R, GOAL_R, TARGET_R = 115.0, 160.0, 200.0  # round 6: per option slot (net R / most options open at once)
-# history, in total R: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R
-ROUND1, ROUND2, ROUND3, ROUND4, ROUND5 = 20, 27, 54, 74, 94  # last key of each round; round 6 is everything after
-GOAL_YEARS = (2024, 2025, 2026)  # each must end positive
+KILL_R, GOAL_R, TARGET_R = 92.0, 160.0, 160.0  # round 7: round 6's +115R / +200R a slot, both 20% lower
+# history, in total R: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R; per slot from round 6
+ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6 = 20, 27, 54, 74, 94, 125  # last key of each round; round 7 after
+GOAL_YEARS = (2024, 2025, 2026)  # each must end positive, or the strategy is killed (round 7)
 YEAR1 = ("2024-01-01", "2024-12-31")
 FULL = ("2024-01-01", "2026-11-30")
 TOP = 5
@@ -48,7 +50,7 @@ def kind(s) -> str:
 
 def round_of(key: str) -> int:
     n = int(key[1:])
-    return 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4, ROUND5))
+    return 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6))
 
 
 def per_slot(st: dict) -> float:
@@ -68,9 +70,9 @@ def evaluate(s) -> dict:
     yearly = E.yearly(res)
     full = E.stats(res)
     net = per_slot(full)
-    every = all(yearly.get(y, 0.0) > 0 for y in GOAL_YEARS)
-    status = (f"over +{TARGET_R:.0f}R a slot, every year positive" if net >= TARGET_R and every else
-              f"over +{TARGET_R:.0f}R a slot" if net >= TARGET_R else "survived, short of goal")
+    lost = [str(y) for y in GOAL_YEARS if yearly.get(y, 0.0) <= 0]
+    status = (f"killed, {' and '.join(lost)} negative" if lost else
+              f"over +{TARGET_R:.0f}R a slot, every year positive" if net >= TARGET_R else "survived, short of goal")
     row.update(full=full, full_slot=net, yearly=yearly, status=status, round=round_of(s.key))
     return row
 
@@ -92,17 +94,17 @@ def main(keys: list[str]) -> None:
             line += (f"; 2024-Nov 2026 {r['full']['net_r']:+.1f}R, {r['full_slot']:+.1f}R a slot, {r['full']['max_open']} "
                      "open at most; " + " ".join(f"{k}:{v:+.1f}" for k, v in r["yearly"].items()))
         print(line, flush=True)
-    every = lambda r: all(r["yearly"].get(str(y), r["yearly"].get(y, 0)) > 0 for y in GOAL_YEARS)
     over = lambda r: per_slot(r["full"]) >= TARGET_R
-    alive = sorted((r for r in rows if "full" in r), key=lambda r: (not (over(r) and every(r)), not over(r),
-                                                                    -per_slot(r["full"])))
+    alive = sorted((r for r in rows if "full" in r and not r["status"].startswith("killed")),
+                   key=lambda r: (not over(r), -per_slot(r["full"])))
     d = E.load()
     tradable = d["days"][d["tradable"]]
     from search import logged
     meta = dict(kill_r=KILL_R, goal_r=GOAL_R, target_r=TARGET_R, goal_years=GOAL_YEARS, year1=YEAR1, full=FULL,
                 tried=len(STRATEGIES), searched=len(logged()), round1=ROUND1, round2=ROUND2,
-                round3=ROUND3 - ROUND2, round4=ROUND4 - ROUND3, round5=ROUND5 - ROUND4,
-                round6=len(STRATEGIES) - ROUND5, rounds=[ROUND1, ROUND2, ROUND3, ROUND4, ROUND5], metric="per slot",
+                round3=ROUND3 - ROUND2, round4=ROUND4 - ROUND3, round5=ROUND5 - ROUND4, round6=ROUND6 - ROUND5,
+                round7=len(STRATEGIES) - ROUND6, rounds=[ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6],
+                metric="per slot",
                 trials=ROUND1 + len(logged()) + len(STRATEGIES) - ROUND2,
                 top=[r["key"] for r in alive[:TOP]], data_from=FULL[0],
                 data_to=str(tradable[tradable <= FULL[1]][-1].date()), defaults=asdict(E.Spec()))

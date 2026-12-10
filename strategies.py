@@ -1620,4 +1620,64 @@ STRATEGIES += [
          + CAP_RULE.replace("0.25", "0.5"), 1, KS("N125a", offset=0.5), K("N125b", offset=0.5), offset=0.5),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 125
+
+# ---------------------------------------------------------------- round 7
+# The user's rules: kill +92R a slot in 2024, goal +160R a slot, and each of 2024, 2025 and 2026 must end positive
+# or the strategy is killed. N126-N140 were written as one batch before any of them ran. Round 6's results were
+# known: single-option Keltner channels earn the most per slot, but most lose a little in 2026, and taking signals
+# only with the day's direction (N86, N122) kept 2026 positive. So each new one starts from N115 (Keltner on EMA30,
+# the best per slot with every year positive) and changes one thing aimed at the losing year.
+
+_r7 = lambda key, name, idea, rules, fn=keltner, params=None, **spec: _s(
+    key, name, "N115 (Keltner on EMA30), varied for round 7's every-year rule", idea, rules, fn,
+    {"ema": 30, **(params or {})}, **spec)
+KDE = lambda key, ema: _m(key, f"Keltner 2 ATR (EMA{ema}) with the day", with_day, dict(base=keltner, ema=ema))
+_DAY = "taking a long only while the move since the open is up and a short only while it is down"
+
+STRATEGIES += [
+    _r7("N126", "Keltner on EMA30 with the day's direction", "N122's filter, which kept 2026 positive, on N115.",
+        f"N115's rules, {_DAY}.", fn=with_day, params=dict(base=keltner)),
+    _r7("N127", "Keltner on EMA30 on clear trend days",
+        "A stricter day filter: only follow a break when the day has already moved half a standard deviation.",
+        "N115's rules, taking a long only while the standardised move since the open is above +0.5 and a short "
+        "only while it is below -0.5.", fn=with_day, params=dict(base=keltner, z_min=0.5)),
+    _r7("N128", "Slow Keltner (EMA40) on clear trend days", "N127's filter on N106's slower channel.",
+        "N106's rules (EMA40), with N127's +-0.5 day filter.", fn=with_day,
+        params=dict(base=keltner, ema=40, z_min=0.5)),
+    _cap("N129", "One slot: the three channel speeds, each with the day",
+         "N124's shared slot with N126's filter on every channel",
+         "N124 earned the most per slot but lost 2026; the day filter may keep its entries and drop the losing ones.",
+         f"Keltner 2 ATR on EMA30, EMA40 and EMA20, each {_DAY}, share one option. " + CAP_RULE, 1,
+         KDE("N129a", 30), KDE("N129b", 40), KDE("N129c", 20)),
+    _r7("N130", "Keltner on EMA30, at the money", "A nearer strike: less leverage, but fewer options that expire "
+        "worthless on a break that stalls.", "N115's rules, buying the at-the-money option.", offset=0.0),
+    _r7("N131", "Keltner on EMA30, no entries after 14:00", "Late breaks have little time left to run and pay the "
+        "steepest decay.", "N115's rules, entries only from 10:00 to 14:00.", window_end="14:00"),
+    _r7("N132", "Keltner on EMA30, sold by 15:00", "Leave before the last hour's decay and closing swings.",
+        "N115's rules, with every option sold by 15:00.", window_end="14:55", exit_time="15:00"),
+    _r7("N133", "Keltner on EMA30, one trade a session", "The first break of the day is the cleanest; re-entries "
+        "after a failed one pay costs twice.", "N115's rules, at most one option a session.", rearm="once"),
+    _r7("N134", "Keltner on EMA30 when VXN is high", "Breaks follow through more when volatility is high.",
+        "N115's rules, only on sessions whose prior VXN close is at or above its median of the 20 sessions before.",
+        fn=filtered, params=dict(base=keltner, vxn_days=20, vxn_high=True)),
+    _r7("N135", "Keltner on EMA30 on efficient sessions", "Only trade breaks on a session that has been trending, "
+        "not chopping.", "N115's rules, entries only while the session's efficiency ratio so far is above 0.2.",
+        fn=filtered, params=dict(base=keltner, er_min=0.2)),
+    _r7("N136", "Keltner on EMA30 with the 20-session trend", "Trade breaks in the direction of the last month.",
+        "N115's rules, longs only above the 20-session mean close and shorts only below it.",
+        fn=filtered, params=dict(base=keltner, trend_sma=20)),
+    _r7("N137", "Keltner on EMA30 with a 2-ATR trailing stop", "Keep the runners, cut the breaks that reverse hard "
+        "before the EMA exit.", "N115's rules, plus a stop 2 x ATR14 behind the best price since entry.",
+        trail_atr=2.0),
+    _r7("N138", "Keltner on EMA30 with a 60-minute time stop", "A break that has not paid within an hour rarely does.",
+        "N115's rules; an option still worth less than its entry 60 minutes after it was bought is sold.",
+        time_stop=60),
+    _r7("N139", "Keltner on EMA30, puts only", "Puts earned nearly all of every Keltner strategy's R; calls added "
+        "costs and noise.", "N115's rules, short signals only: buy the put, never the call.",
+        fn=one_side, params=dict(base=keltner, side="short")),
+    _r7("N140", "Keltner on EMA30 out of chop", "Breaks fail in choppy markets; the Choppiness Index measures that.",
+        "N115's rules, entries only while the 14-candle Choppiness Index is under 50.",
+        fn=filtered, params=dict(base=keltner, chop_max=50.0)),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 140
