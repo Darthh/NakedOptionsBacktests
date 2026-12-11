@@ -24,8 +24,9 @@ from holdout import HOLD
 from strategies import STRATEGIES
 
 ROOT = Path(__file__).parent
-# The site shows the best of each kind (the user's choice, 2026-12-10), plus round 7's four new top-5 strategies
-SIGNALS = ["N139", "N129", "N126", "N140", "N115", "N106", "N21", "N22", "N23", "N03", "N05", "N06"]
+# The site shows the best of each kind (the user's choice, 2026-12-10), plus rounds 8's and 7's new top-5 strategies
+SIGNALS = ["N149", "N145", "N148", "N142", "N146", "N139", "N129", "N126", "N140",
+           "N115", "N106", "N21", "N22", "N23", "N03", "N05", "N06"]
 FIXTURE_FROM, FIXTURE_TO = "2026-10-15", "2026-11-30"   # 14+ sessions of noise-band history, then the tested ones
 FIXTURE_TESTED = 10                                     # the last sessions whose entries the fixture records
 

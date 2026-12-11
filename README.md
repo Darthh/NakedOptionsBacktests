@@ -831,7 +831,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python holdout.py` | The top 5 on January 2020 – December 2023. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
-| `python export_site.py --site <web root>` | Write the 12 signals' rules and results (the best of each kind plus round 7's N139, N129, N126 and N140), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
+| `python export_site.py --site <web root>` | Write the 17 signals' rules and results (the best of each kind plus the new top strategies of rounds 7 and 8), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
 | `python test_engine.py` | Put-call parity, intrinsic value, no strike arbitrage, bought options never below −1R, stops fill at their level or worse, one position at a time, and the newer signals stay inside their window. |
 
 ## Troubleshooting
